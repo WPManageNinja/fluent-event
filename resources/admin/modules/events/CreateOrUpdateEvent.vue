@@ -327,24 +327,6 @@
                                 show-labels
                             />
 
-                            <el-form-item
-                                v-if="event.venue_type !== 'offline'"
-                                :label="$t('Meeting Link')"
-                                for="fe-event-meeting-link"
-                                required
-                                data-field="online_meeting_url"
-                            >
-                                <el-input
-                                    id="fe-event-meeting-link"
-                                    v-model="event.online_meeting_url"
-                                    type="url"
-                                    placeholder="https://meet.example.com/standup"
-                                />
-                                <span class="fe-form__hint">
-                                    {{ $t('Only http and https links are accepted.') }}
-                                </span>
-                            </el-form-item>
-
                             <template v-if="event.venue_type !== 'online'">
                                 <el-form-item
                                     :label="$t('Venue Name')"
@@ -374,6 +356,24 @@
                                     />
                                 </el-form-item>
                             </template>
+
+                            <el-form-item
+                                v-if="event.venue_type !== 'offline'"
+                                :label="$t('Meeting Link')"
+                                for="fe-event-meeting-link"
+                                required
+                                data-field="online_meeting_url"
+                            >
+                                <el-input
+                                    id="fe-event-meeting-link"
+                                    v-model="event.online_meeting_url"
+                                    type="url"
+                                    placeholder="https://meet.example.com/standup"
+                                />
+                                <span class="fe-form__hint">
+                                    {{ $t('Only http and https links are accepted.') }}
+                                </span>
+                            </el-form-item>
                         </div>
                     </section>
 

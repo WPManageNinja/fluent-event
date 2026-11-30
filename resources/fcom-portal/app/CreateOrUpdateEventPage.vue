@@ -283,22 +283,6 @@
                         show-labels
                     />
 
-                    <el-form-item
-                        v-if="event.venue_type !== 'offline'"
-                        :label="$t('Meeting Link')"
-                        label-position="top"
-                        for="fe-create-event-meeting-link"
-                        required
-                    >
-                        <el-input
-                            id="fe-create-event-meeting-link"
-                            v-model="event.online_meeting_url"
-                            type="url"
-                            placeholder="https://meet.example.com/standup"
-                        />
-                        <span class="fe-create-event__hint">{{ $t('Only http and https links are accepted.') }}</span>
-                    </el-form-item>
-
                     <template v-if="event.venue_type !== 'online'">
                         <el-form-item :label="$t('Venue Name')" label-position="top" for="fe-create-event-venue" :required="event.venue_type === 'hybrid'">
                             <el-input
@@ -320,6 +304,22 @@
                             />
                         </el-form-item>
                     </template>
+
+                    <el-form-item
+                        v-if="event.venue_type !== 'offline'"
+                        :label="$t('Meeting Link')"
+                        label-position="top"
+                        for="fe-create-event-meeting-link"
+                        required
+                    >
+                        <el-input
+                            id="fe-create-event-meeting-link"
+                            v-model="event.online_meeting_url"
+                            type="url"
+                            placeholder="https://meet.example.com/standup"
+                        />
+                        <span class="fe-create-event__hint">{{ $t('Only http and https links are accepted.') }}</span>
+                    </el-form-item>
                 </div>
             </section>
 
@@ -708,12 +708,12 @@ export default {
                 return this.$t('End must be after the start.');
             }
 
-            if (this.event.venue_type !== 'offline' && !this.event.online_meeting_url.trim()) {
-                return this.$t('An online or hybrid event needs a meeting link.');
-            }
-
             if (this.event.venue_type === 'hybrid' && !this.event.venue.trim()) {
                 return this.$t('A hybrid event needs a venue name.');
+            }
+
+            if (this.event.venue_type !== 'offline' && !this.event.online_meeting_url.trim()) {
+                return this.$t('An online or hybrid event needs a meeting link.');
             }
 
             return '';
