@@ -194,7 +194,12 @@ describe('CreateOrUpdateEventPage', () => {
 
         vm.event.end_date = '2026-12-31';
         vm.event.venue_type = 'online';
-        refused('An online event needs a meeting link.');
+        refused('An online or hybrid event needs a meeting link.');
+
+        vm.event.venue_type = 'hybrid';
+        vm.event.online_meeting_url = 'https://meet.example.test/abc';
+        vm.event.venue = ' ';
+        refused('A hybrid event needs a venue name.');
 
         expect(props.submitPost).not.toHaveBeenCalled();
     });

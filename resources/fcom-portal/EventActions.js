@@ -244,9 +244,8 @@ export default {
         async showRegistered(event) {
             const [{ h }, { ElMessageBox, Clock, MapLocation, VideoCamera }] = await Promise.all([import('vue'), import('./element')]);
             const online = event.venue_type === 'online';
-            const location = online
-                ? (/^https?:\/\//i.test(event.online_meeting_url) ? event.online_meeting_url : '')
-                : [event.venue, event.address].filter(Boolean).join(', ');
+            const link = /^https?:\/\//i.test(event.online_meeting_url) ? event.online_meeting_url : '';
+            const location = online ? link : [event.venue, event.address, link].filter(Boolean).join(', ');
             // The SVGs are icons.js constants, never user data.
             const svg = (markup) => h('span', { class: 'fe-registered__icon', innerHTML: markup });
 

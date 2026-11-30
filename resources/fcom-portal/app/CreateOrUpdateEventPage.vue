@@ -271,7 +271,7 @@
             <section class="fe-create-event__section">
                 <div>
                     <h2 class="fe-create-event__section-title">{{ $t('Venue Type') }}</h2>
-                    <p class="fe-create-event__section-desc">{{ $t('A venue for in-person events, a link for online ones.') }}</p>
+                    <p class="fe-create-event__section-desc">{{ $t('A venue for in-person events, a link for online ones, both for hybrid.') }}</p>
                 </div>
 
                 <div class="fe-create-event__section-fields">
@@ -284,7 +284,7 @@
                     />
 
                     <el-form-item
-                        v-if="event.venue_type === 'online'"
+                        v-if="event.venue_type !== 'offline'"
                         :label="$t('Meeting Link')"
                         label-position="top"
                         for="fe-create-event-meeting-link"
@@ -299,8 +299,8 @@
                         <span class="fe-create-event__hint">{{ $t('Only http and https links are accepted.') }}</span>
                     </el-form-item>
 
-                    <template v-else>
-                        <el-form-item :label="$t('Venue Name')" label-position="top" for="fe-create-event-venue">
+                    <template v-if="event.venue_type !== 'online'">
+                        <el-form-item :label="$t('Venue Name')" label-position="top" for="fe-create-event-venue" :required="event.venue_type === 'hybrid'">
                             <el-input
                                 id="fe-create-event-venue"
                                 v-model="event.venue"
@@ -422,7 +422,7 @@
 
 <script>
 import dayjs from 'dayjs';
-import { ArrowLeft, Delete, ElNotification, MapLocation, Picture, QuestionFilled, VideoCamera } from '../element';
+import { ArrowLeft, Connection, Delete, ElNotification, MapLocation, Picture, QuestionFilled, VideoCamera } from '../element';
 import SegmentedSwitch from '@/components/SegmentedSwitch.vue';
 import StartDisplayPreview from '@/components/StartDisplayPreview.vue';
 import { communityApi, dateFormat, errorMessage, eventsApi, portalVars, setPageTitle, timeFormat, timezoneOffset, uploadMedia } from '../utils';
@@ -544,6 +544,7 @@ export default {
             return [
                 { value: 'offline', label: this.$t('In Person'), icon: MapLocation },
                 { value: 'online', label: this.$t('Online'), icon: VideoCamera },
+                    { value: 'hybrid', label: this.$t('Hybrid'), icon: Connection },
             ];
         },
         startDisplays() {
@@ -707,8 +708,12 @@ export default {
                 return this.$t('End must be after the start.');
             }
 
-            if (this.event.venue_type === 'online' && !this.event.online_meeting_url.trim()) {
-                return this.$t('An online event needs a meeting link.');
+            if (this.event.venue_type !== 'offline' && !this.event.online_meeting_url.trim()) {
+                return this.$t('An online or hybrid event needs a meeting link.');
+            }
+
+            if (this.event.venue_type === 'hybrid' && !this.event.venue.trim()) {
+                return this.$t('A hybrid event needs a venue name.');
             }
 
             return '';
