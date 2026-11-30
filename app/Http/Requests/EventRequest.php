@@ -134,8 +134,8 @@ class EventRequest extends BaseRequest
             'venue_type.in'               => __('Location type must be in person, online or hybrid.', 'fluent-event'),
             'venue.required'              => __('A hybrid event needs a venue name.', 'fluent-event'),
             'cover_url.url'               => __('Cover image must be a valid URL.', 'fluent-event'),
-            'online_meeting_url.required' => __('An online or hybrid event needs a meeting link.', 'fluent-event'),
-            'online_meeting_url.url'      => __('Meeting link must be a valid http or https URL.', 'fluent-event'),
+            'online_meeting_url.required' => __('An online or hybrid event needs an online URL.', 'fluent-event'),
+            'online_meeting_url.url'      => __('Online URL must be a valid http or https URL.', 'fluent-event'),
             /* translators: %d: the longest venue name allowed, in characters */
             'venue.max'                   => sprintf(__('Venue name cannot exceed %d characters.', 'fluent-event'), Event::venueMaxLength()),
             'address.max'                 => __('Address cannot exceed 500 characters.', 'fluent-event'),

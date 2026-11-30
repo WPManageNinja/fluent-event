@@ -307,7 +307,7 @@
 
                     <el-form-item
                         v-if="event.venue_type !== 'offline'"
-                        :label="$t('Meeting Link')"
+                        :label="$t('Online URL')"
                         label-position="top"
                         for="fe-create-event-meeting-link"
                         required
@@ -567,7 +567,7 @@ export default {
             return [
                 { value: 'open', label: this.$t('Open'), hint: this.$t('Guests register with their name and email, no login needed.') },
                 { value: 'rsvp', label: this.$t('RSVP'), hint: this.$t('Logged-in members say whether they are going.') },
-                { value: 'none', label: this.$t('None'), hint: this.$t('Nobody registers. Anyone who can see the event sees all of it, meeting link included.') },
+                { value: 'none', label: this.$t('None'), hint: this.$t('Nobody registers. Anyone who can see the event sees all of it, online URL included.') },
             ];
         },
     },
@@ -713,7 +713,7 @@ export default {
             }
 
             if (this.event.venue_type !== 'offline' && !this.event.online_meeting_url.trim()) {
-                return this.$t('An online or hybrid event needs a meeting link.');
+                return this.$t('An online or hybrid event needs an online URL.');
             }
 
             return '';

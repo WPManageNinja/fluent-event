@@ -359,7 +359,7 @@
 
                             <el-form-item
                                 v-if="event.venue_type !== 'offline'"
-                                :label="$t('Meeting Link')"
+                                :label="$t('Online URL')"
                                 for="fe-event-meeting-link"
                                 required
                                 data-field="online_meeting_url"

@@ -349,7 +349,7 @@ class EventReminderService
 
         if (in_array($event->venue_type, Event::ONLINE_VENUE_TYPES, true) && !empty($meta['online_meeting_url'])) {
             $body .= '<p>' . sprintf(
-                /* translators: %s is the meeting link */
+                /* translators: %s is the online URL */
                 esc_html__('Join online: %s', 'fluent-event'),
                 '<a href="' . esc_url($meta['online_meeting_url']) . '">'
                     . esc_html($meta['online_meeting_url']) . '</a>'

@@ -300,7 +300,7 @@ describe('EventViewPage', () => {
         it('explains a hidden meeting link to a member who has not registered', async () => {
             const { wrapper } = await page(meetup({ venue_type: 'online', has_meeting_url: true }));
 
-            expect(wrapper.find('.fe-event-view__note').text()).toBe('Please register for the event to see the meeting link.');
+            expect(wrapper.find('.fe-event-view__note').text()).toBe('Please register for the event to see the online URL.');
         });
 
         it('drops the register note when the event is full and the member holds no seat', async () => {
