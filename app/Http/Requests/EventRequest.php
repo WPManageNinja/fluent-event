@@ -83,7 +83,7 @@ class EventRequest extends BaseRequest
             $rules['online_meeting_url'] = Arr::get($data, 'online_meeting_url') ? 'url' : 'required';
         }
 
-        if (Arr::get($data, 'venue_type') === 'hybrid') {
+        if (in_array(Arr::get($data, 'venue_type'), ['offline', 'hybrid'], true)) {
             $rules['venue'] = 'required|string|max:' . Event::venueMaxLength();
         }
 
@@ -132,7 +132,7 @@ class EventRequest extends BaseRequest
             'timezone.max'                => __('Timezone cannot exceed 64 characters.', 'fluent-event'),
             'venue_type.required'         => __('Location type is required.', 'fluent-event'),
             'venue_type.in'               => __('Location type must be in person, online or hybrid.', 'fluent-event'),
-            'venue.required'              => __('A hybrid event needs a venue name.', 'fluent-event'),
+            'venue.required'              => __('An in-person or hybrid event needs a venue name.', 'fluent-event'),
             'cover_url.url'               => __('Cover image must be a valid URL.', 'fluent-event'),
             'online_meeting_url.required' => __('An online or hybrid event needs an online URL.', 'fluent-event'),
             'online_meeting_url.url'      => __('Online URL must be a valid http or https URL.', 'fluent-event'),

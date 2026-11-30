@@ -284,7 +284,7 @@
                     />
 
                     <template v-if="event.venue_type !== 'online'">
-                        <el-form-item :label="$t('Venue Name')" label-position="top" for="fe-create-event-venue" :required="event.venue_type === 'hybrid'">
+                        <el-form-item :label="$t('Venue Name')" label-position="top" for="fe-create-event-venue" required>
                             <el-input
                                 id="fe-create-event-venue"
                                 v-model="event.venue"
@@ -708,8 +708,8 @@ export default {
                 return this.$t('End must be after the start.');
             }
 
-            if (this.event.venue_type === 'hybrid' && !this.event.venue.trim()) {
-                return this.$t('A hybrid event needs a venue name.');
+            if (this.event.venue_type !== 'online' && !this.event.venue.trim()) {
+                return this.$t('An in-person or hybrid event needs a venue name.');
             }
 
             if (this.event.venue_type !== 'offline' && !this.event.online_meeting_url.trim()) {

@@ -228,7 +228,7 @@ class PortalHandler
             '%s going' => __('%s going', 'fluent-event'),
             /* translators: %s: the venue name */
             '%s & online' => __('%s & online', 'fluent-event'),
-            'A hybrid event needs a venue name.' => __('A hybrid event needs a venue name.', 'fluent-event'),
+            'An in-person or hybrid event needs a venue name.' => __('An in-person or hybrid event needs a venue name.', 'fluent-event'),
             'A venue for in-person events, a link for online ones, both for hybrid.' => __('A venue for in-person events, a link for online ones, both for hybrid.', 'fluent-event'),
             'About This Event' => __('About This Event', 'fluent-event'),
             'Add a cover image' => __('Add a cover image', 'fluent-event'),

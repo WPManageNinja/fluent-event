@@ -331,7 +331,7 @@
                                 <el-form-item
                                     :label="$t('Venue Name')"
                                     for="fe-event-venue"
-                                    :required="event.venue_type === 'hybrid'"
+                                    required
                                     data-field="venue"
                                 >
                                     <el-input

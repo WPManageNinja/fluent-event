@@ -65,13 +65,14 @@ class RequestRulesTest extends TestCase
         $this->assertSame('nullable|url', EventRequest::rules(['venue_type' => 'offline'])['online_meeting_url']);
     }
 
-    public function test_a_hybrid_event_needs_a_meeting_link_and_a_venue_name()
+    public function test_a_hybrid_event_needs_an_online_url_and_a_venue_name()
     {
         $rules = EventRequest::rules(['venue_type' => 'hybrid']);
 
         $this->assertSame('required', $rules['online_meeting_url']);
         $this->assertStringStartsWith('required|', $rules['venue']);
-        $this->assertStringStartsNotWith('required', EventRequest::rules(['venue_type' => 'offline'])['venue']);
+        $this->assertStringStartsWith('required|', EventRequest::rules(['venue_type' => 'offline'])['venue']);
+        $this->assertStringStartsNotWith('required', EventRequest::rules(['venue_type' => 'online'])['venue']);
     }
 
     // 100 by default; a site may raise it with a filter, never past 255.
