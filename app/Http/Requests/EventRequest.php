@@ -78,9 +78,13 @@ class EventRequest extends BaseRequest
         $rules = self::RULES;
         $rules['venue'] = 'nullable|string|max:' . Event::venueMaxLength();
 
-        if (Arr::get($data, 'venue_type') === 'online') {
+        if (in_array(Arr::get($data, 'venue_type'), Event::ONLINE_VENUE_TYPES, true)) {
             // One rule at a time: the framework reports every failing rule, so an empty link would get both errors.
             $rules['online_meeting_url'] = Arr::get($data, 'online_meeting_url') ? 'url' : 'required';
+        }
+
+        if (Arr::get($data, 'venue_type') === 'hybrid') {
+            $rules['venue'] = 'required|string|max:' . Event::venueMaxLength();
         }
 
         return $rules;
@@ -127,9 +131,10 @@ class EventRequest extends BaseRequest
             'end_at.required'             => __('End date and time are required.', 'fluent-event'),
             'timezone.max'                => __('Timezone cannot exceed 64 characters.', 'fluent-event'),
             'venue_type.required'         => __('Location type is required.', 'fluent-event'),
-            'venue_type.in'               => __('Location type must be offline or online.', 'fluent-event'),
+            'venue_type.in'               => __('Location type must be in person, online or hybrid.', 'fluent-event'),
+            'venue.required'              => __('A hybrid event needs a venue name.', 'fluent-event'),
             'cover_url.url'               => __('Cover image must be a valid URL.', 'fluent-event'),
-            'online_meeting_url.required' => __('An online event needs a meeting link.', 'fluent-event'),
+            'online_meeting_url.required' => __('An online or hybrid event needs a meeting link.', 'fluent-event'),
             'online_meeting_url.url'      => __('Meeting link must be a valid http or https URL.', 'fluent-event'),
             /* translators: %d: the longest venue name allowed, in characters */
             'venue.max'                   => sprintf(__('Venue name cannot exceed %d characters.', 'fluent-event'), Event::venueMaxLength()),
@@ -169,9 +174,10 @@ class EventRequest extends BaseRequest
     {
         $meta = Arr::only($data, self::META_KEYS);
 
-        $unused = Arr::get($data, 'venue_type') === 'online'
-            ? ['venue', 'address']
-            : ['online_meeting_url'];
+        $unused = [
+            'online' => ['venue', 'address'],
+            'hybrid' => [],
+        ][Arr::get($data, 'venue_type')] ?? ['online_meeting_url'];
 
         foreach ($unused as $key) {
             $meta[$key] = '';

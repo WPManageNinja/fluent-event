@@ -15,7 +15,8 @@ class Event extends Model
 
     const STATUSES = 'public,unlisted,private,draft';
     const LIVE_STATUSES = ['public', 'unlisted', 'private'];
-    const VENUE_TYPES = 'offline,online';
+    const VENUE_TYPES = 'offline,online,hybrid';
+    const ONLINE_VENUE_TYPES = ['online', 'hybrid'];
     const ENTRY_TYPES = 'rsvp,open,none';
     const SEAT_STATUSES = ['going', 'checked_in'];
     // A guest who holds a seat or waits for one: they can't register again, and can leave.
@@ -80,6 +81,20 @@ class Event extends Model
     public static function venueMaxLength()
     {
         return min(255, max(1, (int) apply_filters('fluent_event/event_venue_max_length', 100)));
+    }
+
+    public static function locationLabel($venueType, $venue)
+    {
+        if ($venueType === 'online') {
+            return __('Online', 'fluent-event');
+        }
+
+        if ($venueType === 'hybrid') {
+            /* translators: %s: the venue name */
+            return $venue ? sprintf(__('%s & online', 'fluent-event'), $venue) : __('Hybrid', 'fluent-event');
+        }
+
+        return $venue ?: __('In person', 'fluent-event');
     }
 
     public static function postStatusFor($status)

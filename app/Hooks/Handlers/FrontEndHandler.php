@@ -588,7 +588,7 @@ class FrontEndHandler
             'calendar_url'   => $this->calendarUrl($calendar->slug),
             'calendar_color' => $this->calendarColor($calendar),
             'is_online'      => $isOnline,
-            'location'       => $isOnline ? __('Online', 'fluent-event') : ($formatted['venue'] ?: __('In person', 'fluent-event')),
+            'location'       => Event::locationLabel($event->venue_type, $formatted['venue']),
             // The heading reads the site's clock, like every list; the side card leads with the event's own.
             'site_date'      => DateTimeHelper::dateRange($event->start_at_site, $event->end_at_site),
             'site_time'      => DateTimeHelper::timeRange($event->start_at_site, $event->end_at_site, wp_timezone_string()),
@@ -614,7 +614,7 @@ class FrontEndHandler
             /* translators: 1: start, 2: end (each a time, or a date and time) */
             'time_range' => sprintf(_x('%1$s – %2$s', 'time range', 'fluent-event'), wp_date($timeFormat, $start), wp_date($endFormat, $end)),
             'is_online'  => $isOnline,
-            'location'   => $isOnline ? __('Online', 'fluent-event') : (Arr::get($event->meta, 'venue') ?: __('In person', 'fluent-event')),
+            'location'   => Event::locationLabel($event->venue_type, Arr::get($event->meta, 'venue')),
             'cover_url'  => Arr::get($event->meta, 'cover_url', ''),
             'url'        => EventPageService::url($event),
             'calendar'   => $calendar->title,

@@ -138,7 +138,7 @@ class EventService
         $takesRegistrations = in_array($meta['entry_type'], ['rsvp', 'open'], true);
         $isRegistered = in_array($myStatus, Event::SEAT_STATUSES, true);
         $isPast = $event->end_at < gmdate(DateTimeHelper::FORMAT);
-        $hasMeetingUrl = $event->venue_type === 'online' && !empty($meta['online_meeting_url']);
+        $hasMeetingUrl = in_array($event->venue_type, Event::ONLINE_VENUE_TYPES, true) && !empty($meta['online_meeting_url']);
         $capacity = $takesRegistrations ? (int) $meta['capacity'] : 0;
 
         return [

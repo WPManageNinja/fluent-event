@@ -347,14 +347,16 @@ class EventReminderService
         $body = self::buildGreeting($event, $guest, $intro);
         $meta = $event->meta ?: [];
 
-        if ($event->venue_type === 'online' && !empty($meta['online_meeting_url'])) {
+        if (in_array($event->venue_type, Event::ONLINE_VENUE_TYPES, true) && !empty($meta['online_meeting_url'])) {
             $body .= '<p>' . sprintf(
                 /* translators: %s is the meeting link */
                 esc_html__('Join online: %s', 'fluent-event'),
                 '<a href="' . esc_url($meta['online_meeting_url']) . '">'
                     . esc_html($meta['online_meeting_url']) . '</a>'
             ) . '</p>';
-        } elseif (!empty($meta['venue']) || !empty($meta['address'])) {
+        }
+
+        if ($event->venue_type !== 'online' && (!empty($meta['venue']) || !empty($meta['address']))) {
             $body .= '<p>' . esc_html(trim(
                 ($meta['venue'] ?? '') . ' ' . ($meta['address'] ?? '')
             )) . '</p>';
