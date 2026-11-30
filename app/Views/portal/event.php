@@ -10,6 +10,7 @@
  * @var string $calendar_url   The events home filtered to this calendar.
  * @var string $calendar_color Sanitized hex or ''.
  * @var bool   $is_online
+ * @var bool   $is_hybrid
  * @var string $location
  * @var string $site_date
  * @var string $site_time

@@ -91,7 +91,7 @@ class Event extends Model
 
         if ($venueType === 'hybrid') {
             /* translators: %s: the venue name */
-            return $venue ? sprintf(__('%s & online', 'fluent-event'), $venue) : __('Hybrid', 'fluent-event');
+            return $venue ? sprintf(__('%s · Online', 'fluent-event'), $venue) : __('Hybrid', 'fluent-event');
         }
 
         return $venue ?: __('In person', 'fluent-event');

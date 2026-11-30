@@ -37,6 +37,10 @@
                                 </el-icon>
                                 <span>{{ locationLabel }}</span>
                             </li>
+                            <li v-if="event.venue_type === 'hybrid'" class="fe-event-view__meta-item">
+                                <el-icon aria-hidden="true"><VideoCamera/></el-icon>
+                                <span>{{ $t('Online') }}</span>
+                            </li>
                         </ul>
 
                         <p class="fe-event-view__origin">
@@ -211,10 +215,6 @@ export default {
         locationLabel() {
             if (this.isOnline) {
                 return this.$t('Online');
-            }
-
-            if (this.event.venue_type === 'hybrid') {
-                return this.event.venue ? this.$t('%s & online', this.event.venue) : this.$t('Hybrid');
             }
 
             return this.event.venue || this.$t('In Person');

@@ -588,7 +588,9 @@ class FrontEndHandler
             'calendar_url'   => $this->calendarUrl($calendar->slug),
             'calendar_color' => $this->calendarColor($calendar),
             'is_online'      => $isOnline,
-            'location'       => Event::locationLabel($event->venue_type, $formatted['venue']),
+            'is_hybrid'      => $event->venue_type === 'hybrid',
+            // A hybrid event lists its venue and "Online" as two items, so the venue name reads on its own.
+            'location'       => Event::locationLabel($event->venue_type === 'hybrid' ? 'offline' : $event->venue_type, $formatted['venue']),
             // The heading reads the site's clock, like every list; the side card leads with the event's own.
             'site_date'      => DateTimeHelper::dateRange($event->start_at_site, $event->end_at_site),
             'site_time'      => DateTimeHelper::timeRange($event->start_at_site, $event->end_at_site, wp_timezone_string()),

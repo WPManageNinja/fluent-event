@@ -27,6 +27,12 @@ use FluentEvent\App\Services\Icon;
             <?php echo $is_online ? Icon::VIDEO : Icon::MAP_PIN; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG constants ?>
             <span><?php echo esc_html( $location ); ?></span>
         </li>
+        <?php if ( $is_hybrid ) : ?>
+            <li class="fe-event-page__meta-item">
+                <?php echo Icon::VIDEO; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG constant ?>
+                <span><?php esc_html_e( 'Online', 'fluent-event' ); ?></span>
+            </li>
+        <?php endif; ?>
     </ul>
 <?php elseif ( 'calendar' === $fluentEventPart ) : ?>
     <div class="fe-calendar-chips fe-event-page__calendar-tag">
