@@ -61,7 +61,7 @@
                         <VideoCamera v-if="isOnline" />
                         <MapLocation v-else />
                     </el-icon>
-                    {{ isOnline ? $t('Online') : $t('In Person') }}
+                    {{ isOnline ? $t('Online') : (event.venue_type === 'hybrid' ? $t('Hybrid') : $t('In Person')) }}
                 </span>
 
                 <span class="fe-event-card__guests">

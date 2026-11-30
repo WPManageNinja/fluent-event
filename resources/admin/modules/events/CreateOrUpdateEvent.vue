@@ -314,7 +314,7 @@
                         <div class="fe-form__section-rail">
                             <h2 class="fe-form__section-title">{{ $t('Venue Type') }}</h2>
                             <p class="fe-form__section-desc">
-                                {{ $t('A venue for in-person events, a link for online ones.') }}
+                                {{ $t('A venue for in-person events, a link for online ones, both for hybrid.') }}
                             </p>
                         </div>
 
@@ -328,7 +328,7 @@
                             />
 
                             <el-form-item
-                                v-if="event.venue_type === 'online'"
+                                v-if="event.venue_type !== 'offline'"
                                 :label="$t('Meeting Link')"
                                 for="fe-event-meeting-link"
                                 required
@@ -345,10 +345,11 @@
                                 </span>
                             </el-form-item>
 
-                            <template v-else>
+                            <template v-if="event.venue_type !== 'online'">
                                 <el-form-item
                                     :label="$t('Venue Name')"
                                     for="fe-event-venue"
+                                    :required="event.venue_type === 'hybrid'"
                                     data-field="venue"
                                 >
                                     <el-input
@@ -490,7 +491,7 @@
 
 <script type="text/javascript">
     import dayjs from 'dayjs';
-    import { MapLocation, Picture, QuestionFilled, VideoCamera } from '@element-plus/icons-vue';
+    import { Connection, MapLocation, Picture, QuestionFilled, VideoCamera } from '@element-plus/icons-vue';
     import MarkdownEditor from '@/components/MarkdownEditor.vue';
     import ErrorState from '@/components/ErrorState.vue';
     import MediaPicker from '@/components/MediaPicker.vue';
@@ -565,6 +566,7 @@
                 return [
                     { value: 'offline', label: this.$t('In Person'), icon: MapLocation },
                     { value: 'online', label: this.$t('Online'), icon: VideoCamera },
+                    { value: 'hybrid', label: this.$t('Hybrid'), icon: Connection },
                 ];
             },
             startDisplays() {

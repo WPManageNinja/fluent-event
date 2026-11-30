@@ -69,7 +69,7 @@ return [
             'A calendar holds your events. You need one before you can add an event.' => __('A calendar holds your events. You need one before you can add an event.', 'fluent-event'),
             /* translators: the hint under the "Time Left" choice; keep the example in quotes */
             'A short line, like "Starts in 3 days".' => __('A short line, like "Starts in 3 days".', 'fluent-event'),
-            'A venue for in-person events, a link for online ones.' => __('A venue for in-person events, a link for online ones.', 'fluent-event'),
+            'A venue for in-person events, a link for online ones, both for hybrid.' => __('A venue for in-person events, a link for online ones, both for hybrid.', 'fluent-event'),
             /* translators: %s is the name of the item the actions apply to */
             'Actions for %s' => __('Actions for %s', 'fluent-event'),
             'Add' => __('Add', 'fluent-event'),
@@ -195,6 +195,7 @@ return [
             'Confirmation Email' => __('Confirmation Email', 'fluent-event'),
             'Heading 1' => __('Heading 1', 'fluent-event'),
             'Hours' => __('Hours', 'fluent-event'),
+            'Hybrid' => __('Hybrid', 'fluent-event'),
             'How the event page shows the time until the start.' => __('How the event page shows the time until the start.', 'fluent-event'),
             'Heading 2' => __('Heading 2', 'fluent-event'),
             'Heading 3' => __('Heading 3', 'fluent-event'),
