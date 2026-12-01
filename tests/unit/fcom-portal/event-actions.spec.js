@@ -151,6 +151,22 @@ describe('EventActions', () => {
         expect(ElNotification).not.toHaveBeenCalled();
     });
 
+    it("lists a hybrid event's venue and Online apart in the registered dialog", async () => {
+        wrapper = actions(rsvp({ entry_type: 'open' }));
+        const details = async (event) => {
+            ElMessageBox.alert.mockClear();
+            await wrapper.vm.showRegistered({ title: 'Launch', start_at_local: '2026-12-20 10:00:00', ...event });
+            const dialog = mount({ render: () => ElMessageBox.alert.mock.calls[0][0] });
+            const meta = dialog.findAll('.fe-registered__meta').slice(1).map(m => m.text());
+            dialog.unmount();
+            return meta;
+        };
+
+        expect(await details({ venue_type: 'hybrid', venue: 'Hall A' })).toEqual(['Hall A', 'Online']);
+        expect(await details({ venue_type: 'offline', venue: 'Hall A' })).toEqual(['Hall A']);
+        expect(await details({ venue_type: 'online' })).toEqual(['Online']);
+    });
+
     it('registers a visitor for an open event by name and email', async () => {
         window.fluentEventFcomPortal.is_logged_in = false;
         wrapper = actions(rsvp({ entry_type: 'open', register_nonce: 'n0nce' }));

@@ -268,6 +268,10 @@ export default {
                             h(online ? VideoCamera : MapLocation, { class: 'fe-registered__meta-icon' }),
                             online ? t('Online') : (event.venue || t('In Person')),
                         ]),
+                        event.venue_type === 'hybrid' && h('span', { class: 'fe-registered__meta' }, [
+                            h(VideoCamera, { class: 'fe-registered__meta-icon' }),
+                            t('Online'),
+                        ]),
                     ]),
                 ]),
                 h('span', { class: 'fe-registered__label' }, t('Add to calendar')),
