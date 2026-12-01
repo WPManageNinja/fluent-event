@@ -303,6 +303,7 @@ class PortalHandler
             'Log in to RSVP' => __('Log in to RSVP', 'fluent-event'),
             'Logged-in members say whether they are going.' => __('Logged-in members say whether they are going.', 'fluent-event'),
             'Meeting Link' => __('Meeting Link', 'fluent-event'),
+            'Meeting link must be a valid http or https URL.' => __('Meeting link must be a valid http or https URL.', 'fluent-event'),
             'Members can RSVP once this post is published.' => __('Members can RSVP once this post is published.', 'fluent-event'),
             'Members can register once this post is published.' => __('Members can register once this post is published.', 'fluent-event'),
             'Month' => __('Month', 'fluent-event'),
