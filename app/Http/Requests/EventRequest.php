@@ -112,6 +112,29 @@ class EventRequest extends BaseRequest
         }
     }
 
+    // Runs on the raw input: the web_url sanitizer prefixes http:// ("zoom" passes) and blanks other schemes.
+    public static function validateOnlineUrl($raw)
+    {
+        $url = Arr::get($raw, 'online_meeting_url');
+
+        if (Arr::get($raw, 'venue_type') !== 'online' || !is_string($url) || trim($url) === '') {
+            return;
+        }
+
+        $url = trim($url);
+        $parts = wp_parse_url($url);
+        $scheme = strtolower((string) Arr::get((array) $parts, 'scheme'));
+        $host = (string) Arr::get((array) $parts, 'host');
+
+        if (in_array($scheme, ['http', 'https'], true) && strpos($host, '.') !== false && !preg_match('/\s/', $url)) {
+            return;
+        }
+
+        throw new ValidationException('Unprocessable Entity!', 422, null, [ // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- message escaped with esc_html() here; returned as REST JSON
+            'online_meeting_url' => ['url' => esc_html(self::messages()['online_meeting_url.url'])],
+        ]);
+    }
+
     public static function messages()
     {
         return [

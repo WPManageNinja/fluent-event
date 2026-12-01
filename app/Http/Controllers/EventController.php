@@ -110,6 +110,7 @@ class EventController extends Controller
 
     public function createEvent(Request $request)
     {
+        EventRequest::validateOnlineUrl($request->all());
         $data = EventRequest::sanitize($request->all());
         $this->validate($data, EventRequest::rules($data), EventRequest::messages());
         EventRequest::validateDateWindow($data);
@@ -128,6 +129,7 @@ class EventController extends Controller
     {
         $event = Event::query()->findOrFail($id);
 
+        EventRequest::validateOnlineUrl($request->all());
         $data = EventRequest::sanitize($request->all());
         $this->validate($data, EventRequest::rules($data), EventRequest::messages());
         EventRequest::validateDateWindow($data);

@@ -141,6 +141,43 @@ class RequestRulesTest extends TestCase
         $this->assertSame('https://meet.example.com/x', $meta['online_meeting_url']);
     }
 
+    /**
+     * @dataProvider badMeetingLinks
+     */
+    public function test_an_online_event_rejects_a_meeting_link_that_is_not_http($link)
+    {
+        Functions\when('wp_parse_url')->alias('parse_url');
+
+        try {
+            EventRequest::validateOnlineUrl(['venue_type' => 'online', 'online_meeting_url' => $link]);
+            $this->fail('The meeting link was accepted');
+        } catch (ValidationException $e) {
+            $this->assertSame(['online_meeting_url' => ['url' => 'Meeting link must be a valid http or https URL.']], $e->errors());
+        }
+    }
+
+    public function badMeetingLinks()
+    {
+        return [
+            'a bare word' => ['zoom'],
+            'another scheme' => ['ftp://x.com'],
+            'a script' => ['javascript:alert(1)'],
+            'no scheme' => ['meet.google.com/abc'],
+            'a space inside' => ['https://zoom us/j/1'],
+        ];
+    }
+
+    public function test_an_http_meeting_link_passes_and_an_offline_event_ignores_the_link()
+    {
+        Functions\when('wp_parse_url')->alias('parse_url');
+
+        EventRequest::validateOnlineUrl(['venue_type' => 'online', 'online_meeting_url' => 'https://zoom.us/j/1']);
+        EventRequest::validateOnlineUrl(['venue_type' => 'online', 'online_meeting_url' => '']);
+        EventRequest::validateOnlineUrl(['venue_type' => 'offline', 'online_meeting_url' => 'zoom']);
+
+        $this->addToAssertionCount(1);
+    }
+
     public function test_an_event_ending_after_it_starts_passes_the_date_window()
     {
         EventRequest::validateDateWindow(['start_at' => '2026-11-01 18:00', 'end_at' => '2026-11-01 18:01']);

@@ -711,6 +711,10 @@ export default {
                 return this.$t('An online event needs a meeting link.');
             }
 
+            if (this.event.venue_type === 'online' && !/^https?:\/\/[^\s/]+\.[^\s]+$/i.test(this.event.online_meeting_url.trim())) {
+                return this.$t('Meeting link must be a valid http or https URL.');
+            }
+
             return '';
         },
         syncEndDate() {

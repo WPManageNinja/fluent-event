@@ -196,6 +196,11 @@ describe('CreateOrUpdateEventPage', () => {
         vm.event.venue_type = 'online';
         refused('An online event needs a meeting link.');
 
+        for (const link of ['zoom', 'meet.google.com/abc', 'ftp://x.com', 'javascript:alert(1)', 'https://zoom us/j/1']) {
+            vm.event.online_meeting_url = link;
+            refused('Meeting link must be a valid http or https URL.');
+        }
+
         expect(props.submitPost).not.toHaveBeenCalled();
     });
 
