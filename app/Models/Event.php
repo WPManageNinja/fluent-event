@@ -17,6 +17,7 @@ class Event extends Model
     const LIVE_STATUSES = ['public', 'unlisted', 'private'];
     const VENUE_TYPES = 'offline,online,hybrid';
     const ONLINE_VENUE_TYPES = ['online', 'hybrid'];
+    const OFFLINE_VENUE_TYPES = ['offline', 'hybrid'];
     const ENTRY_TYPES = 'rsvp,open,none';
     const SEAT_STATUSES = ['going', 'checked_in'];
     // A guest who holds a seat or waits for one: they can't register again, and can leave.

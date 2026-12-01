@@ -83,7 +83,7 @@ class EventRequest extends BaseRequest
             $rules['online_meeting_url'] = Arr::get($data, 'online_meeting_url') ? 'url' : 'required';
         }
 
-        if (in_array(Arr::get($data, 'venue_type'), ['offline', 'hybrid'], true)) {
+        if (in_array(Arr::get($data, 'venue_type'), Event::OFFLINE_VENUE_TYPES, true)) {
             $rules['venue'] = 'required|string|max:' . Event::venueMaxLength();
         }
 
