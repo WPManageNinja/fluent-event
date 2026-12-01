@@ -347,19 +347,25 @@ class EventReminderService
         $body = self::buildGreeting($event, $guest, $intro);
         $meta = $event->meta ?: [];
 
+        $place = $event->venue_type !== 'online'
+            ? implode(', ', array_filter([trim($meta['venue'] ?? ''), trim($meta['address'] ?? '')]))
+            : '';
+
+        if ($place) {
+            /* translators: %s is the venue name and address */
+            $body .= '<p>' . sprintf(esc_html__('Attend in person: %s', 'fluent-event'), esc_html($place)) . '</p>';
+        }
+
         if (in_array($event->venue_type, Event::ONLINE_VENUE_TYPES, true) && !empty($meta['online_meeting_url'])) {
             $body .= '<p>' . sprintf(
-                /* translators: %s is the online URL */
-                esc_html__('Join online: %s', 'fluent-event'),
+                $place
+                    /* translators: %s is the online URL */
+                    ? esc_html__('Or join online: %s', 'fluent-event')
+                    /* translators: %s is the online URL */
+                    : esc_html__('Join online: %s', 'fluent-event'),
                 '<a href="' . esc_url($meta['online_meeting_url']) . '">'
                     . esc_html($meta['online_meeting_url']) . '</a>'
             ) . '</p>';
-        }
-
-        if ($event->venue_type !== 'online' && (!empty($meta['venue']) || !empty($meta['address']))) {
-            $body .= '<p>' . esc_html(trim(
-                ($meta['venue'] ?? '') . ' ' . ($meta['address'] ?? '')
-            )) . '</p>';
         }
 
         $body .= '<p>' . esc_html__('See you there!', 'fluent-event') . '</p>';
