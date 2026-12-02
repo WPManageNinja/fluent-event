@@ -23,6 +23,53 @@ class EmailHandler
         add_filter('fluent_community/emails/post_attachment_html', [$this, 'card'], 10, 3);
         add_filter('fluent_community/emails/post_call_to_action', [$this, 'callToAction'], 10, 2);
         add_filter('fluent_community/emails/post_preheader', [$this, 'preheader'], 10, 2);
+        add_filter('fluent_community/post_email_subject', [$this, 'subject'], 10, 4);
+    }
+
+    /**
+     * The event leads the subject: "Event: Weekly Wins Live · Sarah Miller in Weekly Wins".
+     * An announcement keeps its space tag first, as every announcement does.
+     */
+    public function subject($subject, $feed, $recipient = null, $role = '')
+    {
+        $event = $this->eventFor($feed);
+        if (!$event || (string) $event['title'] === '') {
+            return $subject;
+        }
+
+        $title = (string) $event['title'];
+        if (mb_strlen($title) > 60) {
+            $title = rtrim(mb_substr($title, 0, 60)) . '…';
+        }
+
+        $space = $feed->space ? (string) $feed->space->title : '';
+
+        if ($role === 'announcement') {
+            return $space !== ''
+                /* translators: %1$s: space name, %2$s: event title */
+                ? sprintf(__('[%1$s] Event: %2$s', 'fluent-event'), $space, $title)
+                /* translators: %s: event title */
+                : sprintf(__('Event: %s', 'fluent-event'), $title);
+        }
+
+        $author = $feed->user ? (string) $feed->user->getPublicDisplayName() : '';
+        if ($author === '') {
+            /* translators: %s: event title */
+            return sprintf(__('Event: %s', 'fluent-event'), $title);
+        }
+
+        if ($role === 'mentioned') {
+            /* translators: %1$s: event title, %2$s: author name */
+            return sprintf(__('Event: %1$s · %2$s mentioned you', 'fluent-event'), $title, $author);
+        }
+
+        if ($role !== 'follower' && $space !== '') {
+            /* translators: %1$s: event title, %2$s: author name, %3$s: space name */
+            return sprintf(__('Event: %1$s · %2$s in %3$s', 'fluent-event'), $title, $author, $space);
+        }
+
+        /* translators: %1$s: event title, %2$s: author name */
+        return sprintf(__('Event: %1$s · %2$s', 'fluent-event'), $title, $author);
     }
 
     // The inbox preview shows when it is; the subject already names the event.
