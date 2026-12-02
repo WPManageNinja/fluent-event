@@ -22,5 +22,6 @@ class Bootstrap
         (new PortalHandler($routeSlug))->register();
         (new FeedHandler())->register();
         (new SpaceHandler())->register();
+        (new EmailHandler())->register();
     }
 }
