@@ -54,7 +54,7 @@ class EventRequest extends BaseRequest
     const RULES = [
         'calendar_id'        => 'required|exists:fevent_calendars,id',
         'title'              => 'required|string|max:255',
-        'description_md'     => 'nullable|string|max:65535',
+        'description_md'     => 'nullable|string',
         'status'             => 'required|string|in:' . Event::STATUSES,
         // No `date` rule: the framework ignores a custom message for it, so validateDateWindow() checks the dates.
         'start_at'           => 'required',
@@ -77,6 +77,7 @@ class EventRequest extends BaseRequest
     {
         $rules = self::RULES;
         $rules['venue'] = 'nullable|string|max:' . Event::venueMaxLength();
+        $rules['description_md'] = 'nullable|string|max:' . Event::descriptionMaxLength();
 
         if (Arr::get($data, 'venue_type') === 'online') {
             // One rule at a time: the framework reports every failing rule, so an empty link would get both errors.
@@ -121,7 +122,8 @@ class EventRequest extends BaseRequest
             'title.string'                => __('Event title must be text.', 'fluent-event'),
             'title.max'                   => __('Event title cannot exceed 255 characters.', 'fluent-event'),
             'description_md.string'       => __('Event Description must be text.', 'fluent-event'),
-            'description_md.max'          => __('Event Description cannot exceed 65535 characters.', 'fluent-event'),
+            /* translators: %d: the longest event description allowed, in characters */
+            'description_md.max'          => sprintf(__('Event Description cannot exceed %d characters.', 'fluent-event'), Event::descriptionMaxLength()),
             'status.required'             => __('Status is required.', 'fluent-event'),
             'status.in'                   => __('Status must be public, unlisted, private or draft.', 'fluent-event'),
             'start_at.required'           => __('Start date and time are required.', 'fluent-event'),

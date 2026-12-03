@@ -93,6 +93,15 @@ class RequestRulesTest extends TestCase
         );
     }
 
+    public function test_a_site_can_change_the_description_limit_with_a_filter()
+    {
+        Functions\when('apply_filters')->justReturn(200000);
+        $this->assertSame('nullable|string|max:200000', EventRequest::rules([])['description_md']);
+
+        Functions\when('apply_filters')->justReturn(0);
+        $this->assertSame(1, Event::descriptionMaxLength());
+    }
+
     public function test_formatting_an_event_drops_fields_the_request_does_not_own()
     {
         $formatted = EventRequest::format($this->eventInput([
