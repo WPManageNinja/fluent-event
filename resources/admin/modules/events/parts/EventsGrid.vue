@@ -202,7 +202,7 @@
                         @click="$emit('open', block.entry.event)"
                     >
                         <span class="fe-events-grid__event-time">
-                            {{ $formatTime(block.entry.event.start_at_site) }}
+                            {{ $formatTime($browserClock(block.entry.event.start_at)) }}
                         </span>
                         <span class="fe-events-grid__event-title">
                             {{ block.entry.event.title }}
@@ -218,7 +218,7 @@
     import dayjs from 'dayjs';
     import { ArrowLeft, ArrowRight } from '@element-plus/icons-vue';
     import SegmentedSwitch from '@/components/SegmentedSwitch.vue';
-    import { DAY_MS, lastDay, toDayKey, toUtcDay } from '@/utils/date';
+    import { browserClock, DAY_MS, lastDay, toDayKey, toUtcDay } from '@/utils/date';
 
     const VISIBLE_PER_DAY = 3;
     const HOUR_PX = 48;
@@ -335,8 +335,8 @@
                 const days = {};
 
                 this.events.forEach(event => {
-                    const start = toUtcDay(event.start_at_site);
-                    const end = toUtcDay(lastDay(event.start_at_site, event.end_at_site));
+                    const start = toUtcDay(browserClock(event.start_at));
+                    const end = toUtcDay(lastDay(browserClock(event.start_at), browserClock(event.end_at)));
 
                     for (
                         let day = Math.max(start, first);
@@ -354,7 +354,7 @@
                 });
 
                 Object.values(days).forEach(entries => entries.sort(
-                    (a, b) => a.event.start_at_site.localeCompare(b.event.start_at_site)
+                    (a, b) => a.event.start_at.localeCompare(b.event.start_at)
                 ));
 
                 return days;
@@ -378,7 +378,7 @@
             },
             entryTime(entry) {
                 if (entry.dayIndex > 1) return this.$t('Day %d', entry.dayIndex);
-                return this.$formatTime(entry.event.start_at_site);
+                return this.$formatTime(browserClock(entry.event.start_at));
             },
             entryColor(entry) {
                 return entry.event.calendar?.meta?.theme_color || null;
@@ -394,8 +394,8 @@
                 const dayEnd = dayStart.add(1, 'day');
 
                 return this.entriesFor(day.format('YYYY-MM-DD')).map(entry => {
-                    const start = dayjs(entry.event.start_at_site);
-                    const end = dayjs(entry.event.end_at_site);
+                    const start = dayjs(browserClock(entry.event.start_at));
+                    const end = dayjs(browserClock(entry.event.end_at));
 
                     const from = start.isBefore(dayStart) ? 0 : start.diff(dayStart, 'minute');
                     const until = end.isAfter(dayEnd)

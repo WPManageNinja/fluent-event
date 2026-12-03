@@ -1,7 +1,7 @@
 import { capitalize } from 'vue';
 import dayjs from 'dayjs';
 import Rest from '@/utils/http/Rest.js';
-import { applyWeekStart } from '@/utils/date';
+import { applyWeekStart, browserClock, browserZone } from '@/utils/date';
 import { ElNotification, ElMessageBox } from 'element-plus';
 
 const config = window.fluentEventAdmin;
@@ -209,11 +209,13 @@ export default {
         $formatDateTime(date) {
             return `${this.$formatDate(date)} ${this.$formatTime(date)}`;
         },
-        // clock: 'local' or 'site'.
+        $browserClock: browserClock,
+        // clock: 'local' (the event's own) or 'browser' (the viewer's).
         $formatTimeRange(event, clock = 'local') {
-            const start = event[`start_at_${clock}`];
-            const end = event[`end_at_${clock}`];
-            const zone = clock === 'site' ? config.timezone : event.timezone;
+            const isBrowser = clock === 'browser';
+            const start = isBrowser ? browserClock(event.start_at) : event.start_at_local;
+            const end = isBrowser ? browserClock(event.end_at) : event.end_at_local;
+            const zone = isBrowser ? browserZone() : event.timezone;
 
             const startText = dayjs(start).isSame(event.start_at_local, 'day') ? this.$formatTime(start) : this.$formatDateTime(start);
             const endText = dayjs(end).isSame(start, 'day') ? this.$formatTime(end) : this.$formatDateTime(end);

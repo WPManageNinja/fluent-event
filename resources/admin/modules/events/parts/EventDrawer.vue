@@ -46,7 +46,7 @@
                 <div>
                     <p class="fe-event-detail__row-title">{{ fullDate }}</p>
                     <p class="fe-event-detail__row-text">{{ $formatTimeRange(event) }}</p>
-                    <p v-if="showSiteTime" class="fe-event-detail__row-text fe-event-detail__row-text--muted">{{ $formatTimeRange(event, 'site') }}</p>
+                    <p v-if="showBrowserTime" class="fe-event-detail__row-text fe-event-detail__row-text--muted">{{ $formatTimeRange(event, 'browser') }}</p>
                 </div>
             </div>
 
@@ -237,8 +237,8 @@
 
                 return `${start} – ${end}`;
             },
-            showSiteTime() {
-                return this.event.start_at_site !== this.event.start_at_local || this.event.end_at_site !== this.event.end_at_local;
+            showBrowserTime() {
+                return this.$browserClock(this.event.start_at) !== this.event.start_at_local || this.$browserClock(this.event.end_at) !== this.event.end_at_local;
             },
             meetingUrl() {
                 return this.$httpUrl(this.event.meta?.online_meeting_url);
