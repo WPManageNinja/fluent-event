@@ -61,12 +61,15 @@ return [
             '%d of %d' => __('%1$d of %2$d', 'fluent-event'),
             /* translators: 1: tab or filter label, 2: number of items */
             '%s (%d)' => __('%1$s (%2$d)', 'fluent-event'),
+            /* translators: %s is the venue name */
+            '%s will be deleted.' => __('%s will be deleted.', 'fluent-event'),
             /* translators: %s is the guest's name */
             '%s will be removed from this event. This cannot be undone.' => __('%s will be removed from this event. This cannot be undone.', 'fluent-event'),
             /* translators: 1: filter name, 2: selected filter value */
             '%s: %s' => __('%1$s: %2$s', 'fluent-event'),
             'A calendar holds your events. Give it a title and you can start adding events to it.' => __('A calendar holds your events. Give it a title and you can start adding events to it.', 'fluent-event'),
             'A calendar holds your events. You need one before you can add an event.' => __('A calendar holds your events. You need one before you can add an event.', 'fluent-event'),
+            'A Google Maps or other map link for guests.' => __('A Google Maps or other map link for guests.', 'fluent-event'),
             /* translators: the hint under the "Time Left" choice; keep the example in quotes */
             'A short line, like "Starts in 3 days".' => __('A short line, like "Starts in 3 days".', 'fluent-event'),
             'A venue for in-person events, a link for online ones, both for hybrid.' => __('A venue for in-person events, a link for online ones, both for hybrid.', 'fluent-event'),
@@ -82,7 +85,23 @@ return [
             'Add Guest' => __('Add Guest', 'fluent-event'),
             'Add this shortcode to any page or post to show this event.' => __('Add this shortcode to any page or post to show this event.', 'fluent-event'),
             'Add to Block' => __('Add to Block', 'fluent-event'),
+            'Add Venue' => __('Add Venue', 'fluent-event'),
+            'City' => __('City', 'fluent-event'),
+            'Country' => __('Country', 'fluent-event'),
+            'Delete venue' => __('Delete venue', 'fluent-event'),
+            'Edit Venue' => __('Edit Venue', 'fluent-event'),
+            'Full Address' => __('Full Address', 'fluent-event'),
             'In the block editor, add the FluentEvent Single Event block, then pick this event in its settings.' => __('In the block editor, add the FluentEvent Single Event block, then pick this event in its settings.', 'fluent-event'),
+            'Map Link' => __('Map Link', 'fluent-event'),
+            'No venues found' => __('No venues found', 'fluent-event'),
+            'No venues match your search.' => __('No venues match your search.', 'fluent-event'),
+            'No venues yet' => __('No venues yet', 'fluent-event'),
+            'Open map' => __('Open map', 'fluent-event'),
+            /* translators: %s is the venue name */
+            'Open map for %s' => __('Open map for %s', 'fluent-event'),
+            'Save a venue once, then pick it for any in-person event.' => __('Save a venue once, then pick it for any in-person event.', 'fluent-event'),
+            'Search venues' => __('Search venues', 'fluent-event'),
+            'Street and number' => __('Street and number', 'fluent-event'),
             'The block inserter with the FluentEvent Single Event block selected' => __('The block inserter with the FluentEvent Single Event block selected', 'fluent-event'),
             'Anyone with this link can open the event page.' => __('Anyone with this link can open the event page.', 'fluent-event'),
             'Share' => __('Share', 'fluent-event'),
@@ -117,6 +136,8 @@ return [
             /* translators: %s is the guest's name */
             'Change status of %s' => __('Change status of %s', 'fluent-event'),
             'Checked In' => __('Checked In', 'fluent-event'),
+            'Update Venue' => __('Update Venue', 'fluent-event'),
+            'Venues' => __('Venues', 'fluent-event'),
             'Waitlisted' => __('Waitlisted', 'fluent-event'),
             'Choose a calendar' => __('Choose a calendar', 'fluent-event'),
             'Choose how to identify the guest' => __('Choose how to identify the guest', 'fluent-event'),
@@ -489,6 +510,7 @@ return [
             'WP User' => __('WP User', 'fluent-event'),
             'Write a caption' => __('Write a caption', 'fluent-event'),
             'Yes' => __('Yes', 'fluent-event'),
+            'ZIP Code' => __('ZIP Code', 'fluent-event'),
         ],
     ],
 ];
