@@ -124,7 +124,7 @@ class EventController extends Controller
         $data = EventRequest::sanitize($request->all());
         $this->validate($data, EventRequest::rules($data), EventRequest::messages());
         EventRequest::validateDateWindow($data);
-        EventRequest::validateVenue($data);
+        EventRequest::validateVenue($data, $request->get('map_url', ''));
         $data = $this->saveNewVenue($data);
 
         $event = EventService::createEvent(EventRequest::format($data));
@@ -144,7 +144,7 @@ class EventController extends Controller
         $data = EventRequest::sanitize($request->all());
         $this->validate($data, EventRequest::rules($data), EventRequest::messages());
         EventRequest::validateDateWindow($data);
-        EventRequest::validateVenue($data);
+        EventRequest::validateVenue($data, $request->get('map_url', ''));
         $data = $this->saveNewVenue($data);
 
         $data     = EventRequest::format($data, $event->meta);

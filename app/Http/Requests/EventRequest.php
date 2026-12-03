@@ -54,7 +54,7 @@ class EventRequest extends BaseRequest
         'city'               => 'sanitize_text_field',
         'zip_code'           => 'sanitize_text_field',
         'country'            => 'sanitize_text_field',
-        'map_url'            => 'sanitize_text_field',
+        'map_url'            => 'sanitize_url',
         'entry_type'         => 'sanitize_text_field',
         'show_guest_count'   => 'sanitize_text_field',
         'capacity'           => 'intval',
@@ -146,7 +146,8 @@ class EventRequest extends BaseRequest
     }
 
     // The venue may have been deleted while the form was open; typed details get a saved venue's checks.
-    public static function validateVenue($data)
+    // $rawMapUrl is the map link as sent: sanitize_url turns a javascript: link into '', which would pass.
+    public static function validateVenue($data, $rawMapUrl)
     {
         if (!self::hasVenue($data)) {
             return;
@@ -155,7 +156,7 @@ class EventRequest extends BaseRequest
         $venueId = Arr::get($data, 'venue_id');
 
         if (!$venueId) {
-            VenueRequest::validateMapUrl(Arr::get($data, 'map_url', ''));
+            VenueRequest::validateMapUrl($rawMapUrl);
 
             if (self::wantsNewVenue($data)) {
                 VenueRequest::validateUniqueName(Arr::get($data, 'venue'));

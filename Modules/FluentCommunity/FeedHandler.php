@@ -94,7 +94,7 @@ class FeedHandler
             return new \WP_Error('fluent_event_space', __('Events can only be posted in discussion spaces.', 'fluent-event'));
         }
 
-        if ($error = $this->validationError($this->eventInput($requestData))) {
+        if ($error = $this->validationError($this->eventInput($requestData), Arr::get($requestData, 'event.map_url', ''))) {
             return $error;
         }
 
@@ -436,7 +436,7 @@ class FeedHandler
         return $input;
     }
 
-    protected function validationError(array $input)
+    protected function validationError(array $input, $rawMapUrl)
     {
         $rules = Arr::except(EventRequest::rules($input), ['calendar_id']);
         $validator = Validator::make($input, $rules, EventRequest::messages());
@@ -447,7 +447,7 @@ class FeedHandler
 
         try {
             EventRequest::validateDateWindow($input);
-            EventRequest::validateVenue($input);
+            EventRequest::validateVenue($input, $rawMapUrl);
         } catch (ValidationException $e) {
             return $this->toWpError($e->errors());
         }

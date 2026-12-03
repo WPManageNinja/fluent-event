@@ -192,6 +192,18 @@ class EventVenueTest extends IntegrationTestCase
         $this->assertStringContainsString('Please provide a valid URL.', wp_json_encode($response['data']));
     }
 
+    public function test_a_new_venue_keeps_the_encoded_characters_of_its_map_link()
+    {
+        $link = 'https://maps.google.com/?q=New%20York%2C+NY';
+        $event = $this->createEvent();
+
+        $this->assertSame(200, $this->pick($event, $this->newVenue('Encoded Hall ' . wp_generate_password(6, false, false), ['map_url' => $link]))['status']);
+        $this->assertSame($link, $this->location($event)['map_url']);
+
+        $script = $this->pick($event, $this->newVenue('Script Hall ' . wp_generate_password(6, false, false), ['map_url' => 'javascript:alert(1)']));
+        $this->assertSame(422, $script['status']);
+    }
+
     public function test_a_hybrid_event_takes_a_saved_venue_and_keeps_its_online_url()
     {
         $event = $this->createEvent();
