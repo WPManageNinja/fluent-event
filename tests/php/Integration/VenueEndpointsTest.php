@@ -90,6 +90,13 @@ class VenueEndpointsTest extends IntegrationTestCase
         ];
     }
 
+    public function test_a_map_link_keeps_its_encoded_characters()
+    {
+        $link = 'https://maps.google.com/?q=New%20York%2C+NY';
+
+        $this->assertSame($link, $this->create(['map_url' => $link])['data']['venue']['map_url']);
+    }
+
     public function test_two_venues_cannot_share_a_name()
     {
         $this->create();

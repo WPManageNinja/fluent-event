@@ -14,7 +14,7 @@ class VenueRequest extends BaseRequest
         'city'     => 'sanitize_text_field',
         'zip_code' => 'sanitize_text_field',
         'country'  => 'sanitize_text_field',
-        'map_url'  => 'sanitize_text_field',
+        'map_url'  => 'sanitize_url',
     ];
     const RULES = [
         'name'     => 'required|string',
@@ -53,9 +53,10 @@ class VenueRequest extends BaseRequest
 
     // `url` lets a dotless host like http://testinglink through, and the validator has no message hook for `regex`.
     // The top-level domain may be letters in any script or punycode (xn--p1ai).
+    // Checked before sanitize_url, which would turn a javascript: link into '' and let it through.
     public static function validateMapUrl($url)
     {
-        if ($url && !preg_match('/^https?:\/\/([\p{L}\p{N}-]+\.)+(\p{L}{2,}|xn--[a-z0-9-]+)(:\d+)?([\/?#]\S*)?$/iu', $url)) {
+        if ($url && (!is_string($url) || !preg_match('/^https?:\/\/([\p{L}\p{N}-]+\.)+(\p{L}{2,}|xn--[a-z0-9-]+)(:\d+)?([\/?#]\S*)?$/iu', $url))) {
             throw new ValidationException('Unprocessable Entity!', 422, null, [
                 'map_url' => [
                     'url' => esc_html__('Please provide a valid URL.', 'fluent-event')

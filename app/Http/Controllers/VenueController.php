@@ -23,7 +23,7 @@ class VenueController extends Controller
     {
         $data = VenueRequest::sanitize($request->all());
         $this->validate($data, VenueRequest::rules(), VenueRequest::messages());
-        VenueRequest::validateMapUrl($data['map_url'] ?? '');
+        VenueRequest::validateMapUrl($request->get('map_url', ''));
         VenueRequest::validateUniqueName($data['name']);
 
         $venue = VenueService::create($data);
@@ -46,7 +46,7 @@ class VenueController extends Controller
 
         $data = VenueRequest::sanitize($request->all());
         $this->validate($data, VenueRequest::rules(), VenueRequest::messages());
-        VenueRequest::validateMapUrl($data['map_url'] ?? '');
+        VenueRequest::validateMapUrl($request->get('map_url', ''));
         VenueRequest::validateUniqueName($data['name'], $venue->term_id);
 
         $venue = VenueService::update($venue, $data);
