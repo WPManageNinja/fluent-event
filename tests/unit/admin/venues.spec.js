@@ -13,7 +13,8 @@ const kingsway = {
     city: 'London',
     zip_code: 'WC2B 6XF',
     country: 'United Kingdom',
-    map_url: 'https://maps.example.com/kingsway'
+    map_url: 'https://maps.example.com/kingsway',
+    full_address: '12 Kingsway, London WC2B 6XF, United Kingdom'
 };
 
 const page = (venues = [kingsway]) => {
@@ -41,7 +42,7 @@ const modal = (venue = null) => {
 };
 
 describe('Venues page', () => {
-    it('loads the first page and joins the address parts into one line', () => {
+    it('loads the first page and shows the full address from the server', () => {
         const { vm, requestServer } = page();
 
         expect(requestServer.mock.calls[0][0]).toMatchObject({ path: 'venues', payload: { search: '', page: 1, per_page: 100 } });
@@ -49,10 +50,9 @@ describe('Venues page', () => {
         expect(vm.rows[0].mapUrl).toBe('https://maps.example.com/kingsway');
     });
 
-    it('leaves out empty address parts and any map link that is not http', () => {
-        const { vm } = page([{ ...kingsway, city: '', zip_code: '', country: '', map_url: 'javascript:alert(1)' }]);
+    it('drops a map link that is not http', () => {
+        const { vm } = page([{ ...kingsway, map_url: 'javascript:alert(1)' }]);
 
-        expect(vm.rows[0].location).toBe('12 Kingsway');
         expect(vm.rows[0].mapUrl).toBe('');
     });
 

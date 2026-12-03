@@ -57,7 +57,19 @@ class VenueService
             $venue[$field] = (string) get_term_meta($term->term_id, $field, true);
         }
 
+        $venue['full_address'] = self::fullAddress($venue);
+
         return $venue;
+    }
+
+    // "12 Kingsway, London WC2B 6XF, United Kingdom": street, then "city ZIP", then country; empty parts skipped.
+    public static function fullAddress($place)
+    {
+        return implode(', ', array_filter([
+            trim(Arr::get($place, 'address', '')),
+            trim(Arr::get($place, 'city', '') . ' ' . Arr::get($place, 'zip_code', '')),
+            trim(Arr::get($place, 'country', '')),
+        ]));
     }
 
     /** @return \WP_Term */

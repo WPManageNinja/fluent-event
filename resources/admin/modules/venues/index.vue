@@ -98,7 +98,6 @@
     import Pagination from '@/components/Pagination.vue';
     import SearchInput from '@/components/SearchInput.vue';
     import VenueFormModal from './parts/VenueFormModal.vue';
-    import { fullAddress, mapUrl } from '@/utils/venue';
 
     export default {
         name: 'Venues',
@@ -139,8 +138,8 @@
                 return this.venues.map(venue => {
                     const row = {
                         ...venue,
-                        location: fullAddress(venue),
-                        mapUrl: mapUrl(venue),
+                        location: venue.full_address,
+                        mapUrl: this.$httpUrl(venue.map_url),
                     };
 
                     row.actions = [

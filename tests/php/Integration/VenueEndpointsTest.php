@@ -40,6 +40,7 @@ class VenueEndpointsTest extends IntegrationTestCase
         $this->assertSame('Tom & Jerry\'s Hall', $venue['name']);
         $this->assertSame('WC2B 6XF', $venue['zip_code']);
         $this->assertSame('https://maps.example.com/kingsway', $venue['map_url']);
+        $this->assertSame('12 Kingsway, London WC2B 6XF, United Kingdom', $venue['full_address']);
 
         // Searched by name: the site may hold venues of its own.
         $listed = $this->rest('GET', 'venues', ['search' => 'Jerry'])['data']['venues'];
