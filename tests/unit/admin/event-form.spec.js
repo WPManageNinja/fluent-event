@@ -315,6 +315,101 @@ describe('CreateOrUpdateEvent', () => {
             expect(request('events').payload.capacity).toBe(0);
         });
 
+        it('sends a one-off venue with its city, ZIP code, country and map link', () => {
+            const { vm, request } = form();
+            filled(vm, { venue: 'Corner Café', address: '1 High Street', city: 'Leeds', zip_code: 'LS1', country: 'United Kingdom', map_url: 'https://maps.example.com/c' });
+
+            vm.saveEvent();
+
+            expect(request('events').payload).toMatchObject({
+                venue_id: null,
+                venue: 'Corner Café',
+                address: '1 High Street',
+                city: 'Leeds',
+                zip_code: 'LS1',
+                country: 'United Kingdom',
+                map_url: 'https://maps.example.com/c'
+            });
+        });
+
+        it('opens on the saved-venue picker, and sends typed fields only from New Venue', () => {
+            const { vm, request, requestServer } = form();
+            vm.venues = [{ id: 4, name: 'Kingsway Hall', address: '12 Kingsway' }];
+            expect(vm.venueSource).toBe('saved');
+
+            filled(vm, { venue_source: 'new', venue_id: 4, venue: 'Mill Hall', address: '7 Mill Lane' });
+            vm.saveEvent();
+            expect(request('events').payload).toMatchObject({ venue_source: 'new', venue_id: null, venue: 'Mill Hall' });
+
+            vm.event.venue_source = 'saved';
+            vm.saveEvent();
+            expect(requestServer.mock.calls.at(-1)[0].payload).toMatchObject({ venue_source: 'saved', venue_id: 4 });
+        });
+
+        it('falls back to New Venue once the list loads empty', () => {
+            const { vm } = form();
+            expect(vm.venueSource).toBe('saved');
+
+            vm.venuesLoaded = true;
+            expect(vm.venueSource).toBe('new');
+        });
+
+        it('falls back to New Venue when the venue list fails to load, but keeps a linked one', () => {
+            const { vm, request } = form();
+            request('venues/options').onError?.({ message: 'Server error' });
+            expect(vm.venueSource).toBe('new');
+
+            filled(vm, { venue_source: 'saved', venue_id: 4 });
+            expect(vm.venueSource).toBe('saved');
+        });
+
+        it('keeps a linked venue when the venue list did not load', () => {
+            const { vm, request } = form();
+            filled(vm, { venue_source: 'saved', venue_id: 4 });
+
+            vm.saveEvent();
+
+            expect(request('events').payload).toMatchObject({ venue_source: 'saved', venue_id: 4 });
+        });
+
+        it('opens an old event on New Venue with its details', () => {
+            const { vm, requestServer } = form({ params: { id: 7 } });
+            vm.event = vm.initForm({ venue_type: 'offline', meta: { venue: 'Old Hall', address: '1 Road', city: 'Leeds' } });
+            filled(vm, {});
+            vm.venuesLoaded = true;
+            vm.venues = [{ id: 4, name: 'Kingsway Hall', address: '12 Kingsway' }];
+
+            expect(vm.venueSource).toBe('new');
+            expect(vm.event).toMatchObject({ venue: 'Old Hall', address: '1 Road', city: 'Leeds' });
+
+            // The server decides whether untouched details stay on the event.
+            vm.saveEvent();
+            expect(requestServer.mock.calls.at(-1)[0].payload).toMatchObject({ venue_source: 'new', venue_id: null, venue: 'Old Hall', address: '1 Road' });
+        });
+
+        it('loads the saved venues for the picker', () => {
+            expect(form().request('venues/options')).toMatchObject({ loadingState: null, errorState: null });
+        });
+
+        it('sends the picked saved venue, and none once it is cleared or gone from the list', () => {
+            const { vm, request, requestServer } = form();
+            vm.venues = [{ id: 4, name: 'Kingsway Hall', address: '12 Kingsway' }];
+            filled(vm, { venue_id: 4 });
+
+            vm.saveEvent();
+            expect(request('events').payload).toMatchObject({ venue_id: 4 });
+
+            vm.event.venue_id = null;
+            vm.saveEvent();
+            expect(requestServer.mock.calls.at(-1)[0].payload).toMatchObject({ venue_id: null });
+
+            vm.venues = [];
+            vm.venuesLoaded = true;
+            vm.event.venue_id = 4;
+            vm.saveEvent();
+            expect(requestServer.mock.calls.at(-1)[0].payload).toMatchObject({ venue_id: null });
+        });
+
         describe('when the server rejects it', () => {
             // The real $requestServer and form items, so the toast comes from the path the page takes.
             const rejected = async (status, responseJSON) => {

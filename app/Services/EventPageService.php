@@ -147,7 +147,7 @@ class EventPageService
 
         // Once someone is going, or for a no-entry event anyone can attend.
         if ($phase !== 'ended' && ($formatted['entry_type'] === 'none' || $isSeated)) {
-            $place = $isOnline ? ($meetingLink ?: $url) : implode(', ', array_filter([$formatted['venue'], $formatted['address'], $meetingLink]));
+            $place = $isOnline ? ($meetingLink ?: $url) : implode(', ', array_filter([$formatted['venue'], $formatted['full_address'], $meetingLink]));
 
             // Plain text for calendar apps; block tags become line breaks so words don't run together.
             $text = preg_replace(['/<li[^>]*>/i', '/<\/(p|h[1-6]|li|div)>|<br\s*\/?>/i'], ['• ', "\n"], $event->description);

@@ -167,6 +167,19 @@ describe('EventActions', () => {
         expect(await details({ venue_type: 'online' })).toEqual(['Online']);
     });
 
+    it('puts the full address in the registered dialog calendar link', async () => {
+        wrapper = actions(rsvp({ entry_type: 'open' }));
+        await wrapper.vm.showRegistered({
+            title: 'Launch', start_at_local: '2026-12-20 10:00:00', venue_type: 'offline',
+            venue: 'Hall A', address: '12 Road', full_address: '12 Road, London WC2B 6XF, United Kingdom'
+        });
+        const dialog = mount({ render: () => ElMessageBox.alert.mock.calls[0][0] });
+        const href = dialog.find('a.fe-registered__calendar-link').attributes('href');
+        dialog.unmount();
+
+        expect(new URL(href).searchParams.get('location')).toBe('Hall A, 12 Road, London WC2B 6XF, United Kingdom');
+    });
+
     it('registers a visitor for an open event by name and email', async () => {
         window.fluentEventFcomPortal.is_logged_in = false;
         wrapper = actions(rsvp({ entry_type: 'open', register_nonce: 'n0nce' }));

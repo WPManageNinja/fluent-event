@@ -265,15 +265,18 @@ $fluentEventAction = $join_waitlist ? __( 'Join waitlist', 'fluent-event' ) : __
         </form>
     <?php endif; ?>
 
-    <?php if ( $event['venue'] || $event['address'] ) : ?>
+    <?php if ( $event['venue'] || $event['full_address'] ) : ?>
         <div class="fe-event-page__place">
             <?php echo Icon::MAP_PIN; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG constant ?>
             <div class="fe-event-page__place-text">
                 <?php if ( $event['venue'] ) : ?>
                     <span class="fe-event-page__venue"><?php echo esc_html( $event['venue'] ); ?></span>
                 <?php endif; ?>
-                <?php if ( $event['address'] ) : ?>
-                    <span class="fe-event-page__address"><?php echo esc_html( $event['address'] ); ?></span>
+                <?php if ( $event['full_address'] ) : ?>
+                    <span class="fe-event-page__address"><?php echo esc_html( $event['full_address'] ); ?></span>
+                <?php endif; ?>
+                <?php if ( $event['map_url'] ) : ?>
+                    <a class="fe-event-page__map-link" href="<?php echo esc_url( $event['map_url'] ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Open map', 'fluent-event' ); ?></a>
                 <?php endif; ?>
             </div>
         </div>

@@ -1516,6 +1516,15 @@ html.dark .fe-portal {
         white-space: pre-line;
     }
 
+    &__map-link,
+    .fcom_wp_content .fe-portal &__map-link {
+        display: inline-block;
+        margin-top: 2px;
+        color: var(--fe-primary-text, #19283a);
+        font-size: 13px;
+        text-decoration: underline;
+    }
+
     &__join,
     .fcom_wp_content .fe-portal &__join {
         display: flex;
