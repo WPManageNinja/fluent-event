@@ -3,6 +3,7 @@
 namespace FluentEvent\App\Models;
 
 use FluentEvent\App\Utils\DateTimeHelper;
+use FluentEvent\Framework\Support\Arr;
 
 /**
  * Event model.
@@ -64,6 +65,11 @@ class Event extends Model
             'online_meeting_url' => '',
             'venue'              => '',
             'address'            => '',
+            // Copied from a saved venue, or typed for a one-off.
+            'city'               => '',
+            'zip_code'           => '',
+            'country'            => '',
+            'map_url'            => '',
             'entry_type'         => '',
             'show_guest_count'   => 'yes',
             'capacity'           => 0, // most guests going at once; 0 = unlimited
@@ -79,6 +85,16 @@ class Event extends Model
     }
 
     // Capped at 255, where the venue rule stood before the filter.
+    // The street, then "city ZIP", then country: what a guest needs to find the place.
+    public static function fullAddress($meta)
+    {
+        return implode(', ', array_filter([
+            trim(Arr::get($meta, 'address', '')),
+            trim(Arr::get($meta, 'city', '') . ' ' . Arr::get($meta, 'zip_code', '')),
+            trim(Arr::get($meta, 'country', '')),
+        ]));
+    }
+
     public static function venueMaxLength()
     {
         return min(255, max(1, (int) apply_filters('fluent_event/event_venue_max_length', 100)));

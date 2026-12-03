@@ -19,6 +19,11 @@ class VenueController extends Controller
         ];
     }
 
+    public function getVenueOptions(Request $request)
+    {
+        return ['venues' => VenueService::options()];
+    }
+
     public function createVenue(Request $request)
     {
         $data = VenueRequest::sanitize($request->all());

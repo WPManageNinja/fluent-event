@@ -40,6 +40,37 @@ class RequestRulesTest extends TestCase
         };
     }
 
+    public function test_a_venue_is_picked_or_created_and_an_old_events_typed_details_need_only_a_name()
+    {
+        $max = Event::venueMaxLength();
+
+        $oneOff = EventRequest::rules($this->eventInput());
+        $this->assertSame('required|string|max:' . $max, $oneOff['venue']);
+        $this->assertSame('nullable|string|max:500', $oneOff['address']);
+
+        $created = EventRequest::rules($this->eventInput(['venue_source' => 'new']));
+        $this->assertSame('required|string|max:500', $created['address']);
+
+        $picking = EventRequest::rules($this->eventInput(['venue_type' => 'hybrid', 'venue_source' => 'saved']));
+        $this->assertSame('required|integer|min:1', $picking['venue_id']);
+        $this->assertSame('nullable|string|max:' . $max, $picking['venue']);
+
+        $online = EventRequest::rules($this->eventInput(['venue_type' => 'online', 'venue_source' => 'saved']));
+        $this->assertSame('nullable|integer', $online['venue_id']);
+    }
+
+    public function test_an_online_event_drops_every_venue_field_and_a_hybrid_keeps_them()
+    {
+        $address = ['city' => 'Leeds', 'zip_code' => 'LS1', 'country' => 'UK', 'map_url' => 'https://maps.example.com/x'];
+
+        $online = EventRequest::format($this->eventInput(['venue_type' => 'online'] + $address))['meta'];
+        $this->assertSame(['', '', '', '', '', ''], [$online['venue'], $online['address'], $online['city'], $online['zip_code'], $online['country'], $online['map_url']]);
+
+        $hybrid = EventRequest::format($this->eventInput(['venue_type' => 'hybrid'] + $address))['meta'];
+        $this->assertSame('Leeds', $hybrid['city']);
+        $this->assertSame('https://meet.example.com/x', $hybrid['online_meeting_url']);
+    }
+
     private function eventInput(array $overrides = [])
     {
         return array_merge([

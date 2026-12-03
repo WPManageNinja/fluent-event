@@ -7,6 +7,7 @@ use FluentEvent\App\Models\Guest;
 use FluentEvent\App\Services\EventPageService;
 use FluentEvent\App\Services\EventService;
 use FluentEvent\App\Services\PostService;
+use FluentEvent\App\Services\VenueService;
 use FluentEvent\App\Utils\DateTimeHelper;
 use FluentEvent\App\Http\Requests\EventRequest;
 use FluentEvent\Facade\DB;
@@ -76,6 +77,9 @@ class EventController extends Controller
 
         // `post` is hidden from JSON, so "Clone Event" reads the slug from here.
         $event->slug = $event->post->post_name;
+        // Where it happens, read live from its venue when linked (the admin overview, drawer and edit form).
+        $event->location = VenueService::eventLocation($event);
+        $event->venue_id = $event->location['venue_id'];
 
         $data = [
             'event'      => $event->append('description'),
@@ -113,6 +117,8 @@ class EventController extends Controller
         $data = EventRequest::sanitize($request->all());
         $this->validate($data, EventRequest::rules($data), EventRequest::messages());
         EventRequest::validateDateWindow($data);
+        EventRequest::validateVenue($data);
+        $data = $this->saveNewVenue($data);
 
         $event = EventService::createEvent(EventRequest::format($data));
 
@@ -131,6 +137,8 @@ class EventController extends Controller
         $data = EventRequest::sanitize($request->all());
         $this->validate($data, EventRequest::rules($data), EventRequest::messages());
         EventRequest::validateDateWindow($data);
+        EventRequest::validateVenue($data);
+        $data = $this->saveNewVenue($data);
 
         $data     = EventRequest::format($data, $event->meta);
         $timezone = DateTimeHelper::getValidatedTimeZone(Arr::get($data, 'timezone'));
@@ -152,6 +160,8 @@ class EventController extends Controller
             ]);
 
             $event->save();
+
+            VenueService::linkEvent($event->post_id, Arr::get($data, 'venue_id'));
 
             if ($calendarId !== $previousCalendarId) {
                 Guest::query()
@@ -187,5 +197,21 @@ class EventController extends Controller
         return [
             'message' => __('Event has been successfully deleted', 'fluent-event')
         ];
+    }
+
+    // "New Venue" creates a saved venue, and the event links to it.
+    protected function saveNewVenue($data)
+    {
+        if (!EventRequest::wantsNewVenue($data)) {
+            return $data;
+        }
+
+        $venue = VenueService::createFromEvent($data);
+
+        do_action('fluent_event/venue/created', $venue);
+
+        $data['venue_id'] = $venue->term_id;
+
+        return $data;
     }
 }
