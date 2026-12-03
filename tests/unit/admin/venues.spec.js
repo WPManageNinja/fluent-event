@@ -66,6 +66,18 @@ describe('Venues page', () => {
         expect(requestServer.mock.calls.at(-1)[0].payload).toMatchObject({ search: '', page: 1 });
     });
 
+    it('reloads the current search after an edit, so a renamed venue can drop out of it', () => {
+        const { vm, requestServer } = page();
+        vm.pagination.current_page = 2;
+        vm.query.search = 'kings';
+        const calls = requestServer.mock.calls.length;
+
+        vm.onSaved({ ...kingsway, name: 'Corner Barn' });
+
+        expect(requestServer.mock.calls.length).toBe(calls + 1);
+        expect(requestServer.mock.calls.at(-1)[0].payload).toMatchObject({ search: 'kings', page: 2 });
+    });
+
     it('starts a search from the first page', () => {
         const { vm, requestServer } = page();
         vm.pagination.current_page = 3;

@@ -182,16 +182,15 @@
                 this.activeVenue = row;
                 this.formOpen = true;
             },
+            // Reloads rather than patching the row, so an edit that no longer matches the search drops out.
             onSaved(venue) {
-                const index = this.venues.findIndex(item => item.id === venue.id);
-
-                if (index !== -1) {
-                    this.venues.splice(index, 1, venue);
-                } else {
+                if (!this.venues.some(item => item.id === venue.id)) {
                     // Newest first: a new venue tops page 1 of the unfiltered list.
                     this.query.search = '';
-                    this.search();
+                    this.pagination.current_page = 1;
                 }
+
+                this.fetchVenues();
             },
             confirmDelete(row) {
                 this.$confirm(
