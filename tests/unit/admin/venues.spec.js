@@ -56,6 +56,16 @@ describe('Venues page', () => {
         expect(vm.rows[0].mapUrl).toBe('');
     });
 
+    it('shows a new venue by going back to the first unfiltered page', () => {
+        const { vm, requestServer } = page();
+        vm.pagination.current_page = 3;
+        vm.query.search = 'hall';
+
+        vm.onSaved({ ...kingsway, id: 99, name: 'Corner Barn' });
+
+        expect(requestServer.mock.calls.at(-1)[0].payload).toMatchObject({ search: '', page: 1 });
+    });
+
     it('starts a search from the first page', () => {
         const { vm, requestServer } = page();
         vm.pagination.current_page = 3;

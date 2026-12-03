@@ -188,7 +188,9 @@
                 if (index !== -1) {
                     this.venues.splice(index, 1, venue);
                 } else {
-                    this.fetchVenues();
+                    // Newest first: a new venue tops page 1 of the unfiltered list.
+                    this.query.search = '';
+                    this.search();
                 }
             },
             confirmDelete(row) {
