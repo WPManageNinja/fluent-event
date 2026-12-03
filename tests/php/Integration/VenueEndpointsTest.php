@@ -97,6 +97,32 @@ class VenueEndpointsTest extends IntegrationTestCase
         $this->assertSame($link, $this->create(['map_url' => $link])['data']['venue']['map_url']);
     }
 
+    public function test_a_failed_field_write_is_an_error_and_saves_nothing()
+    {
+        $failCity = function ($check, $id, $key) {
+            return $key === 'city' ? false : $check;
+        };
+        add_filter('update_term_metadata', $failCity, 10, 3);
+        add_filter('add_term_metadata', $failCity, 10, 3);
+
+        $created = $this->create(['name' => 'Integration Failing Hall']);
+
+        remove_filter('update_term_metadata', $failCity, 10);
+        remove_filter('add_term_metadata', $failCity, 10);
+
+        $this->assertSame(422, $created['status'], wp_json_encode($created['data']));
+        $this->assertFalse(get_term_by('name', 'Integration Failing Hall', 'fevent_venue'));
+    }
+
+    public function test_saving_unchanged_fields_still_succeeds()
+    {
+        $venue = $this->create(['name' => 'Integration Same Hall'])['data']['venue'];
+
+        $saved = $this->rest('PATCH', "venues/{$venue['id']}", $this->venue(['name' => 'Integration Same Hall']));
+
+        $this->assertSame(200, $saved['status'], wp_json_encode($saved['data']));
+    }
+
     public function test_two_venues_cannot_share_a_name()
     {
         $this->create();

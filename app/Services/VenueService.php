@@ -5,6 +5,7 @@ namespace FluentEvent\App\Services;
 use FluentEvent\App\CPT\VenueTaxonomy;
 use FluentEvent\Framework\Support\Arr;
 use FluentEvent\Framework\Foundation\Exceptions\HttpException;
+use FluentEvent\Facade\DB;
 
 /**
  * Venues are `fevent_venue` terms: the name is the term name, the rest is term meta.
@@ -75,31 +76,36 @@ class VenueService
     /** @return \WP_Term */
     public static function create($data)
     {
-        $result = wp_insert_term(wp_slash(Arr::get($data, 'name')), VenueTaxonomy::TAXONOMY);
+        // A failed field write rolls the term back too, so a retry doesn't hit "already exists".
+        return DB::transaction(function () use ($data) {
+            $result = wp_insert_term(wp_slash(Arr::get($data, 'name')), VenueTaxonomy::TAXONOMY);
 
-        if (is_wp_error($result)) {
-            throw new HttpException(422, esc_html__('The venue could not be saved. Please try again.', 'fluent-event'), 'venue_insert_failed');
-        }
+            if (is_wp_error($result)) {
+                throw new HttpException(422, esc_html__('The venue could not be saved. Please try again.', 'fluent-event'), 'venue_insert_failed');
+            }
 
-        self::saveFields($result['term_id'], $data);
+            self::saveFields($result['term_id'], $data);
 
-        return self::find($result['term_id']);
+            return self::find($result['term_id']);
+        });
     }
 
     /** @return \WP_Term */
     public static function update(\WP_Term $venue, $data)
     {
-        $result = wp_update_term($venue->term_id, VenueTaxonomy::TAXONOMY, [
-            'name' => wp_slash(Arr::get($data, 'name')),
-        ]);
+        return DB::transaction(function () use ($venue, $data) {
+            $result = wp_update_term($venue->term_id, VenueTaxonomy::TAXONOMY, [
+                'name' => wp_slash(Arr::get($data, 'name')),
+            ]);
 
-        if (is_wp_error($result)) {
-            throw new HttpException(422, esc_html__('The venue could not be saved. Please try again.', 'fluent-event'), 'venue_update_failed');
-        }
+            if (is_wp_error($result)) {
+                throw new HttpException(422, esc_html__('The venue could not be saved. Please try again.', 'fluent-event'), 'venue_update_failed');
+            }
 
-        self::saveFields($venue->term_id, $data);
+            self::saveFields($venue->term_id, $data);
 
-        return self::find($venue->term_id);
+            return self::find($venue->term_id);
+        });
     }
 
     public static function delete(\WP_Term $venue)
@@ -110,7 +116,12 @@ class VenueService
     protected static function saveFields($termId, $data)
     {
         foreach (self::FIELDS as $field) {
-            update_term_meta($termId, $field, wp_slash((string) Arr::get($data, $field, '')));
+            $value = (string) Arr::get($data, $field, '');
+
+            // false also means "unchanged", so only a stored value that differs is a failed write.
+            if (update_term_meta($termId, $field, wp_slash($value)) === false && (string) get_term_meta($termId, $field, true) !== $value) {
+                throw new HttpException(422, esc_html__('The venue could not be saved. Please try again.', 'fluent-event'), 'venue_meta_failed');
+            }
         }
     }
 }
