@@ -159,10 +159,15 @@ class VenueService
         wp_set_object_terms($postId, $venueId ? [(int) $venueId] : [], VenueTaxonomy::TAXONOMY);
     }
 
-    // Reads the term cache, which primeEvents() fills for a list.
+    // Reads the term cache, which primeEvents() fills for a list. Not get_the_terms(): it loads each post first.
     public static function eventVenueId($postId)
     {
-        $terms = get_the_terms($postId, VenueTaxonomy::TAXONOMY);
+        $terms = get_object_term_cache($postId, VenueTaxonomy::TAXONOMY);
+
+        if ($terms === false) {
+            update_object_term_cache([$postId], EventPost::POST_TYPE);
+            $terms = get_object_term_cache($postId, VenueTaxonomy::TAXONOMY);
+        }
 
         return is_array($terms) && $terms ? (int) $terms[0]->term_id : null;
     }

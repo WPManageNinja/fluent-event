@@ -75,6 +75,31 @@ class EventVenueTest extends IntegrationTestCase
         $this->assertSame($this->venue['name'], $row->invoke(new \FluentEvent\App\Hooks\Handlers\FrontEndHandler(), $event, $event->calendar)['location']);
     }
 
+    public function test_priming_a_list_costs_the_same_however_long_it_is()
+    {
+        $events = [];
+        foreach (range(1, 3) as $i) {
+            $event = $this->createEvent();
+            $this->pick($event);
+            $events[] = Event::query()->find($event->id);
+        }
+
+        global $wpdb;
+        $count = function ($events) use ($wpdb) {
+            wp_cache_flush();
+            $before = $wpdb->num_queries;
+            VenueService::primeEvents($events);
+            foreach ($events as $event) {
+                VenueService::eventLocation($event);
+            }
+
+            return $wpdb->num_queries - $before;
+        };
+
+        // The cost doesn't grow with the list.
+        $this->assertSame($count(array_slice($events, 0, 1)), $count($events));
+    }
+
     public function test_picking_a_saved_venue_stores_only_the_reference()
     {
         $event = $this->createEvent();
