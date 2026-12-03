@@ -45,7 +45,7 @@ describe('Venues page', () => {
     it('loads the first page and shows the full address from the server', () => {
         const { vm, requestServer } = page();
 
-        expect(requestServer.mock.calls[0][0]).toMatchObject({ path: 'venues', payload: { search: '', page: 1, per_page: 100 } });
+        expect(requestServer.mock.calls[0][0]).toMatchObject({ path: 'venues', payload: { search: '', page: 1, per_page: 20 } });
         expect(vm.rows[0].location).toBe('12 Kingsway, London WC2B 6XF, United Kingdom');
         expect(vm.rows[0].mapUrl).toBe('https://maps.example.com/kingsway');
     });

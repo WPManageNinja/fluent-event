@@ -8,7 +8,6 @@ use FluentEvent\Framework\Validator\ValidationException;
 
 class VenueRequest extends BaseRequest
 {
-    const PER_PAGE = 100;
     const SANITIZERS = [
         'name'     => 'sanitize_text_field',
         'address'  => 'sanitize_textarea_field',
