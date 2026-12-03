@@ -106,6 +106,8 @@ class FeedHandler
 
     public function createEvent($feed, $requestData)
     {
+        $venue = null;
+
         try {
             $input = $this->eventInput($requestData);
             $input['calendar_id'] = $this->calendarFor($feed->space_id)->id;
@@ -113,7 +115,6 @@ class FeedHandler
             // "New Venue" creates a saved venue, and the event links to it.
             if (EventRequest::wantsNewVenue($input)) {
                 $venue = VenueService::createFromEvent($input);
-                do_action('fluent_event/venue/created', $venue);
                 $input['venue_id'] = $venue->term_id;
             }
 
@@ -145,7 +146,12 @@ class FeedHandler
             // fcom saved the post before this hook. Without its event it would only render a dead card,
             // and a second try with the same text would be refused as a duplicate.
             $feed->delete();
+            VenueService::discard($venue);
             throw $e;
+        }
+
+        if ($venue) {
+            do_action('fluent_event/venue/created', $venue);
         }
 
         do_action('fluent_event/event/created', $event);

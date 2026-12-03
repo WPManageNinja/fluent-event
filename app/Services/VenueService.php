@@ -154,6 +154,14 @@ class VenueService
         return self::create(['name' => Arr::get($data, 'venue')] + Arr::only($data, self::FIELDS));
     }
 
+    // Undoes a New Venue whose event failed to save, so a retry isn't refused as a duplicate name.
+    public static function discard($venue)
+    {
+        if ($venue) {
+            wp_delete_term($venue->term_id, VenueTaxonomy::TAXONOMY);
+        }
+    }
+
     public static function linkEvent($postId, $venueId)
     {
         wp_set_object_terms($postId, $venueId ? [(int) $venueId] : [], VenueTaxonomy::TAXONOMY);

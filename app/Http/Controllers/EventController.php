@@ -125,9 +125,18 @@ class EventController extends Controller
         $this->validate($data, EventRequest::rules($data), EventRequest::messages());
         EventRequest::validateDateWindow($data);
         EventRequest::validateVenue($data, $request->get('map_url', ''));
-        $data = $this->saveNewVenue($data);
+        $venue = $this->saveNewVenue($data);
 
-        $event = EventService::createEvent(EventRequest::format($data));
+        try {
+            $event = EventService::createEvent(EventRequest::format($data));
+        } catch (\Throwable $e) {
+            VenueService::discard($venue);
+            throw $e;
+        }
+
+        if ($venue) {
+            do_action('fluent_event/venue/created', $venue);
+        }
 
         do_action('fluent_event/event/created', $event);
 
@@ -145,7 +154,7 @@ class EventController extends Controller
         $this->validate($data, EventRequest::rules($data), EventRequest::messages());
         EventRequest::validateDateWindow($data);
         EventRequest::validateVenue($data, $request->get('map_url', ''));
-        $data = $this->saveNewVenue($data);
+        $venue = $this->saveNewVenue($data);
 
         $data     = EventRequest::format($data, $event->meta);
         $timezone = DateTimeHelper::getValidatedTimeZone(Arr::get($data, 'timezone'));
@@ -153,29 +162,38 @@ class EventController extends Controller
         $previousCalendarId = (int) $event->calendar_id;
         $calendarId         = (int) Arr::get($data, 'calendar_id');
 
-        DB::transaction(function () use ($event, $data, $timezone, $calendarId, $previousCalendarId) {
-            PostService::updateEventPost($event->post_id, $data);
+        try {
+            DB::transaction(function () use ($event, $data, $timezone, $calendarId, $previousCalendarId) {
+                PostService::updateEventPost($event->post_id, $data);
 
-            $event->fill([
-                'calendar_id' => $calendarId,
-                'status'      => Arr::get($data, 'status'),
-                'start_at'    => DateTimeHelper::convertToUtc(Arr::get($data, 'start_at'), $timezone),
-                'end_at'      => DateTimeHelper::convertToUtc(Arr::get($data, 'end_at'), $timezone),
-                'timezone'    => $timezone,
-                'venue_type'  => Arr::get($data, 'venue_type'),
-                'meta'        => Arr::get($data, 'meta', []),
-            ]);
+                $event->fill([
+                    'calendar_id' => $calendarId,
+                    'status'      => Arr::get($data, 'status'),
+                    'start_at'    => DateTimeHelper::convertToUtc(Arr::get($data, 'start_at'), $timezone),
+                    'end_at'      => DateTimeHelper::convertToUtc(Arr::get($data, 'end_at'), $timezone),
+                    'timezone'    => $timezone,
+                    'venue_type'  => Arr::get($data, 'venue_type'),
+                    'meta'        => Arr::get($data, 'meta', []),
+                ]);
 
-            $event->save();
+                $event->save();
 
-            VenueService::linkEvent($event->post_id, Arr::get($data, 'venue_id'));
+                VenueService::linkEvent($event->post_id, Arr::get($data, 'venue_id'));
 
-            if ($calendarId !== $previousCalendarId) {
-                Guest::query()
-                    ->where('event_id', $event->id)
-                    ->update(['calendar_id' => $calendarId]);
-            }
-        });
+                if ($calendarId !== $previousCalendarId) {
+                    Guest::query()
+                        ->where('event_id', $event->id)
+                        ->update(['calendar_id' => $calendarId]);
+                }
+            });
+        } catch (\Throwable $e) {
+            VenueService::discard($venue);
+            throw $e;
+        }
+
+        if ($venue) {
+            do_action('fluent_event/venue/created', $venue);
+        }
 
         do_action('fluent_event/event/updated', $event);
 
@@ -206,19 +224,16 @@ class EventController extends Controller
         ];
     }
 
-    // "New Venue" creates a saved venue, and the event links to it.
-    protected function saveNewVenue($data)
+    // "New Venue" creates a saved venue and links the event to it. Returns the venue, or null.
+    protected function saveNewVenue(&$data)
     {
         if (!EventRequest::wantsNewVenue($data)) {
-            return $data;
+            return null;
         }
 
         $venue = VenueService::createFromEvent($data);
-
-        do_action('fluent_event/venue/created', $venue);
-
         $data['venue_id'] = $venue->term_id;
 
-        return $data;
+        return $venue;
     }
 }

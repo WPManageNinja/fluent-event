@@ -229,6 +229,19 @@ class EventVenueTest extends IntegrationTestCase
         $this->assertSame(422, $script['status']);
     }
 
+    public function test_a_failed_event_save_leaves_no_new_venue_behind()
+    {
+        $name = 'Orphan Hall ' . wp_generate_password(6, false, false);
+        $payload = $this->eventPayload($this->createEvent(), $this->newVenue($name));
+        add_filter('wp_insert_post_empty_content', '__return_true');
+
+        $response = $this->rest('POST', 'events', $payload);
+
+        remove_filter('wp_insert_post_empty_content', '__return_true');
+        $this->assertSame(422, $response['status'], wp_json_encode($response['data']));
+        $this->assertFalse(get_term_by('name', $name, 'fevent_venue'));
+    }
+
     public function test_a_hybrid_event_takes_a_saved_venue_and_keeps_its_online_url()
     {
         $event = $this->createEvent();
