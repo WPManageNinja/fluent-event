@@ -80,6 +80,8 @@ class VenueEndpointsTest extends IntegrationTestCase
             'empty'                 => ['', true],
             'a maps link'           => ['https://maps.google.com/?q=Kingsway+Hall', true],
             'a short link'          => ['https://maps.app.goo.gl/AbC123', true],
+            'a punycode domain'     => ['https://xn--e1afmkfd.xn--p1ai/map', true],
+            'a Unicode domain'      => ['https://пример.рф/map', true],
             'a host with no domain' => ['http://testinglink', false],
             'no scheme'             => ['maps.google.com/?q=x', false],
             'another scheme'        => ['ftp://maps.example.com/x', false],

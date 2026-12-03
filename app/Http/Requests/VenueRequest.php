@@ -52,9 +52,10 @@ class VenueRequest extends BaseRequest
     }
 
     // `url` lets a dotless host like http://testinglink through, and the validator has no message hook for `regex`.
+    // The top-level domain may be letters in any script or punycode (xn--p1ai).
     public static function validateMapUrl($url)
     {
-        if ($url && !preg_match('/^https?:\/\/([a-z0-9-]+\.)+[a-z]{2,}(:\d+)?([\/?#]\S*)?$/i', $url)) {
+        if ($url && !preg_match('/^https?:\/\/([\p{L}\p{N}-]+\.)+(\p{L}{2,}|xn--[a-z0-9-]+)(:\d+)?([\/?#]\S*)?$/iu', $url)) {
             throw new ValidationException('Unprocessable Entity!', 422, null, [
                 'map_url' => [
                     'url' => esc_html__('Please provide a valid URL.', 'fluent-event')
