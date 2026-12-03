@@ -36,17 +36,12 @@ describe('admin routes', () => {
         expect(dropdownItems.map(([key]) => key)).toEqual(['settings_general', 'settings_email_notifications']);
     });
 
-    it('gives every page an active_menu', () => {
-        pageRoutes.forEach(route => {
-            expect(route.meta?.active_menu, route.name).toBeTruthy();
-        });
-    });
-
+    // A page outside the topbar, like Venues, leaves active_menu out and lights no link.
     it('only names active_menu keys the PHP topbar renders as a wrapper', () => {
         // start.js highlights `.fe-navbar__link-wrapper[data-key="<active_menu>"]`.
         const wrapperKeys = wrapperItems.map(([key]) => key);
 
-        pageRoutes.forEach(route => {
+        pageRoutes.filter(route => route.meta?.active_menu).forEach(route => {
             expect(wrapperKeys, route.name).toContain(route.meta.active_menu);
         });
     });

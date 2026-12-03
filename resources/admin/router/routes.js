@@ -54,6 +54,11 @@ export default [
         meta: { active_menu: 'events' },
     },
     {
+        path: '/venues',
+        name: 'venues',
+        component: () => import('@/modules/venues/index.vue'),
+    },
+    {
         path: '/settings',
         component: () => import('@/modules/settings/index.vue'),
         redirect: { name: 'settings_general' },
