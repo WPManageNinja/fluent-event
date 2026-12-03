@@ -93,7 +93,6 @@ return [
             'Edit Venue' => __('Edit Venue', 'fluent-event'),
             'Full Address' => __('Full Address', 'fluent-event'),
             'In the block editor, add the FluentEvent Single Event block, then pick this event in its settings.' => __('In the block editor, add the FluentEvent Single Event block, then pick this event in its settings.', 'fluent-event'),
-            'Kept on this event as it is. Change any detail to save it as a venue.' => __('Kept on this event as it is. Change any detail to save it as a venue.', 'fluent-event'),
             'Map Link' => __('Map Link', 'fluent-event'),
             'New Venue' => __('New Venue', 'fluent-event'),
             'No venues found' => __('No venues found', 'fluent-event'),
@@ -103,7 +102,6 @@ return [
             /* translators: %s is the venue name */
             'Open map for %s' => __('Open map for %s', 'fluent-event'),
             'Save a venue once, then pick it for any in-person event.' => __('Save a venue once, then pick it for any in-person event.', 'fluent-event'),
-            'Saved to Venues, so you can pick it for other events.' => __('Saved to Venues, so you can pick it for other events.', 'fluent-event'),
             'Saved Venue' => __('Saved Venue', 'fluent-event'),
             'Search venues' => __('Search venues', 'fluent-event'),
             'Street and number' => __('Street and number', 'fluent-event'),

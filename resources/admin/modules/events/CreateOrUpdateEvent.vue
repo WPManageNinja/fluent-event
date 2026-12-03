@@ -383,10 +383,6 @@
                                         v-model:map-url="event.map_url"
                                         id-prefix="fe-event"
                                     />
-
-                                    <span class="fe-form__hint">
-                                        {{ keepsOldVenue ? $t('Kept on this event as it is. Change any detail to save it as a venue.') : $t('Saved to Venues, so you can pick it for other events.') }}
-                                    </span>
                                 </template>
                             </template>
 
