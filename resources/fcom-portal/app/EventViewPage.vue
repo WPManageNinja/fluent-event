@@ -173,8 +173,8 @@
 
 <script>
 import { ArrowLeft, Calendar, Clock, MapLocation, Ticket, VideoCamera } from '../element';
-import { communityApi, eventsApi, dateFormat, eventPhase, googleCalendarLink, guestCountLabel, hasEventActions, hasSpotsLeft, isSeated, portalVars, saveIcs, setPageTitle, spotsLeftLabel, timeFormat } from '../utils';
-import { lastDay } from '@/utils/date';
+import { communityApi, eventsApi, dateFormat, eventPhase, googleCalendarLink, guestCountLabel, hasEventActions, hasSpotsLeft, isSeated, saveIcs, setPageTitle, spotsLeftLabel, timeFormat } from '../utils';
+import { browserClock, browserZone, lastDay } from '@/utils/date';
 import { padPart, startCountdown } from '@/utils/countdown';
 import { APPLE, GOOGLE } from '../icons';
 import EventActions from '../EventActions';
@@ -246,16 +246,23 @@ export default {
         eventTimeLabel() {
             return this.timeRange(this.event.start_at_local, this.event.end_at_local, this.event.timezone);
         },
-        // The heading reads the site's clock, like every list; the side card leads with the event's own.
+        browserStart() {
+            return browserClock(this.event.start_at);
+        },
+        browserEnd() {
+            return browserClock(this.event.end_at);
+        },
+        // The heading reads the viewer's clock, like every list; the side card leads with the event's own.
         siteDateLabel() {
-            return this.dateRange(this.event.start_at_site, this.event.end_at_site);
+            return this.dateRange(this.browserStart, this.browserEnd);
         },
         siteTimeLabel() {
-            return this.timeRange(this.event.start_at_site, this.event.end_at_site, portalVars().timezone);
+            return this.timeRange(this.browserStart, this.browserEnd, browserZone());
         },
-        // The site's clock, which the lists use; only when it reads differently from the event's.
+        // The viewer's clock, which the lists use; only when it reads differently from the event's.
         localTimeLabel() {
-            const { start_at_site: start, end_at_site: end } = this.event;
+            const start = this.browserStart;
+            const end = this.browserEnd;
 
             if (start === this.event.start_at_local && end === this.event.end_at_local) {
                 return '';
@@ -263,7 +270,7 @@ export default {
 
             const endFormat = dayjs(end).isSame(start, 'day') ? timeFormat() : `MMM D, ${timeFormat()}`;
 
-            return `${dayjs(start).format(`MMM D, ${timeFormat()}`)} – ${dayjs(end).format(endFormat)} (${portalVars().timezone})`;
+            return `${dayjs(start).format(`MMM D, ${timeFormat()}`)} – ${dayjs(end).format(endFormat)} (${browserZone()})`;
         },
         // The countdown reaching 0 is the start, so the page turns live without a reload; a tab that slept
         // through the whole event lands on Ended instead.

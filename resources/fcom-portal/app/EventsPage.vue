@@ -194,6 +194,7 @@
 import { Calendar, Grid, MapLocation, MoreFilled, Search, Tickets, UserFilled, VideoCamera } from '../element';
 import SegmentedSwitch from '@/components/SegmentedSwitch.vue';
 import Storage from '@/utils/Storage';
+import { browserClock } from '@/utils/date';
 import { eventsApi, errorMessage, eventMonth, eventDay, eventPhase, guestCountLabel, portalVars, hasEventActions, eventStart, setPageTitle } from '../utils';
 import EventActions from '../EventActions';
 import EventMenu from '../EventMenu';
@@ -311,10 +312,10 @@ export default {
         countLabel: guestCountLabel,
         startDate: eventStart,
         timelineDate(event) {
-            return dayjs(event.start_at_site).format('MMM D, YYYY');
+            return dayjs(browserClock(event.start_at)).format('MMM D, YYYY');
         },
         weekday(event) {
-            return dayjs(event.start_at_site).format('dddd');
+            return dayjs(browserClock(event.start_at)).format('dddd');
         },
         hasActions: hasEventActions,
         reload() {

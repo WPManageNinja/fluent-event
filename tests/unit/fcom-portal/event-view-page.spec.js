@@ -13,8 +13,6 @@ const meetup = (overrides = {}) => ({
     end_at: '2026-10-20 14:00:00',
     start_at_local: '2026-10-20 12:00:00',
     end_at_local: '2026-10-20 14:00:00',
-    start_at_site: '2026-10-20 12:00:00',
-    end_at_site: '2026-10-20 14:00:00',
     timezone: 'UTC',
     venue_type: 'offline',
     venue: 'Hall A',
@@ -167,27 +165,27 @@ describe('EventViewPage', () => {
             expect(vm.eventTimeLabel).toBe('6:00 PM – 8:00 PM (America/New_York)');
         });
 
-        it("heads the page with the site's clock and adds it under the event's own in the side card", async () => {
-            vi.stubGlobal('fluentEventFcomPortal', { ...window.fluentEventFcomPortal, timezone: 'Asia/Dhaka' });
+        // The tests' browser runs on UTC.
+        it("heads the page with the viewer's clock and adds it under the event's own in the side card", async () => {
             const { wrapper, vm } = await page(meetup({
-                timezone: 'Europe/London',
-                start_at_local: '2026-10-19 22:00:00',
-                end_at_local: '2026-10-19 23:00:00',
-                start_at_site: '2026-10-20 03:00:00',
-                end_at_site: '2026-10-20 04:00:00'
+                timezone: 'Asia/Dhaka',
+                start_at: '2026-10-19 21:00:00',
+                end_at: '2026-10-19 22:00:00',
+                start_at_local: '2026-10-20 03:00:00',
+                end_at_local: '2026-10-20 04:00:00'
             }));
 
             const heading = wrapper.find('.fe-event-view__meta').text();
-            expect(heading).toContain('October 20, 2026');
-            expect(heading).toContain('3:00 AM – 4:00 AM (Asia/Dhaka)');
-            expect(heading).not.toContain('10:00 PM');
+            expect(heading).toContain('October 19, 2026');
+            expect(heading).toContain('9:00 PM – 10:00 PM (UTC)');
+            expect(heading).not.toContain('3:00 AM');
 
-            expect(vm.day).toBe('19');
-            expect(vm.dateLabel).toBe('October 19, 2026');
-            expect(vm.localTimeLabel).toBe('Oct 20, 3:00 AM – 4:00 AM (Asia/Dhaka)');
+            expect(vm.day).toBe('20');
+            expect(vm.dateLabel).toBe('October 20, 2026');
+            expect(vm.localTimeLabel).toBe('Oct 19, 9:00 PM – 10:00 PM (UTC)');
         });
 
-        it("adds nothing when the site's clock reads the same as the event's", async () => {
+        it("adds nothing when the viewer's clock reads the same as the event's", async () => {
             const { wrapper } = await page(meetup());
 
             expect(wrapper.find('.fe-event-view__when-local').exists()).toBe(false);

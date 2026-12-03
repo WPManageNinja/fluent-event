@@ -183,7 +183,7 @@ class CommunityEvents
                 'id'            => (int) $event->id,
                 'title'         => $event->title,
                 'slug'          => $event->post->post_name ?? '',
-                'start_at_site' => $event->start_at_site,
+                'start_at'      => $event->start_at,
                 'venue_type'    => $event->venue_type,
                 'space'         => $space ? ['title' => $space->title, 'slug' => $space->slug] : null,
             ];

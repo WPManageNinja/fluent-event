@@ -1,5 +1,5 @@
 // Shared by the event card (which runs on FluentCommunity's Vue) and the lazy page app.
-import { buildIcs, downloadIcs, icsStamp } from '@/utils/date';
+import { browserClock, buildIcs, downloadIcs, icsStamp } from '@/utils/date';
 
 export const portalVars = () => window.fluentEventFcomPortal || {};
 
@@ -123,17 +123,17 @@ export function dateFormat() {
 }
 
 export function eventStart(event) {
-    const start = dayjs(event.start_at_site);
+    const start = dayjs(browserClock(event.start_at));
 
     return `${start.format(dateFormat())} · ${start.format(timeFormat())}`;
 }
 
 export function eventMonth(event) {
-    return dayjs(event.start_at_site).format('MMM');
+    return dayjs(browserClock(event.start_at)).format('MMM');
 }
 
 export function eventDay(event) {
-    return dayjs(event.start_at_site).format('D');
+    return dayjs(browserClock(event.start_at)).format('D');
 }
 
 // Pass the event's date to label the offset it will have then, not today's (daylight saving).

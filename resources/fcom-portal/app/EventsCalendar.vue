@@ -151,7 +151,7 @@
                         :aria-label="$t('View %s', block.entry.event.title)"
                         @click="$emit('open', block.entry.event)"
                     >
-                        <span class="fe-events-calendar__event-time">{{ dayjs(block.entry.event.start_at_site).format(timeFormat) }}</span>
+                        <span class="fe-events-calendar__event-time">{{ dayjs(browserClock(block.entry.event.start_at)).format(timeFormat) }}</span>
                         <span class="fe-events-calendar__event-title">{{ block.entry.event.title }}</span>
                     </button>
                 </div>
@@ -163,7 +163,7 @@
 <script>
 import { ArrowLeft, ArrowRight } from '../element';
 import SegmentedSwitch from '@/components/SegmentedSwitch.vue';
-import { DAY_MS, lastDay, toDayKey, toUtcDay } from '@/utils/date';
+import { browserClock, DAY_MS, lastDay, toDayKey, toUtcDay } from '@/utils/date';
 import { timeFormat } from '../utils';
 
 // Month / week / day grid, after the admin EventsGrid; dates come from fcom's own dayjs.
@@ -260,8 +260,8 @@ export default {
             const days = {};
 
             this.events.forEach((event) => {
-                const start = toUtcDay(event.start_at_site);
-                const end = toUtcDay(lastDay(event.start_at_site, event.end_at_site));
+                const start = toUtcDay(browserClock(event.start_at));
+                const end = toUtcDay(lastDay(browserClock(event.start_at), browserClock(event.end_at)));
 
                 for (let day = Math.max(start, first); day <= Math.min(end, last); day += DAY_MS) {
                     const key = toDayKey(day);
@@ -272,13 +272,14 @@ export default {
             });
 
             Object.values(days).forEach((entries) => entries.sort(
-                (a, b) => a.event.start_at_site.localeCompare(b.event.start_at_site)
+                (a, b) => a.event.start_at.localeCompare(b.event.start_at)
             ));
 
             return days;
         },
     },
     methods: {
+        browserClock,
         dayjs(value) {
             return window.dayjs(value);
         },
@@ -290,15 +291,15 @@ export default {
                 return this.$t('Day %d', entry.dayIndex);
             }
 
-            return this.dayjs(entry.event.start_at_site).format(this.timeFormat);
+            return this.dayjs(browserClock(entry.event.start_at)).format(this.timeFormat);
         },
         dayBlocks(day) {
             const dayStart = day.startOf('day');
             const dayEnd = dayStart.add(1, 'day');
 
             return this.entriesFor(day.format('YYYY-MM-DD')).map((entry) => {
-                const start = this.dayjs(entry.event.start_at_site);
-                const end = this.dayjs(entry.event.end_at_site);
+                const start = this.dayjs(browserClock(entry.event.start_at));
+                const end = this.dayjs(browserClock(entry.event.end_at));
                 const from = start.isBefore(dayStart) ? 0 : start.diff(dayStart, 'minute');
                 const until = end.isAfter(dayEnd) ? 24 * 60 : Math.max(end.diff(dayStart, 'minute'), from + 30);
 
