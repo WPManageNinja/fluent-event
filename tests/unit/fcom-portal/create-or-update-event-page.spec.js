@@ -325,7 +325,6 @@ describe('CreateOrUpdateEventPage', () => {
                 venue_type: 'online',
                 venue_id: null,
                 venue_source: 'saved',
-                old_place: null,
                 venue: '',
                 address: '',
                 city: '',
@@ -367,15 +366,12 @@ describe('CreateOrUpdateEventPage', () => {
             expect(unlinked.find('.fe-create-event__notice').exists()).toBe(false);
         });
 
-        it('opens an old event on New Venue with its details, and keeps them when untouched', async () => {
+        it('opens an old event on New Venue with its details', async () => {
             const { vm } = await mountEdit(json({ event: { ...stored, venue_type: 'offline', meta: { ...stored.meta, venue: 'Old Hall', address: '1 Road' } } }));
 
             expect(vm.venueSource).toBe('new');
             expect(vm.event).toMatchObject({ venue: 'Old Hall', address: '1 Road' });
-            expect(vm.payload).toMatchObject({ venue_source: null, venue: 'Old Hall' });
-
-            vm.event.venue = 'Old Hall Annex';
-            expect(vm.payload).toMatchObject({ venue_source: 'new', venue_id: null, venue: 'Old Hall Annex' });
+            expect(vm.payload).toMatchObject({ venue_source: 'new', venue_id: null, venue: 'Old Hall' });
         });
 
         it('saves through PATCH with the calendar and status it loaded, and goes back', async () => {

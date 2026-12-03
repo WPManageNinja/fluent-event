@@ -372,7 +372,7 @@ describe('CreateOrUpdateEvent', () => {
             expect(request('events').payload).toMatchObject({ venue_source: 'saved', venue_id: 4 });
         });
 
-        it('opens an old event on New Venue with its details, and keeps them when untouched', () => {
+        it('opens an old event on New Venue with its details', () => {
             const { vm, requestServer } = form({ params: { id: 7 } });
             vm.event = vm.initForm({ venue_type: 'offline', meta: { venue: 'Old Hall', address: '1 Road', city: 'Leeds' } });
             filled(vm, {});
@@ -382,12 +382,9 @@ describe('CreateOrUpdateEvent', () => {
             expect(vm.venueSource).toBe('new');
             expect(vm.event).toMatchObject({ venue: 'Old Hall', address: '1 Road', city: 'Leeds' });
 
+            // The server decides whether untouched details stay on the event.
             vm.saveEvent();
-            expect(requestServer.mock.calls.at(-1)[0].payload).toMatchObject({ venue_source: null, venue: 'Old Hall', address: '1 Road' });
-
-            vm.event.address = '2 New Road';
-            vm.saveEvent();
-            expect(requestServer.mock.calls.at(-1)[0].payload).toMatchObject({ venue_source: 'new', venue_id: null, address: '2 New Road' });
+            expect(requestServer.mock.calls.at(-1)[0].payload).toMatchObject({ venue_source: 'new', venue_id: null, venue: 'Old Hall', address: '1 Road' });
         });
 
         it('loads the saved venues for the picker', () => {

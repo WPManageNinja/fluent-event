@@ -258,6 +258,23 @@ class EventVenueTest extends IntegrationTestCase
         $this->assertSame('Old Hall', $this->location($event)['venue']);
     }
 
+    public function test_an_old_event_sent_back_untouched_as_new_venue_keeps_its_details()
+    {
+        $event = $this->createEvent([], ['venue' => 'Old Hall', 'address' => '']);
+
+        $untouched = $this->pick($event, ['venue_source' => 'new', 'venue_id' => null, 'venue' => 'Old Hall', 'address' => '']);
+
+        $this->assertSame(200, $untouched['status'], wp_json_encode($untouched['data']));
+        $this->assertFalse(get_term_by('name', 'Old Hall', 'fevent_venue'));
+        $this->assertSame('Old Hall', $this->location($event)['venue']);
+
+        $changed = $this->pick($event, $this->newVenue('Old Hall', ['address' => '2 New Road']));
+
+        $this->assertSame(200, $changed['status'], wp_json_encode($changed['data']));
+        $this->assertNotFalse(get_term_by('name', 'Old Hall', 'fevent_venue'));
+        $this->assertSame('2 New Road', $this->location($event)['address']);
+    }
+
     public function test_a_hybrid_event_takes_a_saved_venue_and_keeps_its_online_url()
     {
         $event = $this->createEvent();

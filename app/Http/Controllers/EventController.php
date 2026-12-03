@@ -151,6 +151,22 @@ class EventController extends Controller
         $event = Event::query()->findOrFail($id);
 
         $data = EventRequest::sanitize($request->all());
+
+        // An event from before saved venues, sent back with its own details untouched, keeps them: no venue is
+        // made. Checked before the rules, since New Venue requires an address an old event may not have.
+        if (Arr::get($data, 'venue_source') === 'new' && !VenueService::eventVenueId($event->post_id)) {
+            $meta = (array) $event->meta;
+            $untouched = true;
+
+            foreach (['venue', 'address', 'city', 'zip_code', 'country', 'map_url'] as $key) {
+                $untouched = $untouched && trim((string) Arr::get($data, $key, '')) === trim((string) Arr::get($meta, $key, ''));
+            }
+
+            if ($untouched) {
+                $data['venue_source'] = null;
+            }
+        }
+
         $this->validate($data, EventRequest::rules($data), EventRequest::messages());
         EventRequest::validateDateWindow($data);
         EventRequest::validateVenue($data, $request->get('map_url', ''));

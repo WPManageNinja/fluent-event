@@ -530,8 +530,6 @@
     import VenueAddressFields from '@/components/VenueAddressFields.vue';
     import VenueSelect from '@/components/VenueSelect.vue';
 
-    const PLACE_FIELDS = ['venue', 'address', 'city', 'zip_code', 'country', 'map_url'];
-
     const config = window.fluentEventAdmin;
 
     // Built once per page load: ~420 zones each need their own Intl formatter.
@@ -575,13 +573,6 @@
             },
             selectedVenue() {
                 return this.venues.find(venue => venue.id === this.event.venue_id) || null;
-            },
-            // An event from before saved venues, its details untouched: they stay on the event and no venue is made.
-            keepsOldVenue() {
-                const old = this.event.old_place;
-
-                return this.venueSource === 'new' && !!old
-                    && PLACE_FIELDS.every(key => String(this.event[key] || '').trim() === String(old[key] || '').trim());
             },
             // Saved with nothing to pick falls back to New, and so does a failed list, unless the event is
             // linked: until the list has loaded (or if it fails) a linked event stays on Saved and keeps its venue.
@@ -715,7 +706,6 @@
                     venue_id: event?.venue_id || null,
                     // An old event opens on New Venue with its own details filled in.
                     venue_source: hasOldVenue ? 'new' : 'saved',
-                    old_place: hasOldVenue ? Object.fromEntries(PLACE_FIELDS.map(key => [key, meta[key] || ''])) : null,
                     // A linked event's fields start from its venue, so New Venue can begin from it.
                     venue: place.venue || '',
                     address: place.address || '',
@@ -849,8 +839,8 @@
                         venue_type: this.event.venue_type,
                         cover_url: this.event.cover_url,
                         online_meeting_url: this.event.online_meeting_url,
-                        // Untouched old details go back without a source, so they stay as they are.
-                        venue_source: this.keepsOldVenue ? null : this.venueSource,
+                        // The server keeps an old event's own details when they come back untouched.
+                        venue_source: this.venueSource,
                         venue_id: this.venueSource === 'saved' && (this.selectedVenue || !this.venuesLoaded) ? this.event.venue_id : null,
                         venue: this.event.venue,
                         address: this.event.address,

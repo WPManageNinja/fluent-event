@@ -461,8 +461,6 @@ import VenueAddressFields from '@/components/VenueAddressFields.vue';
 import VenueSelect from '@/components/VenueSelect.vue';
 import { communityApi, dateFormat, errorMessage, eventsApi, portalVars, setPageTitle, timeFormat, timezoneOffset, uploadMedia } from '../utils';
 
-const PLACE_FIELDS = ['venue', 'address', 'city', 'zip_code', 'country', 'map_url'];
-
 export default {
     name: 'CreateOrUpdateEventPage',
     components: { ArrowLeft, Delete, Picture, QuestionFilled, SegmentedSwitch, StartDisplayPreview, VenueAddressFields, VenueSelect },
@@ -517,7 +515,6 @@ export default {
                 zip_code: '',
                 country: '',
                 map_url: '',
-                old_place: null,
                 online_meeting_url: '',
                 cover_url: '',
                 entry_type: 'open',
@@ -548,13 +545,6 @@ export default {
         selectedVenue() {
             return this.venues.find((venue) => venue.id === this.event.venue_id) || null;
         },
-        // As the admin form: untouched old details stay on the event and no venue is made.
-        keepsOldVenue() {
-            const old = this.event.old_place;
-
-            return this.venueSource === 'new' && !!old
-                && PLACE_FIELDS.every((key) => String(this.event[key] || '').trim() === String(old[key] || '').trim());
-        },
         // As the admin form: Saved with nothing to pick falls back to New; until the list has loaded
         // (or if it fails) a linked event stays on Saved.
         venueSource() {
@@ -579,8 +569,8 @@ export default {
                 end_at: `${event.end_date} ${event.end_time}:00`,
                 timezone: event.timezone,
                 venue_type: event.venue_type,
-                // Untouched old details go back without a source, so they stay as they are.
-                venue_source: this.keepsOldVenue ? null : this.venueSource,
+                // The server keeps an old event's own details when they come back untouched.
+                venue_source: this.venueSource,
                 venue_id: this.venueSource === 'saved' && (this.selectedVenue || this.keepsLinkedVenue) ? event.venue_id : null,
                 venue: event.venue,
                 address: event.address,
@@ -724,7 +714,6 @@ export default {
                     venue_type: event.venue_type || 'offline',
                     venue_id: event.venue_id || null,
                     venue_source: hasOldVenue ? 'new' : 'saved',
-                    old_place: hasOldVenue ? Object.fromEntries(PLACE_FIELDS.map((key) => [key, meta[key] || ''])) : null,
                     // A linked event's fields start from its venue, so New Venue can begin from it.
                     venue: place.venue || '',
                     address: place.address || '',
@@ -814,10 +803,6 @@ export default {
 
             if (this.event.venue_type !== 'online' && this.venueSource === 'new' && !this.event.venue.trim()) {
                 return this.$t('An in-person or hybrid event needs a venue name.');
-            }
-
-            if (this.event.venue_type !== 'online' && this.venueSource === 'new' && !this.keepsOldVenue && !this.event.address.trim()) {
-                return this.$t('Address is required.');
             }
 
             if (this.event.venue_type !== 'offline' && !this.event.online_meeting_url.trim()) {
