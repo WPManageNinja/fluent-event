@@ -91,7 +91,9 @@ class CommunityEvents
     // Matched in SQL, so only what was asked for is ever loaded.
     public static function whereVisible($query, array $spaceIds, $withSpaceless)
     {
-        return $query->whereIn('id', function ($query) use ($spaceIds, $withSpaceless) {
+        global $wpdb;
+
+        return $query->whereIn('id', function ($query) use ($spaceIds, $withSpaceless, $wpdb) {
             $query->select('fevent_meta.object_id')
                 ->from('fevent_meta')
                 ->join('fcom_posts', 'fcom_posts.id', '=', 'fevent_meta.value')
@@ -102,6 +104,12 @@ class CommunityEvents
                 ->where('fcom_posts.content_type', self::CONTENT_TYPE)
                 ->where('fcom_posts.status', 'published')
                 ->where('fcom_xprofile.status', 'active')
+                // The post must name the event back, as eventOf() checks: a reset can hand an old post id to a new post.
+                // fcom stores meta serialized, and FeedHandler always writes event_id as an int.
+                ->whereRaw(
+                    "{$wpdb->prefix}fcom_posts.meta LIKE CONCAT(?, {$wpdb->prefix}fevent_meta.object_id, ';%')",
+                    ['%' . $wpdb->esc_like('s:8:"event_id";i:')]
+                )
                 ->where(function ($query) use ($spaceIds, $withSpaceless) {
                     $query->whereIn('fcom_posts.space_id', $spaceIds);
 
