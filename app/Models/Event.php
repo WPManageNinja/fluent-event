@@ -82,6 +82,11 @@ class Event extends Model
         return min(255, max(1, (int) apply_filters('fluent_event/event_venue_max_length', 100)));
     }
 
+    public static function descriptionMaxLength()
+    {
+        return max(1, (int) apply_filters('fluent_event/event_description_max_length', 65535));
+    }
+
     public static function postStatusFor($status)
     {
         return self::POST_STATUSES[$status] ?? 'draft';
