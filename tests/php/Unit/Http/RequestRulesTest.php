@@ -10,6 +10,7 @@ use FluentEvent\App\Http\Requests\ReportRequest;
 use FluentEvent\App\Http\Requests\SettingsRequest;
 use FluentEvent\App\Models\Event;
 use FluentEvent\Framework\Validator\ValidationException;
+use FluentEvent\Framework\Validator\Validator;
 use FluentEvent\Tests\TestCase;
 
 /**
@@ -82,6 +83,33 @@ class RequestRulesTest extends TestCase
 
         Functions\when('apply_filters')->justReturn(1000);
         $this->assertSame(255, Event::venueMaxLength());
+    }
+
+    // Each save renders the markdown, so an unbounded body means unbounded work.
+    public function test_the_description_is_capped_at_65535_characters()
+    {
+        $rule = ['description_md' => EventRequest::rules([])['description_md']];
+        $check = function ($markdown) use ($rule) {
+            $validator = Validator::make(['description_md' => $markdown], $rule, EventRequest::messages());
+            $validator->fails();
+
+            return $validator->errors();
+        };
+
+        $this->assertSame([], $check(str_repeat('é', 65535)));
+        $this->assertSame(
+            ['description_md' => ['max' => 'Event Description cannot exceed 65535 characters.']],
+            $check(str_repeat('a', 65536))
+        );
+    }
+
+    public function test_a_site_can_change_the_description_limit_with_a_filter()
+    {
+        Functions\when('apply_filters')->justReturn(200000);
+        $this->assertSame('nullable|string|max:200000', EventRequest::rules([])['description_md']);
+
+        Functions\when('apply_filters')->justReturn(0);
+        $this->assertSame(1, Event::descriptionMaxLength());
     }
 
     public function test_formatting_an_event_drops_fields_the_request_does_not_own()

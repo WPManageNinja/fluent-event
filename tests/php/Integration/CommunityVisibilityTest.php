@@ -111,6 +111,26 @@ class CommunityVisibilityTest extends IntegrationTestCase
         $this->assertContains($hidden->id, $this->listedEventIds());
     }
 
+    // After a reset fcom can hand an old event's post id to a new post; only a post naming the event back counts.
+    public function test_an_event_whose_post_belongs_to_another_event_is_not_listed_or_searched()
+    {
+        $linked = $this->spaceEvent($this->spaces['public'], 'linked');
+        $stale = $this->spaceEvent($this->spaces['public'], 'stale');
+        Meta::query()
+            ->where('object_type', Meta::OBJECT_TYPE_EVENT)
+            ->where('object_id', $stale->id)
+            ->where('meta_key', CommunityEvents::FEED_META_KEY)
+            ->update(['value' => CommunityEvents::feedIdOf($linked)]);
+
+        $listed = $this->listedEventIds();
+        $searched = array_column(CommunityEvents::search((object) ['terms' => [$this->token]], null, ['limit' => 50])['items'] ?? [], 'id');
+
+        $this->assertContains($linked->id, $listed);
+        $this->assertNotContains($stale->id, $listed, 'An event whose post names another event leaked into the list.');
+        $this->assertContains($linked->id, array_map('intval', $searched));
+        $this->assertNotContains($stale->id, array_map('intval', $searched), 'An event whose post names another event leaked into search.');
+    }
+
     public function test_a_logged_out_visitor_on_a_public_portal_lists_public_space_events_only()
     {
         $this->setPortalAccess('public');
