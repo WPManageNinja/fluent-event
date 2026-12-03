@@ -1247,9 +1247,13 @@
         }
     }
 
+    // One column of `.fe-form__choices`, so it lines up with the Entry Type card above.
     &__capacity.el-input-number {
-        width: 220px;
-        max-width: 100%;
+        width: calc((100% - var(--fe-space-3, 12px)) / 2);
+
+        @media screen and (max-width: 575px) {
+            width: 100%;
+        }
     }
 }
 
