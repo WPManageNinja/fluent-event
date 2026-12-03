@@ -226,7 +226,7 @@ class VenueService
             'type'         => $type,
             'online_url'   => in_array($type, Event::ONLINE_VENUE_TYPES, true) ? (string) $meta['online_meeting_url'] : '',
             'venue_id'     => $venueId,
-        ] + $place + ['full_address' => Event::fullAddress($place)];
+        ] + $place + ['full_address' => self::fullAddress($place)];
     }
 
     protected static function saveFields($termId, $data)

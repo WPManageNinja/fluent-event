@@ -51,6 +51,13 @@ class EventController extends Controller
                 : $events->get()
         ];
 
+        $list = $paginate ? $data['events']->items() : $data['events']->all();
+        VenueService::primeEvents($list);
+
+        foreach ($list as $event) {
+            $event->location = VenueService::eventLocation($event);
+        }
+
         /**
          * The admin events list, for add-ons to append fields to each event.
          *

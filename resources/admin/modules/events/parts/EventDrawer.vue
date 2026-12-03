@@ -63,12 +63,22 @@
 
                     <template v-else>
                         <p class="fe-event-detail__row-title">
-                            {{ event.meta?.venue || $t('No venue yet') }}
+                            {{ place.venue || $t('No venue yet') }}
                         </p>
 
-                        <p v-if="event.meta?.address" class="fe-event-detail__row-text fe-event-detail__row-text--address">
-                            {{ event.meta.address }}
+                        <p v-if="location" class="fe-event-detail__row-text fe-event-detail__row-text--address">
+                            {{ location }}
                         </p>
+
+                        <a
+                            v-if="mapLink"
+                            class="fe-event-detail__row-link"
+                            :href="mapLink"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            {{ $t('Open map') }}
+                        </a>
                     </template>
 
                     <a
@@ -215,6 +225,15 @@
             },
         },
         computed: {
+            place() {
+                return this.shareEvent?.location || this.event?.location || {};
+            },
+            location() {
+                return this.place.full_address || '';
+            },
+            mapLink() {
+                return this.$httpUrl(this.place.map_url);
+            },
             isOnline() {
                 return this.event?.venue_type === 'online';
             },

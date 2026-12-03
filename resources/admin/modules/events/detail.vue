@@ -99,12 +99,22 @@
 
                                         <template v-else>
                                             <p class="fe-event-overview__row-title">
-                                                {{ event.meta?.venue || $t('No venue yet') }}
+                                                {{ event.location?.venue || $t('No venue yet') }}
                                             </p>
 
-                                            <p v-if="event.meta?.address" class="fe-event-overview__row-text fe-event-overview__row-text--address">
-                                                {{ event.meta.address }}
+                                            <p v-if="location" class="fe-event-overview__row-text fe-event-overview__row-text--address">
+                                                {{ location }}
                                             </p>
+
+                                            <a
+                                                v-if="mapLink"
+                                                class="fe-event-overview__row-link"
+                                                :href="mapLink"
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                            >
+                                                {{ $t('Open map') }}
+                                            </a>
                                         </template>
 
                                         <a
@@ -239,6 +249,12 @@
             };
         },
         computed: {
+            location() {
+                return this.event.location?.full_address || '';
+            },
+            mapLink() {
+                return this.$httpUrl(this.event.location?.map_url);
+            },
             // As on the list cards: every guest of the event, from the event's own response.
             guestCountLabel() {
                 return this.$_n('%d guest', '%d guests', this.event.guests_count || 0);

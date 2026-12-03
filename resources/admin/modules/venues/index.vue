@@ -194,7 +194,7 @@
             },
             confirmDelete(row) {
                 this.$confirm(
-                    this.$t('%s will be deleted.', row.name),
+                    this.$t('%s will be deleted. Events that use it keep its name and address.', row.name),
                     this.$t('Delete venue'),
                     {
                         type: 'warning',
