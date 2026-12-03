@@ -86,7 +86,7 @@ class EventReminderServiceTest extends TestCase
     {
         $body = $this->callProtected(EventReminderService::class, 'buildBody', [$this->event(), (object) ['name' => 'Rafi'], '%1$s on %2$s (%3$s)']);
 
-        $this->assertStringContainsString('https://meet.example.com/launch', $body);
+        $this->assertStringContainsString('<p>Join online: <a href="https://meet.example.com/launch">', $body);
         $this->assertStringContainsString('Hi Rafi,', $body);
         $this->assertStringContainsString('Launch party', $body);
     }
@@ -100,8 +100,23 @@ class EventReminderServiceTest extends TestCase
 
         $body = $this->callProtected(EventReminderService::class, 'buildBody', [$event, (object) ['name' => 'Rafi'], '%1$s']);
 
-        $this->assertStringContainsString('Hall A 12 Road', $body);
+        $this->assertStringContainsString('<p>Attend in person: Hall A, 12 Road</p>', $body);
         $this->assertStringNotContainsString('meet.example.com', $body);
+    }
+
+    public function test_a_reminder_for_a_hybrid_event_gives_both_the_link_and_the_venue()
+    {
+        $event = $this->event([
+            'venue_type' => 'hybrid',
+            'meta'       => ['online_meeting_url' => 'https://meet.example.com/launch', 'venue' => 'Hall A', 'address' => '12 Road'],
+        ]);
+
+        $body = $this->callProtected(EventReminderService::class, 'buildBody', [$event, (object) ['name' => 'Rafi'], '%1$s']);
+
+        $this->assertStringContainsString(
+            '<p>Attend in person: Hall A, 12 Road</p><p>Or join online: <a href="https://meet.example.com/launch">',
+            $body
+        );
     }
 
     public function test_a_cancellation_never_carries_the_meeting_link()

@@ -58,8 +58,19 @@
                     </el-icon>
                 </span>
 
-                <div v-if="isOnline">
-                    <p class="fe-event-detail__row-title">{{ $t('Online Event') }}</p>
+                <div>
+                    <p v-if="isOnline" class="fe-event-detail__row-title">{{ $t('Online Event') }}</p>
+
+                    <template v-else>
+                        <p class="fe-event-detail__row-title">
+                            {{ event.meta?.venue || $t('No venue yet') }}
+                        </p>
+
+                        <p v-if="event.meta?.address" class="fe-event-detail__row-text fe-event-detail__row-text--address">
+                            {{ event.meta.address }}
+                        </p>
+                    </template>
+
                     <a
                         v-if="meetingUrl"
                         class="fe-event-detail__row-link"
@@ -69,15 +80,6 @@
                     >
                         {{ meetingUrl }}
                     </a>
-                </div>
-
-                <div v-else>
-                    <p class="fe-event-detail__row-title">
-                        {{ event.meta?.venue || $t('No venue yet') }}
-                    </p>
-                    <p v-if="event.meta?.address" class="fe-event-detail__row-text fe-event-detail__row-text--address">
-                        {{ event.meta.address }}
-                    </p>
                 </div>
             </div>
 

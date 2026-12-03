@@ -35,7 +35,11 @@
                                     <VideoCamera v-if="isOnline"/>
                                     <MapLocation v-else/>
                                 </el-icon>
-                                <span>{{ isOnline ? $t('Online') : (event.venue || $t('In Person')) }}</span>
+                                <span>{{ locationLabel }}</span>
+                            </li>
+                            <li v-if="event.venue_type === 'hybrid'" class="fe-event-view__meta-item">
+                                <el-icon aria-hidden="true"><VideoCamera/></el-icon>
+                                <span>{{ $t('Online') }}</span>
                             </li>
                         </ul>
 
@@ -132,7 +136,7 @@
 
                     <p v-if="error" class="fe-event-view__error" role="alert">{{ error }}</p>
 
-                    <div v-if="!isOnline && (event.venue || event.address)" class="fe-event-view__place">
+                    <div v-if="event.venue || event.address" class="fe-event-view__place">
                         <el-icon class="fe-event-view__place-icon" aria-hidden="true"><MapLocation/></el-icon>
                         <div class="fe-event-view__place-text">
                             <span v-if="event.venue" class="fe-event-view__venue">{{ event.venue }}</span>
@@ -140,12 +144,12 @@
                         </div>
                     </div>
 
-                    <template v-else-if="isOnline && phase !== 'ended'">
+                    <template v-if="event.has_meeting_url && phase !== 'ended'">
                         <a v-if="meetingLink" class="el-button fcom_primary_button fe-event-view__join" :href="meetingLink" target="_blank" rel="noopener noreferrer">
                             <el-icon aria-hidden="true"><VideoCamera/></el-icon>
                             <span>{{ $t('Join online') }}</span>
                         </a>
-                        <p v-else-if="event.has_meeting_url && canRegister" class="fe-event-view__note">{{ $t('Please register for the event to see the meeting link.') }}</p>
+                        <p v-else-if="event.has_meeting_url && canRegister" class="fe-event-view__note">{{ $t('Please register for the event to see the online URL.') }}</p>
                     </template>
 
                     <div v-if="canAddToCalendar" class="fe-event-view__calendar">
@@ -207,6 +211,13 @@ export default {
     computed: {
         isOnline() {
             return this.event.venue_type === 'online';
+        },
+        locationLabel() {
+            if (this.isOnline) {
+                return this.$t('Online');
+            }
+
+            return this.event.venue || this.$t('In Person');
         },
         author() {
             return (this.feed.xprofile || {}).display_name || '';
@@ -312,7 +323,7 @@ export default {
                 return this.meetingLink || window.location.href;
             }
 
-            return [this.event.venue, this.event.address].filter(Boolean).join(', ');
+            return [this.event.venue, this.event.address, this.meetingLink].filter(Boolean).join(', ');
         },
         // Plain text for calendar apps; block tags become line breaks so words don't run together.
         summary() {

@@ -280,17 +280,27 @@ describe('EventViewPage', () => {
 
     describe('getting there', () => {
         it('offers a join button only for an http(s) meeting link', async () => {
-            const online = (url) => meetup({ venue_type: 'online', online_meeting_url: url });
+            const online = (url) => meetup({ venue_type: 'online', online_meeting_url: url, has_meeting_url: true });
 
             expect((await page(online('javascript:alert(1)'))).wrapper.find('.fe-event-view__join').exists()).toBe(false);
             expect((await page(online('https://meet.example.test/abc'))).wrapper.find('.fe-event-view__join').attributes('href'))
                 .toBe('https://meet.example.test/abc');
         });
 
+        it('shows a hybrid event its venue and its join button', async () => {
+            const { wrapper } = await page(meetup({
+                venue_type: 'hybrid', venue: 'Hall A', address: '12 Road',
+                online_meeting_url: 'https://meet.example.test/abc', has_meeting_url: true,
+            }));
+
+            expect(wrapper.find('.fe-event-view__venue').text()).toBe('Hall A');
+            expect(wrapper.find('.fe-event-view__join').attributes('href')).toBe('https://meet.example.test/abc');
+        });
+
         it('explains a hidden meeting link to a member who has not registered', async () => {
             const { wrapper } = await page(meetup({ venue_type: 'online', has_meeting_url: true }));
 
-            expect(wrapper.find('.fe-event-view__note').text()).toBe('Please register for the event to see the meeting link.');
+            expect(wrapper.find('.fe-event-view__note').text()).toBe('Please register for the event to see the online URL.');
         });
 
         it('drops the register note when the event is full and the member holds no seat', async () => {

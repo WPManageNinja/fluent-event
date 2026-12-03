@@ -66,6 +66,16 @@ class RequestRulesTest extends TestCase
         $this->assertSame('nullable|url', EventRequest::rules(['venue_type' => 'offline'])['online_meeting_url']);
     }
 
+    public function test_a_hybrid_event_needs_an_online_url_and_a_venue_name()
+    {
+        $rules = EventRequest::rules(['venue_type' => 'hybrid']);
+
+        $this->assertSame('required', $rules['online_meeting_url']);
+        $this->assertStringStartsWith('required|', $rules['venue']);
+        $this->assertStringStartsWith('required|', EventRequest::rules(['venue_type' => 'offline'])['venue']);
+        $this->assertStringStartsNotWith('required', EventRequest::rules(['venue_type' => 'online'])['venue']);
+    }
+
     // 100 by default; a site may raise it with a filter, never past 255.
     public function test_a_venue_name_is_capped_at_its_filterable_limit()
     {
@@ -166,6 +176,15 @@ class RequestRulesTest extends TestCase
 
         $this->assertSame('', $meta['venue']);
         $this->assertSame('', $meta['address']);
+        $this->assertSame('https://meet.example.com/x', $meta['online_meeting_url']);
+    }
+
+    public function test_a_hybrid_event_keeps_both_its_venue_and_meeting_link()
+    {
+        $meta = EventRequest::format($this->eventInput(['venue_type' => 'hybrid']))['meta'];
+
+        $this->assertSame('Hall A', $meta['venue']);
+        $this->assertSame('12 Road', $meta['address']);
         $this->assertSame('https://meet.example.com/x', $meta['online_meeting_url']);
     }
 

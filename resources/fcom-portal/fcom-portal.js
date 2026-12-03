@@ -366,7 +366,7 @@ function register() {
             toItem: (event) => ({
                 key: event.id,
                 title: event.title,
-                meta: [eventStart(event), event.space ? event.space.title : '', event.venue_type === 'online' ? t('Online') : t('In Person')].filter(Boolean),
+                meta: [eventStart(event), event.space ? event.space.title : '', { online: t('Online'), hybrid: t('Hybrid') }[event.venue_type] || t('In Person')].filter(Boolean),
                 hint: t('Event'),
                 route: event.space
                     ? { name: 'fe_event_view', params: { space: event.space.slug, event_slug: event.slug } }

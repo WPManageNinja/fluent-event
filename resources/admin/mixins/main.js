@@ -127,7 +127,7 @@ export default {
                 {
                     value: 'none',
                     label: this.$t('None'),
-                    hint: this.$t('Nobody registers. Anyone who can see the event sees all of it, meeting link included.'),
+                    hint: this.$t('Nobody registers. Anyone who can see the event sees all of it, online URL included.'),
                 },
             ];
         },

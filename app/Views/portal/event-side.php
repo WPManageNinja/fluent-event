@@ -27,6 +27,7 @@
  */
 defined('ABSPATH') || exit;
 
+use FluentEvent\App\Models\Event;
 use FluentEvent\App\Services\Icon;
 
 $fluentEventId = (int) $event['id'];
@@ -264,7 +265,7 @@ $fluentEventAction = $join_waitlist ? __( 'Join waitlist', 'fluent-event' ) : __
         </form>
     <?php endif; ?>
 
-    <?php if ( ! $is_online && ( $event['venue'] || $event['address'] ) ) : ?>
+    <?php if ( $event['venue'] || $event['address'] ) : ?>
         <div class="fe-event-page__place">
             <?php echo Icon::MAP_PIN; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG constant ?>
             <div class="fe-event-page__place-text">
@@ -276,14 +277,16 @@ $fluentEventAction = $join_waitlist ? __( 'Join waitlist', 'fluent-event' ) : __
                 <?php endif; ?>
             </div>
         </div>
-    <?php elseif ( $is_online && 'ended' !== $phase ) : ?>
+    <?php endif; ?>
+
+    <?php if ( $event['has_meeting_url'] && 'ended' !== $phase ) : ?>
         <?php if ( $meeting_link ) : ?>
             <a class="fe-event-page__join" href="<?php echo esc_url( $meeting_link ); ?>" target="_blank" rel="noopener noreferrer">
                 <?php echo Icon::VIDEO; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG constant ?>
                 <span><?php esc_html_e( 'Join online', 'fluent-event' ); ?></span>
             </a>
         <?php elseif ( $event['has_meeting_url'] && $registration && ! $join_waitlist && 'waitlisted' !== $fluentEventStatus ) : ?>
-            <p class="fe-event-page__note"><?php esc_html_e( 'Please register for the event to see the meeting link.', 'fluent-event' ); ?></p>
+            <p class="fe-event-page__note"><?php esc_html_e( 'Please register for the event to see the online URL.', 'fluent-event' ); ?></p>
         <?php endif; ?>
     <?php endif; ?>
 
@@ -342,12 +345,12 @@ $fluentEventAction = $join_waitlist ? __( 'Join waitlist', 'fluent-event' ) : __
                     </span>
                     <span class="fe-register-success__meta">
                         <?php echo $is_online ? Icon::VIDEO : Icon::MAP_PIN; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG constants ?>
-                        <?php echo esc_html( $is_online ? __( 'Online', 'fluent-event' ) : ( $event['venue'] ?: __( 'In person', 'fluent-event' ) ) ); ?>
+                        <?php echo esc_html( Event::locationLabel( $event['venue_type'], $event['venue'] ) ); ?>
                     </span>
                 </div>
             </div>
 
-            <?php if ( $is_online && $meeting_link ) : ?>
+            <?php if ( $meeting_link ) : ?>
                 <a class="fe-event-page__join" href="<?php echo esc_url( $meeting_link ); ?>" target="_blank" rel="noopener noreferrer">
                     <?php echo Icon::VIDEO; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG constant ?>
                     <span><?php esc_html_e( 'Join online', 'fluent-event' ); ?></span>
