@@ -162,9 +162,15 @@ class VenueService
         }
     }
 
+    // Throws inside the caller's transaction, so the event's own details aren't cleared without a link.
     public static function linkEvent($postId, $venueId)
     {
-        wp_set_object_terms($postId, $venueId ? [(int) $venueId] : [], VenueTaxonomy::TAXONOMY);
+        $result = wp_set_object_terms($postId, $venueId ? [(int) $venueId] : [], VenueTaxonomy::TAXONOMY);
+
+        // A venue deleted since validation is skipped by WordPress, which then returns no term rather than an error.
+        if (is_wp_error($result) || ($venueId && !$result)) {
+            throw new HttpException(422, esc_html__('This venue no longer exists. Please choose another one.', 'fluent-event'), 'venue_link_failed');
+        }
     }
 
     // Reads the term cache, which primeEvents() fills for a list. Not get_the_terms(): it loads each post first.

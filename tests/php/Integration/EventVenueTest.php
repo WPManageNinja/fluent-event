@@ -242,6 +242,22 @@ class EventVenueTest extends IntegrationTestCase
         $this->assertFalse(get_term_by('name', $name, 'fevent_venue'));
     }
 
+    public function test_a_venue_deleted_during_the_save_fails_it_and_keeps_the_old_details()
+    {
+        $event = $this->createEvent([], ['venue' => 'Old Hall', 'address' => '1 Old Road']);
+        $venueId = $this->venue['id'];
+        $deleteVenue = function () use ($venueId) {
+            wp_delete_term($venueId, 'fevent_venue');
+        };
+        add_action('save_post_fevent_event', $deleteVenue);
+
+        $response = $this->pick($event);
+
+        remove_action('save_post_fevent_event', $deleteVenue);
+        $this->assertSame(422, $response['status'], wp_json_encode($response['data']));
+        $this->assertSame('Old Hall', $this->location($event)['venue']);
+    }
+
     public function test_a_hybrid_event_takes_a_saved_venue_and_keeps_its_online_url()
     {
         $event = $this->createEvent();
