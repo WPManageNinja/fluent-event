@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { errorMessage, submitForm, chooseStatus, showEvents, fitChips, startCountdowns } from '../../../resources/portal/portal';
+import { errorMessage, submitForm, chooseStatus, showEvents, fitChips, startCountdowns, localizeTimes } from '../../../resources/portal/portal';
 
 const respond = (body, status = 200) => new Response(JSON.stringify(body), { status });
 
@@ -560,5 +560,36 @@ describe('countdown to the start', () => {
 
         expect(document.querySelector('.fe-live-badge')).toBeNull();
         expect(document.querySelector('.fe-event-page__status--ended').textContent).toBe('Ended');
+    });
+});
+
+// The tests' browser runs on UTC; the server printed the site's clock.
+describe('localizeTimes', () => {
+    beforeEach(() => {
+        window.fluentEventTimes = { date_format: 'MMM D, YYYY', time_format: 'h:mm A' };
+    });
+
+    const render = (html) => {
+        document.body.innerHTML = html;
+        localizeTimes();
+        return document.body.firstElementChild;
+    };
+
+    it("rewrites a list's labels in the viewer's clock, dating an end on another day", () => {
+        expect(render('<span data-fe-time="time-range" data-start="2026-10-20 21:00:00" data-end="2026-10-20 22:00:00">3:00 AM</span>').textContent)
+            .toBe('9:00 PM – 10:00 PM');
+        expect(render('<span data-fe-time="time-range" data-start="2026-10-20 21:00:00" data-end="2026-10-21 01:00:00"></span>').textContent)
+            .toBe('9:00 PM – Oct 21, 2026 1:00 AM');
+        expect(render('<span data-fe-time="date-range" data-start="2026-10-20 21:00:00" data-end="2026-10-23 00:00:00"></span>').textContent)
+            .toBe('Oct 20 – Oct 22, 2026');
+    });
+
+    it("shows the viewer's line only when it reads differently from the event's own", () => {
+        const differs = render('<span data-fe-time="zoned-date-time-range" data-start="2026-10-19 21:00:00" data-end="2026-10-19 22:00:00" data-local-start="2026-10-20 03:00:00" data-local-end="2026-10-20 04:00:00" hidden></span>');
+        expect(differs.hidden).toBe(false);
+        expect(differs.textContent).toBe('Oct 19, 9:00 PM – 10:00 PM (UTC)');
+
+        const same = render('<span data-fe-time="zoned-date-time-range" data-start="2026-10-19 21:00:00" data-end="2026-10-19 22:00:00" data-local-start="2026-10-19 21:00:00" data-local-end="2026-10-19 22:00:00" hidden></span>');
+        expect(same.hidden).toBe(true);
     });
 });

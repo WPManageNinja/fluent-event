@@ -276,6 +276,10 @@ class FrontEndHandler
 
         Enqueue::style(self::ASSET_HANDLE, 'portal/portal.scss', [], FLUENT_EVENT_PLUGIN_VERSION);
         Enqueue::script(self::ASSET_HANDLE, 'portal/portal.js', [], FLUENT_EVENT_PLUGIN_VERSION, true);
+        wp_localize_script(self::ASSET_HANDLE, 'fluentEventTimes', [
+            'date_format' => DateTimeHelper::convertToDayJsFormat(get_option('date_format')),
+            'time_format' => DateTimeHelper::convertToDayJsFormat(get_option('time_format')),
+        ]);
     }
 
     // An untitled list page's tab reads what the shortcode shows.
@@ -304,7 +308,7 @@ class FrontEndHandler
             $event = static::$pageEvent;
             $title = $event->title;
             $description = wp_trim_words(wp_strip_all_tags($event->description), 30)
-                ?: DateTimeHelper::dateRange($event->start_at_site, $event->end_at_site);
+                ?: DateTimeHelper::dateRange($event->start_at_local, $event->end_at_local);
             $url = EventPageService::url($event);
         } elseif ($this->isPage('events_page_id') || is_post_type_archive(EventPost::POST_TYPE)) {
             $calendar = $this->urlCalendar();
@@ -591,14 +595,14 @@ class FrontEndHandler
             'is_hybrid'      => $event->venue_type === 'hybrid',
             // A hybrid event lists its venue and "Online" as two items, so the venue name reads on its own.
             'location'       => Event::locationLabel($event->venue_type === 'hybrid' ? 'offline' : $event->venue_type, $formatted['venue']),
-            // The heading reads the site's clock, like every list; the side card leads with the event's own.
-            'site_date'      => DateTimeHelper::dateRange($event->start_at_site, $event->end_at_site),
-            'site_time'      => DateTimeHelper::timeRange($event->start_at_site, $event->end_at_site, wp_timezone_string()),
+            // The event's own clock until portal.js rewrites the heading in the viewer's.
+            'when_date'      => DateTimeHelper::dateRange($event->start_at_local, $event->end_at_local),
+            'when_time'      => DateTimeHelper::timeRange($event->start_at_local, $event->end_at_local, $event->timezone),
             'side'           => EventPageService::sideCard($event, $formatted, EventPageService::url($event)),
         ];
     }
 
-    // Dates and times in the site's timezone and formats, as in the admin lists.
+    // Labels in the site's formats; portal.js rewrites them in the viewer's timezone from start_at and end_at.
     protected function eventRow(Event $event, Calendar $calendar)
     {
         $start = strtotime($event->start_at . ' UTC');
@@ -623,6 +627,8 @@ class FrontEndHandler
             'color'      => $this->calendarColor($calendar),
             'start'      => $start,
             'end'        => $end,
+            'start_at'   => $event->start_at,
+            'end_at'     => $event->end_at,
         ];
     }
 

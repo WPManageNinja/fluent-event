@@ -69,7 +69,6 @@ class EventPageService
     // 'already_registered', 'waitlisted', 'cancelled' and 'checked_in' warn why it was refused.
     public static function sideCard(Event $event, array $formatted, $url, $answer = '')
     {
-        $siteZone = wp_timezone_string();
         $isOnline = $event->venue_type === 'online';
         $start = strtotime($event->start_at . ' UTC');
         $end = strtotime($event->end_at . ' UTC');
@@ -99,10 +98,6 @@ class EventPageService
             'chip_day'         => DateTimeHelper::wallClock($event->start_at_local, 'j'),
             'date_label'       => DateTimeHelper::dateRange($event->start_at_local, $event->end_at_local),
             'time_label'       => DateTimeHelper::timeRange($event->start_at_local, $event->end_at_local, $event->timezone),
-            // The site's clock under the event's own, only when the two read differently.
-            'local_time_label' => $event->start_at_site === $event->start_at_local && $event->end_at_site === $event->end_at_local
-                ? ''
-                : DateTimeHelper::dateTimeRange($event->start_at_site, $event->end_at_site, $siteZone),
             'phase'            => $phase,
             /* translators: %s: time until the event starts, e.g. "3 days" */
             'status_label'     => $phase === 'ended' ? __('Ended', 'fluent-event') : sprintf(__('Starts in %s', 'fluent-event'), human_time_diff(time(), $start)),

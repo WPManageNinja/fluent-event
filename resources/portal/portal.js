@@ -3,7 +3,43 @@
 // account; the server draws every state into the side card, and this posts and swaps in the card it gets back. A page can hold several events and lists
 // (shortcodes, blocks), so each step acts on the card or list it was started from.
 
+import dayjs from 'dayjs';
 import { padPart, startCountdown } from '@/utils/countdown';
+import { browserClock, browserZone, lastDay } from '@/utils/date';
+
+// Every time the server printed in the site's formats, rewritten in the viewer's timezone. The shapes match
+// DateTimeHelper's dateRange(), timeRange() and dateTimeRange(), and eventRow()'s time_range.
+export function localizeTimes(root = document) {
+    const { date_format: dateFormat = 'MMM D, YYYY', time_format: timeFormat = 'h:mm A' } = window.fluentEventTimes || {};
+
+    root.querySelectorAll('[data-fe-time]').forEach((element) => {
+        const start = browserClock(element.dataset.start);
+        const end = element.dataset.end ? browserClock(element.dataset.end) : start;
+        const from = dayjs(start);
+        const until = dayjs(end);
+        const oneDay = start.slice(0, 10) === lastDay(start, end);
+        const zone = browserZone();
+
+        // Only where the viewer's clock reads differently from the event's own.
+        if (element.dataset.localStart) {
+            element.hidden = start === element.dataset.localStart && end === element.dataset.localEnd;
+        }
+
+        element.textContent = {
+            date: () => from.format(dateFormat),
+            weekday: () => from.format('dddd'),
+            time: () => from.format(timeFormat),
+            'time-range': () => `${from.format(timeFormat)} – ${until.format(oneDay ? timeFormat : `${dateFormat} ${timeFormat}`)}`,
+            'date-range': () => (oneDay ? from.format(dateFormat) : `${from.format('MMM D')} – ${dayjs(lastDay(start, end)).format('MMM D, YYYY')}`),
+            'zoned-time-range': () => {
+                const format = oneDay ? timeFormat : `MMM D, ${timeFormat}`;
+
+                return `${from.format(format)} – ${until.format(format)} (${zone})`;
+            },
+            'zoned-date-time-range': () => `${from.format(`MMM D, ${timeFormat}`)} – ${until.format(oneDay ? timeFormat : `MMM D, ${timeFormat}`)} (${zone})`,
+        }[element.dataset.feTime]();
+    });
+}
 
 // An event page's countdown to its start; at 0 the "Happening now" badge takes its place, or Ended when a
 // tab that slept through the whole event wakes past its end.
@@ -80,6 +116,7 @@ function swap(card, html) {
     const focus = next.querySelector('[data-fe-focus]');
     focus && focus.focus();
     startCountdowns(next);
+    localizeTimes(next);
 
     return next;
 }
@@ -251,6 +288,7 @@ export async function showEvents(url, push = true, focus = '[data-fe-chip][aria-
     }
 
     list.replaceWith(next);
+    localizeTimes(next);
     document.title = page.title;
     fitChips(next.querySelector('[data-fe-chips]'));
 
@@ -329,3 +367,4 @@ window.addEventListener('resize', () => {
 document.querySelectorAll('[data-fe-chips]').forEach((root) => fitChips(root));
 revealActiveChip();
 startCountdowns();
+localizeTimes();

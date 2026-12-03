@@ -10,7 +10,6 @@
  * @var string     $chip_day
  * @var string     $date_label
  * @var string     $time_label
- * @var string     $local_time_label
  * @var string     $phase            upcoming|live|ended
  * @var string     $status_label
  * @var int|null   $countdown_to     The start, as a Unix timestamp, when the event page counts down to it.
@@ -70,9 +69,16 @@ $fluentEventAction = $join_waitlist ? __( 'Join waitlist', 'fluent-event' ) : __
         <div class="fe-event-page__when-text">
             <span class="fe-event-page__when-date"><?php echo esc_html( $date_label ); ?></span>
             <span><?php echo esc_html( $time_label ); ?></span>
-            <?php if ( $local_time_label ) : ?>
-                <span class="fe-event-page__when-local"><?php echo esc_html( $local_time_label ); ?></span>
-            <?php endif; ?>
+            <?php // The viewer's clock: portal.js fills and shows it only when it reads differently from the event's. ?>
+            <span
+                class="fe-event-page__when-local"
+                data-fe-time="zoned-date-time-range"
+                data-start="<?php echo esc_attr( $event['start_at'] ); ?>"
+                data-end="<?php echo esc_attr( $event['end_at'] ); ?>"
+                data-local-start="<?php echo esc_attr( $event['start_at_local'] ); ?>"
+                data-local-end="<?php echo esc_attr( $event['end_at_local'] ); ?>"
+                hidden
+            ></span>
         </div>
     </div>
 
