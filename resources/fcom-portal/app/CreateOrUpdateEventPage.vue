@@ -533,6 +533,7 @@ export default {
             },
             venues: [],
             venuesLoaded: false,
+            venuesFailed: false,
             uploading: false,
             saving: false,
             startDisplayHelp: false,
@@ -561,7 +562,9 @@ export default {
         // As the admin form: Saved with nothing to pick falls back to New; until the list has loaded
         // (or if it fails) a linked event stays on Saved.
         venueSource() {
-            if (this.event.venue_source === 'saved' && this.venuesLoaded && !this.venues.length) {
+            const nothingToPick = (this.venuesLoaded && !this.venues.length) || (this.venuesFailed && !this.event.venue_id);
+
+            if (this.event.venue_source === 'saved' && nothingToPick) {
                 return 'new';
             }
 
@@ -677,7 +680,9 @@ export default {
                     this.venues = venues || [];
                     this.venuesLoaded = true;
                 })
-                .catch(() => {});
+                .catch(() => {
+                    this.venuesFailed = true;
+                });
         },
         // Checked before fcom's composer is touched, since opening it moves the focus to its title; the server still validates.
         submit() {

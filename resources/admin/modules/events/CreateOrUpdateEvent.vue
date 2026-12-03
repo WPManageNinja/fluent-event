@@ -566,6 +566,7 @@
                 calendars: [],
                 venues: [],
                 venuesLoaded: false,
+                venuesFailed: false,
                 event: {},
             };
         },
@@ -586,10 +587,12 @@
                 return this.venueSource === 'new' && !!old
                     && PLACE_FIELDS.every(key => String(this.event[key] || '').trim() === String(old[key] || '').trim());
             },
-            // Saved with nothing to pick falls back to New. Until the list has loaded (or if it fails)
-            // a linked event stays on Saved, so saving keeps its venue.
+            // Saved with nothing to pick falls back to New, and so does a failed list, unless the event is
+            // linked: until the list has loaded (or if it fails) a linked event stays on Saved and keeps its venue.
             venueSource() {
-                if (this.event.venue_source === 'saved' && this.venuesLoaded && !this.venues.length) {
+                const nothingToPick = (this.venuesLoaded && !this.venues.length) || (this.venuesFailed && !this.event.venue_id);
+
+                if (this.event.venue_source === 'saved' && nothingToPick) {
                     return 'new';
                 }
 
@@ -769,6 +772,9 @@
                     onSuccess: response => {
                         this.venues = response.venues;
                         this.venuesLoaded = true;
+                    },
+                    onError: () => {
+                        this.venuesFailed = true;
                     },
                 });
             },

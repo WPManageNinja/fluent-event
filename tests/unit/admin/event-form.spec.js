@@ -354,6 +354,15 @@ describe('CreateOrUpdateEvent', () => {
             expect(vm.venueSource).toBe('new');
         });
 
+        it('falls back to New Venue when the venue list fails to load, but keeps a linked one', () => {
+            const { vm, request } = form();
+            request('venues/options').onError?.({ message: 'Server error' });
+            expect(vm.venueSource).toBe('new');
+
+            filled(vm, { venue_source: 'saved', venue_id: 4 });
+            expect(vm.venueSource).toBe('saved');
+        });
+
         it('keeps a linked venue when the venue list did not load', () => {
             const { vm, request } = form();
             filled(vm, { venue_source: 'saved', venue_id: 4 });

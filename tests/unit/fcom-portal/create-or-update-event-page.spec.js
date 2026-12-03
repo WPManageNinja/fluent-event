@@ -247,6 +247,13 @@ describe('CreateOrUpdateEventPage', () => {
         expect(props.router.push).not.toHaveBeenCalled();
     });
 
+    it('falls back to New Venue when the venue list fails to load', async () => {
+        fetch.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+        const { vm } = await createPage();
+
+        expect(vm.venueSource).toBe('new');
+    });
+
     describe('editing', () => {
         const stored = {
             id: 5,
