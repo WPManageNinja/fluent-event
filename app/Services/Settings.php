@@ -118,7 +118,7 @@ class Settings
         } else {
             Meta::query()->updateOrCreate([
                 'object_type' => Meta::OBJECT_TYPE_OPTION,
-                'meta_key'    => $key,
+                'meta_key'    => $key, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- own fevent_meta table, not a post meta query
             ], [
                 'value' => $settings,
             ]);

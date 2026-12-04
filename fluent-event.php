@@ -3,7 +3,7 @@
 defined('ABSPATH') or die;
 
 /**
- * Plugin Name: FluentEvent
+ * Plugin Name: FluentEvent - Event Calendar, RSVP & Registration
  * Description: Create events, collect RSVPs and registrations, and send confirmations and reminders to your guests.
  * Version: 1.2.0
  * Requires at least: 6.9
