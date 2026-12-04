@@ -1416,8 +1416,19 @@ html.dark .fe-portal {
     }
 
     &__when-local {
+        margin: 0;
         color: var(--fe-secondary-text, #525866);
         font-size: var(--fe-text-xs, 12px);
+        font-variant-numeric: tabular-nums;
+
+        strong {
+            font-weight: 600;
+        }
+
+        // Themes can give it a display that would otherwise override [hidden].
+        &[hidden] {
+            display: none;
+        }
     }
 
     &__status {

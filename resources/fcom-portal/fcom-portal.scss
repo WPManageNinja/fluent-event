@@ -507,6 +507,10 @@
         font-size: 13px;
         font-variant-numeric: tabular-nums;
         color: var(--fcom-secondary-text, #525866);
+
+        strong {
+            font-weight: 600;
+        }
     }
 
     &__status {
@@ -1208,6 +1212,10 @@
         font-weight: 600;
         font-variant-numeric: tabular-nums;
         color: var(--fcom-secondary-text, #525866);
+
+        strong {
+            font-weight: 600;
+        }
     }
 
     &__agenda-event-title {
@@ -2705,8 +2713,14 @@
     }
 
     &__when-local {
+        margin: 0;
         font-size: 12px;
+        font-variant-numeric: tabular-nums;
         color: var(--fcom-secondary-text, #525866);
+
+        strong {
+            font-weight: 600;
+        }
     }
 
     &__status {

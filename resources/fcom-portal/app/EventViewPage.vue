@@ -78,9 +78,10 @@
                         <div class="fe-event-view__when-text">
                             <span class="fe-event-view__when-date">{{ dateLabel }}</span>
                             <span>{{ timeLabel }}</span>
-                            <span v-if="eventTimeLabel" class="fe-event-view__when-local">{{ eventTimeLabel }}</span>
                         </div>
                     </div>
+
+                    <p v-if="eventTimeLabel" class="fe-event-view__when-local"><strong>{{ $t('Event local time:') }}</strong> {{ eventTimeLabel }}</p>
 
                     <span v-if="phase === 'live'" class="fe-live-badge">{{ $t('Happening now') }}</span>
                     <div v-else-if="countdown && !countdown.done" class="fe-countdown" role="timer" :aria-label="$t('Time until the event starts')">

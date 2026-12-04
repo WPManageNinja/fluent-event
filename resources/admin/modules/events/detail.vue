@@ -82,7 +82,7 @@
                                     <div>
                                         <p class="fe-event-overview__row-title">{{ fullDate }}</p>
                                         <p class="fe-event-overview__row-text">{{ $formatTimeRange(event, 'browser') }}</p>
-                                        <p v-if="showEventTime" class="fe-event-overview__row-text fe-event-overview__row-text--muted">{{ $formatTimeRange(event) }}</p>
+                                        <p v-if="showEventTime" class="fe-event-overview__row-text fe-event-overview__row-text--muted"><strong>{{ $t('Event local time:') }}</strong> {{ $formatTimeRange(event) }}</p>
                                     </div>
                                 </div>
 

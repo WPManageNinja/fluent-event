@@ -71,16 +71,20 @@ $fluentEventAction = $join_waitlist ? __( 'Join waitlist', 'fluent-event' ) : __
             <?php // The viewer's clock leads: portal.js rewrites these, and shows the event's own line only when it reads differently. ?>
             <span class="fe-event-page__when-date" data-fe-time="date-range" data-start="<?php echo esc_attr( $event['start_at'] ); ?>" data-end="<?php echo esc_attr( $event['end_at'] ); ?>"><?php echo esc_html( $date_label ); ?></span>
             <span data-fe-time="zoned-time-range" data-start="<?php echo esc_attr( $event['start_at'] ); ?>" data-end="<?php echo esc_attr( $event['end_at'] ); ?>"><?php echo esc_html( $time_label ); ?></span>
-            <span
-                class="fe-event-page__when-local"
-                data-fe-time="own"
-                data-start="<?php echo esc_attr( $event['start_at'] ); ?>" data-end="<?php echo esc_attr( $event['end_at'] ); ?>"
-                data-local-start="<?php echo esc_attr( $event['start_at_local'] ); ?>"
-                data-local-end="<?php echo esc_attr( $event['end_at_local'] ); ?>"
-                hidden
-            ><?php echo esc_html( $own_time_label ); ?></span>
         </div>
     </div>
+
+    <p
+        class="fe-event-page__when-local"
+        data-fe-time="own"
+        data-start="<?php echo esc_attr( $event['start_at'] ); ?>" data-end="<?php echo esc_attr( $event['end_at'] ); ?>"
+        data-local-start="<?php echo esc_attr( $event['start_at_local'] ); ?>"
+        data-local-end="<?php echo esc_attr( $event['end_at_local'] ); ?>"
+        hidden
+    >
+        <strong><?php esc_html_e( 'Event local time:', 'fluent-event' ); ?></strong>
+        <?php echo esc_html( $own_time_label ); ?>
+    </p>
 
     <?php if ( 'live' === $phase ) : ?>
         <span class="fe-live-badge"><?php esc_html_e( 'Happening now', 'fluent-event' ); ?></span>

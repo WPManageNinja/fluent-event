@@ -276,6 +276,7 @@ class PortalHandler
             'Entry Type' => __('Entry Type', 'fluent-event'),
             'Error' => __('Error', 'fluent-event'),
             'Event cover image' => __('Event cover image', 'fluent-event'),
+            'Event local time:' => __('Event local time:', 'fluent-event'),
             'Event Name' => __('Event Name', 'fluent-event'),
             'Event title is required.' => __('Event title is required.', 'fluent-event'),
             'Events' => __('Events', 'fluent-event'),
