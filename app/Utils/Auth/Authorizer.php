@@ -45,6 +45,7 @@ class Authorizer
      */
     public function authorize(Request $request, $capability, ...$args)
     {
-        return $request->user()->can($capability);
+        // Same has_cap() on the same current user, without the ORM users-row load the permission callbacks repeat.
+        return current_user_can($capability);
     }
 }
