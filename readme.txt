@@ -161,7 +161,7 @@ The other "Add to calendar" option downloads an .ics file that the site creates.
 - Improved: Faster Admin Events List, Guest List and Permission Checks
 - Improved: Capacity Input Matches the Entry Type Card Width
 - Security: Description Length, Report Range and Portal Post Link Hardening
-- Fixed: Blank Post Name in Event Post Notifications
+- Fixed: Blank Post Name in Community Event Post Notifications
 - Fixed: Newest Guest Day Not Selectable in the Guest Trends Picker
 
 = 1.2.0 (Date: Nov 26, 2026) =
