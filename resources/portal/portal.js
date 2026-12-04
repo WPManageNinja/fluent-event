@@ -20,12 +20,15 @@ export function localizeTimes(root = document) {
         const oneDay = start.slice(0, 10) === lastDay(start, end);
         const zone = browserZone();
 
-        // Only where the viewer's clock reads differently from the event's own.
-        if (element.dataset.localStart) {
+        // The event's own clock keeps the server's text, shown only where the viewer's reads differently.
+        if (element.dataset.feTime === 'own') {
             element.hidden = start === element.dataset.localStart && end === element.dataset.localEnd;
+            return;
         }
 
         element.textContent = {
+            month: () => from.format('MMM'),
+            day: () => from.format('D'),
             date: () => from.format(dateFormat),
             weekday: () => from.format('dddd'),
             time: () => from.format(timeFormat),
@@ -36,7 +39,6 @@ export function localizeTimes(root = document) {
 
                 return `${from.format(format)} – ${until.format(format)} (${zone})`;
             },
-            'zoned-date-time-range': () => `${from.format(`MMM D, ${timeFormat}`)} – ${until.format(oneDay ? timeFormat : `MMM D, ${timeFormat}`)} (${zone})`,
         }[element.dataset.feTime]();
     });
 }

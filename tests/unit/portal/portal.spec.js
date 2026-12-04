@@ -584,12 +584,16 @@ describe('localizeTimes', () => {
             .toBe('Oct 20 – Oct 22, 2026');
     });
 
-    it("shows the viewer's line only when it reads differently from the event's own", () => {
-        const differs = render('<span data-fe-time="zoned-date-time-range" data-start="2026-10-19 21:00:00" data-end="2026-10-19 22:00:00" data-local-start="2026-10-20 03:00:00" data-local-end="2026-10-20 04:00:00" hidden></span>');
-        expect(differs.hidden).toBe(false);
-        expect(differs.textContent).toBe('Oct 19, 9:00 PM – 10:00 PM (UTC)');
+    it("leads the side card with the viewer's clock and shows the event's own line only when it differs", () => {
+        const chip = render('<span data-fe-time="day" data-start="2026-10-19 21:00:00" data-end="2026-10-19 22:00:00">20</span>');
+        expect(chip.textContent).toBe('19');
 
-        const same = render('<span data-fe-time="zoned-date-time-range" data-start="2026-10-19 21:00:00" data-end="2026-10-19 22:00:00" data-local-start="2026-10-19 21:00:00" data-local-end="2026-10-19 22:00:00" hidden></span>');
+        const own = 'data-local-start="2026-10-20 03:00:00" data-local-end="2026-10-20 04:00:00" hidden>Oct 20, 3:00 AM – 4:00 AM (Asia/Dhaka)</span>';
+        const differs = render(`<span data-fe-time="own" data-start="2026-10-19 21:00:00" data-end="2026-10-19 22:00:00" ${own}`);
+        expect(differs.hidden).toBe(false);
+        expect(differs.textContent).toBe('Oct 20, 3:00 AM – 4:00 AM (Asia/Dhaka)');
+
+        const same = render('<span data-fe-time="own" data-start="2026-10-19 21:00:00" data-end="2026-10-19 22:00:00" data-local-start="2026-10-19 21:00:00" data-local-end="2026-10-19 22:00:00" hidden>x</span>');
         expect(same.hidden).toBe(true);
     });
 });

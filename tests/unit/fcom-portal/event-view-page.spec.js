@@ -154,19 +154,20 @@ describe('EventViewPage', () => {
     });
 
     describe('when it happens', () => {
-        it("labels the time with the event's timezone name", async () => {
+        it("labels the event's own line with its timezone name", async () => {
             const { vm } = await page(meetup({
                 timezone: 'America/New_York',
                 start_at: '2026-11-10 23:00:00',
+                end_at: '2026-11-11 01:00:00',
                 start_at_local: '2026-11-10 18:00:00',
                 end_at_local: '2026-11-10 20:00:00'
             }));
 
-            expect(vm.eventTimeLabel).toBe('6:00 PM – 8:00 PM (America/New_York)');
+            expect(vm.eventTimeLabel).toBe('Nov 10, 6:00 PM – 8:00 PM (America/New_York)');
         });
 
         // The tests' browser runs on UTC.
-        it("heads the page with the viewer's clock and adds it under the event's own in the side card", async () => {
+        it("leads the heading and the side card with the viewer's clock, the event's own under it", async () => {
             const { wrapper, vm } = await page(meetup({
                 timezone: 'Asia/Dhaka',
                 start_at: '2026-10-19 21:00:00',
@@ -180,9 +181,10 @@ describe('EventViewPage', () => {
             expect(heading).toContain('9:00 PM – 10:00 PM (UTC)');
             expect(heading).not.toContain('3:00 AM');
 
-            expect(vm.day).toBe('20');
-            expect(vm.dateLabel).toBe('October 20, 2026');
-            expect(vm.localTimeLabel).toBe('Oct 19, 9:00 PM – 10:00 PM (UTC)');
+            expect(vm.day).toBe('19');
+            expect(vm.dateLabel).toBe('October 19, 2026');
+            expect(vm.timeLabel).toBe('9:00 PM – 10:00 PM (UTC)');
+            expect(vm.eventTimeLabel).toBe('Oct 20, 3:00 AM – 4:00 AM (Asia/Dhaka)');
         });
 
         it("adds nothing when the viewer's clock reads the same as the event's", async () => {
@@ -193,13 +195,15 @@ describe('EventViewPage', () => {
 
         it('spells out both dates for a multi-day event', async () => {
             const { vm } = await page(meetup({
-                timezone: '',
+                start_at: '2026-10-20 18:00:00',
+                end_at: '2026-10-22 12:00:00',
                 start_at_local: '2026-10-20 18:00:00',
                 end_at_local: '2026-10-22 12:00:00'
             }));
 
             expect(vm.dateLabel).toBe('Oct 20 – Oct 22, 2026');
-            expect(vm.eventTimeLabel).toBe('Oct 20, 6:00 PM – Oct 22, 12:00 PM');
+            expect(vm.timeLabel).toBe('Oct 20, 6:00 PM – Oct 22, 12:00 PM (UTC)');
+            expect(vm.eventTimeLabel).toBe('');
         });
 
         it('counts down to an upcoming event', async () => {

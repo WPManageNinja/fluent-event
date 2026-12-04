@@ -98,6 +98,7 @@ class EventPageService
             'chip_day'         => DateTimeHelper::wallClock($event->start_at_local, 'j'),
             'date_label'       => DateTimeHelper::dateRange($event->start_at_local, $event->end_at_local),
             'time_label'       => DateTimeHelper::timeRange($event->start_at_local, $event->end_at_local, $event->timezone),
+            'own_time_label'   => DateTimeHelper::dateTimeRange($event->start_at_local, $event->end_at_local, $event->timezone),
             'phase'            => $phase,
             /* translators: %s: time until the event starts, e.g. "3 days" */
             'status_label'     => $phase === 'ended' ? __('Ended', 'fluent-event') : sprintf(__('Starts in %s', 'fluent-event'), human_time_diff(time(), $start)),
