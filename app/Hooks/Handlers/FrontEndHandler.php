@@ -780,7 +780,10 @@ class FrontEndHandler
 
     protected function viewerZone()
     {
-        $name = isset($_COOKIE[self::ZONE_COOKIE]) ? sanitize_text_field(wp_unslash($_COOKIE[self::ZONE_COOKIE])) : '';
+        // portal.js's in-place fetches name it in the URL too, so a page cache keyed by URL can't answer in another zone.
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only display preference
+        $raw = $_GET[self::ZONE_COOKIE] ?? ($_COOKIE[self::ZONE_COOKIE] ?? '');
+        $name = is_string($raw) ? sanitize_text_field(wp_unslash($raw)) : '';
 
         return new \DateTimeZone(DateTimeHelper::getValidatedTimeZone($name ?: wp_timezone_string()));
     }

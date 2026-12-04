@@ -44,7 +44,7 @@ export function localizeTimes(root = document) {
 }
 
 // The server lays out lists and calendars in the zone this cookie names. A list drawn in another (a first visit,
-// a cached page, a trip abroad) is fetched again in place, now with the cookie.
+// a cached page, a trip abroad) is fetched again in place, in this one.
 export function syncZone() {
     const zone = browserZone();
 
@@ -287,7 +287,11 @@ export async function showEvents(url, push = true, focus = '[data-fe-chip][aria-
     loading[index] = new AbortController();
 
     try {
-        const response = await fetch(url, { credentials: 'same-origin', signal: loading[index].signal });
+        // The zone rides in the URL as well as the cookie: a page cache keyed by URL would answer in another one.
+        const request = new URL(url, location.href);
+        request.searchParams.set('fevent_tz', browserZone());
+
+        const response = await fetch(request.href, { credentials: 'same-origin', signal: loading[index].signal });
         page = new DOMParser().parseFromString(await response.text(), 'text/html');
         next = page.querySelectorAll('[data-fe-events]')[index];
 

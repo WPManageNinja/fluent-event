@@ -158,6 +158,19 @@ class CalendarLandingPageTest extends IntegrationTestCase
         $this->assertStringContainsString('data-fe-zone="Asia/Dhaka"', $visitor);
         // 4 AM sits four hours down the column.
         $this->assertStringContainsString('top: ' . (4 * 48) . 'px', $visitor);
+
+        // portal.js's in-place fetch names the zone in the URL, which a page cache keys on; it wins over the cookie.
+        $_COOKIE['fevent_tz'] = 'UTC';
+        try {
+            $fetched = $this->page('', $day + ['fevent_tz' => 'Asia/Dhaka'])['body'];
+            $invalid = $this->page('', $day + ['fevent_tz' => 'Not/AZone'])['body'];
+        } finally {
+            unset($_COOKIE['fevent_tz']);
+        }
+
+        $this->assertStringContainsString('Zebra late show', $fetched);
+        $this->assertStringContainsString('data-fe-zone="Asia/Dhaka"', $fetched);
+        $this->assertStringContainsString('data-fe-zone="UTC"', $invalid);
     }
 
     public function test_an_unknown_span_or_date_falls_back_to_this_month()

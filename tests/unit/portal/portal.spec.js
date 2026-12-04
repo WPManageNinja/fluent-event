@@ -1,6 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { errorMessage, submitForm, chooseStatus, showEvents, fitChips, startCountdowns, localizeTimes } from '../../../resources/portal/portal';
 
+// showEvents() names the viewer's timezone in every URL it fetches.
+const withZone = (url) => `${url}&fevent_tz=${encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}`;
+
 const respond = (body, status = 200) => new Response(JSON.stringify(body), { status });
 
 const card = (inner, attrs = '') => `
@@ -232,11 +235,24 @@ describe('calendar chips', () => {
 
         await showEvents('https://site.test/calendars/?calendar=meetups');
 
-        expect(fetch.mock.calls[0][0]).toBe('https://site.test/calendars/?calendar=meetups');
+        expect(fetch.mock.calls[0][0]).toBe(withZone('https://site.test/calendars/?calendar=meetups'));
         expect(document.querySelector('.events').textContent).toBe('Meetup events');
         expect(document.title).toBe('Meetups – Site');
         expect(push).toHaveBeenCalledWith(null, '', 'https://site.test/calendars/?calendar=meetups');
         expect(document.activeElement.textContent).toBe('Meetups');
+    });
+
+    // A page cache keyed by URL would otherwise hand back the list drawn in whoever's zone filled it.
+    it('names the viewer\'s timezone in the URL it fetches, but not in the address bar', async () => {
+        vi.spyOn(Intl, 'DateTimeFormat').mockReturnValue({ resolvedOptions: () => ({ timeZone: 'Asia/Dhaka' }) });
+        fetch.mockResolvedValue(new Response(`<html><body>${list('meetups', 'Meetup events')}</body></html>`));
+        const push = vi.spyOn(history, 'pushState').mockImplementation(() => {});
+
+        await showEvents('https://site.test/calendars/?view=calendar&date=2026-12-10');
+
+        expect(new URL(fetch.mock.calls[0][0]).searchParams.get('fevent_tz')).toBe('Asia/Dhaka');
+        expect(push).toHaveBeenCalledWith(null, '', 'https://site.test/calendars/?view=calendar&date=2026-12-10');
+        Intl.DateTimeFormat.mockRestore();
     });
 
     it('falls back to a normal load when the answer has no list, so a 404 still shows', async () => {
@@ -291,7 +307,7 @@ describe('calendar chips', () => {
         const plain = new MouseEvent('click', { bubbles: true, cancelable: true });
         chip.dispatchEvent(plain);
         expect(plain.defaultPrevented).toBe(true);
-        expect(fetch.mock.calls[0][0]).toBe('https://site.test/calendars/?calendar=meetups');
+        expect(fetch.mock.calls[0][0]).toBe(withZone('https://site.test/calendars/?calendar=meetups'));
     });
 });
 
@@ -339,7 +355,7 @@ describe('calendar navigation', () => {
         await vi.waitFor(() => expect(document.querySelector('h2').textContent).toBe('April 2027'));
 
         expect(click.defaultPrevented).toBe(true);
-        expect(fetch.mock.calls[0][0]).toBe('https://site.test/events/?view=calendar&date=2027-04-01');
+        expect(fetch.mock.calls[0][0]).toBe(withZone('https://site.test/events/?view=calendar&date=2027-04-01'));
         expect(history.pushState).toHaveBeenCalledWith(null, '', 'https://site.test/events/?view=calendar&date=2027-04-01');
         expect(document.querySelector('[data-fe-chip]').getAttribute('aria-current')).toBe('page');
         expect(document.activeElement.dataset.feNav).toBe('next');
@@ -352,7 +368,7 @@ describe('calendar navigation', () => {
 
         expect(document.querySelector('h2').textContent).toBe('March 2027');
         expect(document.querySelector('[data-fe-results] .fe-skeleton')).not.toBeNull();
-        expect(fetch.mock.calls[0][0]).toBe('https://site.test/events/?view=calendar');
+        expect(fetch.mock.calls[0][0]).toBe(withZone('https://site.test/events/?view=calendar'));
     });
 });
 
