@@ -119,7 +119,7 @@ class FeedHandler
                 Meta::query()->create([
                     'object_type' => Meta::OBJECT_TYPE_EVENT,
                     'object_id'   => $event->id,
-                    'meta_key'    => CommunityEvents::FEED_META_KEY,
+                    'meta_key'    => CommunityEvents::FEED_META_KEY, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- own fevent_meta table, not a post meta query
                     'value'       => (int) $feed->id,
                 ]);
 
