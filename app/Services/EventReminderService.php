@@ -82,7 +82,7 @@ class EventReminderService
             Meta::query()->create([
                 'object_type' => Meta::OBJECT_TYPE_EVENT,
                 'object_id'   => $eventId,
-                'meta_key'    => self::META_KEY . ':' . $leadTime,
+                'meta_key'    => self::META_KEY . ':' . $leadTime, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- own fevent_meta table, not a post meta query
                 'value'       => ['status' => 'scheduled', 'cursor' => 0],
             ]);
 
