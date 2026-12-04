@@ -38,7 +38,7 @@ class CommunityEventController extends Controller
         $query = CommunityEvents::whereVisible(Event::query()->with(['post']), $spaceIds, $withSpaceless)
             ->byStatus(Event::LIVE_STATUSES)
             ->searchBy($request->getSafe('search', 'sanitize_text_field'))
-            ->inDateRange($from, $to)
+            ->inDateRange($from, $to, $request->getSafe('timezone', 'sanitize_text_field'))
             ->byPeriod($request->getSafe('scope', 'sanitize_text_field', 'upcoming'));
 
         // The calendar takes its whole date window at once, as the admin grid does. Only a real window of at

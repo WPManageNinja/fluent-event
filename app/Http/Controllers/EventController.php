@@ -34,7 +34,7 @@ class EventController extends Controller
             ->searchBy($request->getSafe('search', 'sanitize_text_field'))
             ->byCalendar($request->getSafe('calendar_id', 'intval'))
             ->byStatus($request->getSafe('status', 'sanitize_text_field'))
-            ->inDateRange($from, $to)
+            ->inDateRange($from, $to, $request->getSafe('timezone', 'sanitize_text_field'))
             ->byPeriod($request->getSafe('period', 'sanitize_text_field'));
 
         // As in the community calendar: only a real window of at most two months skips paging.

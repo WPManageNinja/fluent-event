@@ -194,7 +194,7 @@
 import { Calendar, Grid, MapLocation, MoreFilled, Search, Tickets, UserFilled, VideoCamera } from '../element';
 import SegmentedSwitch from '@/components/SegmentedSwitch.vue';
 import Storage from '@/utils/Storage';
-import { browserClock } from '@/utils/date';
+import { browserClock, browserZone } from '@/utils/date';
 import { eventsApi, errorMessage, eventMonth, eventDay, eventPhase, guestCountLabel, portalVars, hasEventActions, eventStart, setPageTitle } from '../utils';
 import EventActions from '../EventActions';
 import EventMenu from '../EventMenu';
@@ -341,10 +341,11 @@ export default {
                 per_page: 20,
             };
 
-            // The whole visible grid; the server reads these as site days, the clock the grid places by.
+            // The whole visible grid, in the viewer's days, the clock the grid places by.
             if (this.view === 'calendar') {
                 const month = dayjs(this.calendarDate);
 
+                params.timezone = browserZone();
                 params.from = month.startOf('month').startOf('week').format('YYYY-MM-DD');
                 params.to = month.endOf('month').endOf('week').format('YYYY-MM-DD');
                 params.paginate = false;

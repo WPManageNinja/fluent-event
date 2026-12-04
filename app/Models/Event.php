@@ -187,15 +187,17 @@ class Event extends Model
         return $query;
     }
 
-    // Days are the site's days, the clock every list shows (start_at_site).
-    public function scopeInDateRange($query, $from, $to)
+    // Days in the viewer's timezone, the clock every list and grid shows; the site's when none is given.
+    public function scopeInDateRange($query, $from, $to, $timezone = '')
     {
+        $timezone = DateTimeHelper::getValidatedTimeZone($timezone ?: wp_timezone_string());
+
         if (DateTimeHelper::isDate($from)) {
-            $query->where('end_at', '>=', DateTimeHelper::convertToUtc($from . ' 00:00:00', wp_timezone_string()));
+            $query->where('end_at', '>=', DateTimeHelper::convertToUtc($from . ' 00:00:00', $timezone));
         }
 
         if (DateTimeHelper::isDate($to)) {
-            $query->where('start_at', '<=', DateTimeHelper::convertToUtc($to . ' 23:59:59', wp_timezone_string()));
+            $query->where('start_at', '<=', DateTimeHelper::convertToUtc($to . ' 23:59:59', $timezone));
         }
 
         return $query;
