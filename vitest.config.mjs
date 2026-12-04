@@ -29,6 +29,8 @@ export default defineConfig({
         env: { TZ: 'UTC' },
         setupFiles: ['./tests/setup.js'],
         include: ['tests/unit/**/*.spec.js'],
+        // A worker thread ignores a change to process.env.TZ; this file moves the clock to another zone.
+        poolMatchGlobs: [['**/grid-daylight-saving.spec.js', 'child_process']],
         exclude: ['**/node_modules/**', 'tests/php/**', 'tests/lint/**'],
         server: {
             deps: {

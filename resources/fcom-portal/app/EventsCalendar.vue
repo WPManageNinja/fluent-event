@@ -296,15 +296,16 @@ export default {
 
             return this.dayjs(browserClock(entry.event.start_at)).format(this.timeFormat);
         },
+        // Clock minutes, not minutes elapsed since midnight: a daylight-saving day still lines up with the hour labels.
         dayBlocks(day) {
-            const dayStart = day.startOf('day');
-            const dayEnd = dayStart.add(1, 'day');
+            const key = day.format('YYYY-MM-DD');
+            const clock = (time) => this.dayjs(time).hour() * 60 + this.dayjs(time).minute();
 
-            return this.entriesFor(day.format('YYYY-MM-DD')).map((entry) => {
-                const start = this.dayjs(browserClock(entry.event.start_at));
-                const end = this.dayjs(browserClock(entry.event.end_at));
-                const from = start.isBefore(dayStart) ? 0 : start.diff(dayStart, 'minute');
-                const until = end.isAfter(dayEnd) ? 24 * 60 : Math.max(end.diff(dayStart, 'minute'), from + 30);
+            return this.entriesFor(key).map((entry) => {
+                const start = browserClock(entry.event.start_at);
+                const end = browserClock(entry.event.end_at);
+                const from = start.slice(0, 10) < key ? 0 : clock(start);
+                const until = end.slice(0, 10) > key ? 24 * 60 : Math.max(clock(end), from + 30);
 
                 return { entry, from, until };
             });
