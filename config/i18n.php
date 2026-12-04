@@ -91,6 +91,8 @@ return [
             'Address' => __('Address', 'fluent-event'),
             'Advanced' => __('Advanced', 'fluent-event'),
             'All' => __('All', 'fluent-event'),
+            /* translators: %s: timezone name, e.g. "Asia/Dhaka" */
+            'All times are shown in %s timezone' => __('All times are shown in %s timezone', 'fluent-event'),
             'All Events Page' => __('All Events Page', 'fluent-event'),
             'Amber' => __('Amber', 'fluent-event'),
             'An event needs a calendar to live in, and there are none yet.' => __('An event needs a calendar to live in, and there are none yet.', 'fluent-event'),

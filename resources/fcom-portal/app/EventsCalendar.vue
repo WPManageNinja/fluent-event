@@ -157,13 +157,15 @@
                 </div>
             </div>
         </div>
+
+        <p class="fe-events-calendar__zone">{{ $t('All times are shown in %s timezone', zone) }}</p>
     </div>
 </template>
 
 <script>
 import { ArrowLeft, ArrowRight } from '../element';
 import SegmentedSwitch from '@/components/SegmentedSwitch.vue';
-import { browserClock, DAY_MS, lastDay, toDayKey, toUtcDay } from '@/utils/date';
+import { browserClock, browserZone, DAY_MS, lastDay, toDayKey, toUtcDay } from '@/utils/date';
 import { timeFormat } from '../utils';
 
 // Month / week / day grid, after the admin EventsGrid; dates come from fcom's own dayjs.
@@ -196,6 +198,7 @@ export default {
         },
     },
     computed: {
+        zone: browserZone,
         currentMode: {
             get() {
                 return this.mode;

@@ -233,6 +233,8 @@ class PortalHandler
             'Add to calendar' => __('Add to calendar', 'fluent-event'),
             'Address' => __('Address', 'fluent-event'),
             'All' => __('All', 'fluent-event'),
+            /* translators: %s: timezone name, e.g. "Asia/Dhaka" */
+            'All times are shown in %s timezone' => __('All times are shown in %s timezone', 'fluent-event'),
             'All Events' => __('All Events', 'fluent-event'),
             'An online or hybrid event needs an online URL.' => __('An online or hybrid event needs an online URL.', 'fluent-event'),
             'Apple / Outlook' => __('Apple / Outlook', 'fluent-event'),

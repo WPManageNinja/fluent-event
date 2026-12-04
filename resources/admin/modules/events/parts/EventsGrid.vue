@@ -211,6 +211,8 @@
                 </div>
             </div>
         </div>
+
+        <p class="fe-events-grid__zone">{{ $t('All times are shown in %s timezone', zone) }}</p>
     </div>
 </template>
 
@@ -218,7 +220,7 @@
     import dayjs from 'dayjs';
     import { ArrowLeft, ArrowRight } from '@element-plus/icons-vue';
     import SegmentedSwitch from '@/components/SegmentedSwitch.vue';
-    import { browserClock, DAY_MS, lastDay, toDayKey, toUtcDay } from '@/utils/date';
+    import { browserClock, browserZone, DAY_MS, lastDay, toDayKey, toUtcDay } from '@/utils/date';
 
     const VISIBLE_PER_DAY = 3;
     const HOUR_PX = 48;
@@ -264,6 +266,7 @@
             },
         },
         computed: {
+            zone: browserZone,
             mode: {
                 get() {
                     return this.viewMode;
