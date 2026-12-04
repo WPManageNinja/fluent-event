@@ -24,11 +24,11 @@
                         <ul class="fe-event-view__meta">
                             <li class="fe-event-view__meta-item">
                                 <el-icon aria-hidden="true"><Calendar/></el-icon>
-                                <span>{{ siteDateLabel }}</span>
+                                <span>{{ dateLabel }}</span>
                             </li>
                             <li class="fe-event-view__meta-item">
                                 <el-icon aria-hidden="true"><Clock/></el-icon>
-                                <span>{{ siteTimeLabel }}</span>
+                                <span>{{ timeLabel }}</span>
                             </li>
                             <li class="fe-event-view__meta-item">
                                 <el-icon aria-hidden="true">
@@ -77,10 +77,11 @@
 
                         <div class="fe-event-view__when-text">
                             <span class="fe-event-view__when-date">{{ dateLabel }}</span>
-                            <span>{{ eventTimeLabel }}</span>
-                            <span v-if="localTimeLabel" class="fe-event-view__when-local">{{ localTimeLabel }}</span>
+                            <span>{{ timeLabel }}</span>
                         </div>
                     </div>
+
+                    <p v-if="eventTimeLabel" class="fe-event-view__when-local"><strong>{{ $t('Event local time:') }}</strong> {{ eventTimeLabel }}</p>
 
                     <span v-if="phase === 'live'" class="fe-live-badge">{{ $t('Happening now') }}</span>
                     <div v-else-if="countdown && !countdown.done" class="fe-countdown" role="timer" :aria-label="$t('Time until the event starts')">
@@ -173,8 +174,8 @@
 
 <script>
 import { ArrowLeft, Calendar, Clock, MapLocation, Ticket, VideoCamera } from '../element';
-import { communityApi, eventsApi, dateFormat, eventPhase, googleCalendarLink, guestCountLabel, hasEventActions, hasSpotsLeft, isSeated, portalVars, saveIcs, setPageTitle, spotsLeftLabel, timeFormat } from '../utils';
-import { lastDay } from '@/utils/date';
+import { communityApi, eventsApi, dateFormat, eventPhase, googleCalendarLink, guestCountLabel, hasEventActions, hasSpotsLeft, isSeated, saveIcs, setPageTitle, spotsLeftLabel, timeFormat } from '../utils';
+import { browserClock, browserZone, lastDay } from '@/utils/date';
 import { padPart, startCountdown } from '@/utils/countdown';
 import { APPLE, GOOGLE } from '../icons';
 import EventActions from '../EventActions';
@@ -234,36 +235,35 @@ export default {
         postRoute() {
             return { name: 'single_feed', params: { feed_slug: this.feed.slug } };
         },
+        browserStart() {
+            return browserClock(this.event.start_at);
+        },
+        browserEnd() {
+            return browserClock(this.event.end_at);
+        },
+        // The viewer's clock leads, as in every list; the event's own follows only when it reads differently.
         month() {
-            return dayjs(this.event.start_at_local).format('MMM');
+            return dayjs(this.browserStart).format('MMM');
         },
         day() {
-            return dayjs(this.event.start_at_local).format('D');
+            return dayjs(this.browserStart).format('D');
         },
         dateLabel() {
-            return this.dateRange(this.event.start_at_local, this.event.end_at_local);
+            return this.dateRange(this.browserStart, this.browserEnd);
+        },
+        timeLabel() {
+            return this.timeRange(this.browserStart, this.browserEnd, browserZone());
         },
         eventTimeLabel() {
-            return this.timeRange(this.event.start_at_local, this.event.end_at_local, this.event.timezone);
-        },
-        // The heading reads the site's clock, like every list; the side card leads with the event's own.
-        siteDateLabel() {
-            return this.dateRange(this.event.start_at_site, this.event.end_at_site);
-        },
-        siteTimeLabel() {
-            return this.timeRange(this.event.start_at_site, this.event.end_at_site, portalVars().timezone);
-        },
-        // The site's clock, which the lists use; only when it reads differently from the event's.
-        localTimeLabel() {
-            const { start_at_site: start, end_at_site: end } = this.event;
+            const { start_at_local: start, end_at_local: end, timezone } = this.event;
 
-            if (start === this.event.start_at_local && end === this.event.end_at_local) {
+            if (start === this.browserStart && end === this.browserEnd) {
                 return '';
             }
 
             const endFormat = dayjs(end).isSame(start, 'day') ? timeFormat() : `MMM D, ${timeFormat()}`;
 
-            return `${dayjs(start).format(`MMM D, ${timeFormat()}`)} – ${dayjs(end).format(endFormat)} (${portalVars().timezone})`;
+            return `${dayjs(start).format(`MMM D, ${timeFormat()}`)} – ${dayjs(end).format(endFormat)}${timezone ? ` (${timezone})` : ''}`;
         },
         // The countdown reaching 0 is the start, so the page turns live without a reload; a tab that slept
         // through the whole event lands on Ended instead.

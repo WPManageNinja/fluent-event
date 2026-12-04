@@ -3,7 +3,61 @@
 // account; the server draws every state into the side card, and this posts and swaps in the card it gets back. A page can hold several events and lists
 // (shortcodes, blocks), so each step acts on the card or list it was started from.
 
+import dayjs from 'dayjs';
 import { padPart, startCountdown } from '@/utils/countdown';
+import { browserClock, browserZone, lastDay } from '@/utils/date';
+
+// Every time the server printed in the site's formats, rewritten in the viewer's timezone. The shapes match
+// DateTimeHelper's dateRange(), timeRange() and dateTimeRange(), and eventRow()'s time_range.
+export function localizeTimes(root = document) {
+    const { date_format: dateFormat = 'MMM D, YYYY', time_format: timeFormat = 'h:mm A' } = window.fluentEventTimes || {};
+
+    root.querySelectorAll('[data-fe-time]').forEach((element) => {
+        const start = browserClock(element.dataset.start);
+        const end = element.dataset.end ? browserClock(element.dataset.end) : start;
+        const from = dayjs(start);
+        const until = dayjs(end);
+        const oneDay = start.slice(0, 10) === lastDay(start, end);
+        const zone = browserZone();
+
+        // The event's own clock keeps the server's text, shown only where the viewer's reads differently.
+        if (element.dataset.feTime === 'own') {
+            element.hidden = start === element.dataset.localStart && end === element.dataset.localEnd;
+            return;
+        }
+
+        element.textContent = {
+            month: () => from.format('MMM'),
+            day: () => from.format('D'),
+            date: () => from.format(dateFormat),
+            weekday: () => from.format('dddd'),
+            time: () => from.format(timeFormat),
+            'time-range': () => `${from.format(timeFormat)} – ${until.format(oneDay ? timeFormat : `${dateFormat} ${timeFormat}`)}`,
+            'date-range': () => (oneDay ? from.format(dateFormat) : `${from.format('MMM D')} – ${dayjs(lastDay(start, end)).format('MMM D, YYYY')}`),
+            'zoned-time-range': () => {
+                const format = oneDay ? timeFormat : `MMM D, ${timeFormat}`;
+
+                return `${from.format(format)} – ${until.format(format)} (${zone})`;
+            },
+        }[element.dataset.feTime]();
+    });
+}
+
+// The server lays out lists and calendars in the zone this cookie names. A list drawn in another (a first visit,
+// a cached page, a trip abroad) is fetched again in place, in this one.
+export function syncZone() {
+    const zone = browserZone();
+
+    document.cookie = `fevent_tz=${encodeURIComponent(zone)}; path=/; max-age=31536000; SameSite=Lax`;
+
+    document.querySelectorAll('[data-fe-events]').forEach((list) => {
+        const shown = list.querySelector('[data-fe-zone]');
+
+        if (shown && shown.dataset.feZone !== zone) {
+            showEvents(location.href, false, null, list);
+        }
+    });
+}
 
 // An event page's countdown to its start; at 0 the "Happening now" badge takes its place, or Ended when a
 // tab that slept through the whole event wakes past its end.
@@ -80,6 +134,7 @@ function swap(card, html) {
     const focus = next.querySelector('[data-fe-focus]');
     focus && focus.focus();
     startCountdowns(next);
+    localizeTimes(next);
 
     return next;
 }
@@ -232,7 +287,11 @@ export async function showEvents(url, push = true, focus = '[data-fe-chip][aria-
     loading[index] = new AbortController();
 
     try {
-        const response = await fetch(url, { credentials: 'same-origin', signal: loading[index].signal });
+        // The zone rides in the URL as well as the cookie: a page cache keyed by URL would answer in another one.
+        const request = new URL(url, location.href);
+        request.searchParams.set('fevent_tz', browserZone());
+
+        const response = await fetch(request.href, { credentials: 'same-origin', signal: loading[index].signal });
         page = new DOMParser().parseFromString(await response.text(), 'text/html');
         next = page.querySelectorAll('[data-fe-events]')[index];
 
@@ -251,6 +310,7 @@ export async function showEvents(url, push = true, focus = '[data-fe-chip][aria-
     }
 
     list.replaceWith(next);
+    localizeTimes(next);
     document.title = page.title;
     fitChips(next.querySelector('[data-fe-chips]'));
 
@@ -329,3 +389,5 @@ window.addEventListener('resize', () => {
 document.querySelectorAll('[data-fe-chips]').forEach((root) => fitChips(root));
 revealActiveChip();
 startCountdowns();
+localizeTimes();
+syncZone();

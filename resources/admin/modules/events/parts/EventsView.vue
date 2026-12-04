@@ -143,6 +143,7 @@
     import SegmentedSwitch from '@/components/SegmentedSwitch.vue';
     import Skeleton from '@/components/Skeleton.vue';
     import Storage from '@/utils/Storage';
+    import { browserZone } from '@/utils/date';
     import EventsCards from './EventsCards.vue';
     import EventsGrid from './EventsGrid.vue';
     import EventsTimeline from './EventsTimeline.vue';
@@ -320,6 +321,8 @@
                     search: this.query.search,
                     status: this.query.status,
                     calendar_id: this.scopedCalendarId || '',
+                    // The grid and the date filter pick the viewer's days.
+                    timezone: browserZone(),
                 };
 
                 if (this.isCalendar) {

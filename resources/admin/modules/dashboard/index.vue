@@ -41,7 +41,7 @@
                                 v-for="event in ongoingEvents"
                                 :key="`ongoing-${event.id}`"
                                 :event="event"
-                                :meta="$t('Ends %s', $formatDateTime(event.end_at_site))"
+                                :meta="$t('Ends %s', $formatDateTime($browserClock(event.end_at)))"
                             />
                         </template>
                         <p v-else class="fe-dashboard__empty">
@@ -57,7 +57,7 @@
                                 v-for="event in upcomingEvents"
                                 :key="`upcoming-${event.id}`"
                                 :event="event"
-                                :meta="$t('Starts %s', $formatDateTime(event.start_at_site))"
+                                :meta="$t('Starts %s', $formatDateTime($browserClock(event.start_at)))"
                             />
                         </template>
                         <p v-else class="fe-dashboard__empty">
@@ -134,7 +134,7 @@
             eventCalendarMeta(event) {
                 return event.calendar?.title
                     ? this.$t('Calendar: %s', event.calendar.title)
-                    : this.$formatDateTime(event.start_at_site);
+                    : this.$formatDateTime(this.$browserClock(event.start_at));
             },
         },
         mounted() {

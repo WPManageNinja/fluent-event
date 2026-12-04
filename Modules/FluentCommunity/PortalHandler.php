@@ -233,6 +233,8 @@ class PortalHandler
             'Add to calendar' => __('Add to calendar', 'fluent-event'),
             'Address' => __('Address', 'fluent-event'),
             'All' => __('All', 'fluent-event'),
+            /* translators: %s: timezone name, e.g. "Asia/Dhaka" */
+            'All times are shown in %s timezone' => __('All times are shown in %s timezone', 'fluent-event'),
             'All Events' => __('All Events', 'fluent-event'),
             'An online or hybrid event needs an online URL.' => __('An online or hybrid event needs an online URL.', 'fluent-event'),
             'Apple / Outlook' => __('Apple / Outlook', 'fluent-event'),
@@ -274,6 +276,7 @@ class PortalHandler
             'Entry Type' => __('Entry Type', 'fluent-event'),
             'Error' => __('Error', 'fluent-event'),
             'Event cover image' => __('Event cover image', 'fluent-event'),
+            'Event local time:' => __('Event local time:', 'fluent-event'),
             'Event Name' => __('Event Name', 'fluent-event'),
             'Event title is required.' => __('Event title is required.', 'fluent-event'),
             'Events' => __('Events', 'fluent-event'),

@@ -607,6 +607,13 @@ html.dark .fe-portal {
     }
 }
 
+// Under the calendar: whose clock it shows, as FluentBooking's schedules do.
+.fe-calendar-zone {
+    margin: var(--fe-space-3, 12px) 0 0;
+    color: var(--fe-secondary-text, #525866);
+    font-size: var(--fe-text-sm, 14px);
+}
+
 // Title, Month / Week / Day and ‹ Today ›, above whichever calendar view is showing, as in the admin.
 .fe-calendar-head {
     display: flex;
@@ -1409,8 +1416,19 @@ html.dark .fe-portal {
     }
 
     &__when-local {
+        margin: 0;
         color: var(--fe-secondary-text, #525866);
         font-size: var(--fe-text-xs, 12px);
+        font-variant-numeric: tabular-nums;
+
+        strong {
+            font-weight: 600;
+        }
+
+        // Themes can give it a display that would otherwise override [hidden].
+        &[hidden] {
+            display: none;
+        }
     }
 
     &__status {

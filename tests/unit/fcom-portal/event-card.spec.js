@@ -9,8 +9,6 @@ const meetup = (overrides = {}) => ({
     title: 'Community meetup',
     start_at: '2026-10-20 12:00:00',
     end_at: '2026-10-20 14:00:00',
-    start_at_site: '2026-10-20 18:00:00',
-    end_at_site: '2026-10-20 20:00:00',
     venue_type: 'offline',
     entry_type: 'rsvp',
     guest_count: 8,
@@ -136,7 +134,7 @@ describe('EventCard', () => {
 
         expect(wrapper.find('.fe-date-chip__month').text()).toBe('Oct');
         expect(wrapper.find('.fe-date-chip__day').text()).toBe('20');
-        expect(wrapper.find('.fe-event-card__meta').text()).toBe('October 20, 2026 · 6:00 PM');
+        expect(wrapper.find('.fe-event-card__meta').text()).toBe('October 20, 2026 · 12:00 PM');
     });
 
     it('says whether the event is online or in person', () => {

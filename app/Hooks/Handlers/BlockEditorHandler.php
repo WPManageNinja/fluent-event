@@ -137,7 +137,7 @@ class BlockEditorHandler
                 return [
                     'slug'  => $event->post->post_name,
                     'title' => $event->title,
-                    'date'  => wp_date(get_option('date_format'), strtotime($event->start_at . ' UTC')),
+                    'start_at' => $event->start_at,
                 ];
             })->values()->all(),
             'i18n'        => $this->strings(),

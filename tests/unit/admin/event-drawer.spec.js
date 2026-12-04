@@ -26,8 +26,8 @@ const event = (id) => ({
     timezone: 'UTC',
     start_at_local: '2026-10-20 10:00:00',
     end_at_local: '2026-10-20 11:00:00',
-    start_at_site: '2026-10-20 10:00:00',
-    end_at_site: '2026-10-20 11:00:00',
+    start_at: '2026-10-20 10:00:00',
+    end_at: '2026-10-20 11:00:00',
     meta: {}
 });
 

@@ -81,8 +81,8 @@
 
                                     <div>
                                         <p class="fe-event-overview__row-title">{{ fullDate }}</p>
-                                        <p class="fe-event-overview__row-text">{{ $formatTimeRange(event) }}</p>
-                                        <p v-if="showSiteTime" class="fe-event-overview__row-text fe-event-overview__row-text--muted">{{ $formatTimeRange(event, 'site') }}</p>
+                                        <p class="fe-event-overview__row-text">{{ $formatTimeRange(event, 'browser') }}</p>
+                                        <p v-if="showEventTime" class="fe-event-overview__row-text fe-event-overview__row-text--muted"><strong>{{ $t('Event local time:') }}</strong> {{ $formatTimeRange(event) }}</p>
                                     </div>
                                 </div>
 
@@ -264,26 +264,33 @@
                 return this.$calendarColor(this.event.calendar);
             },
             month() {
-                return this.$formatDate(this.event.start_at_local, 'MMM');
+                return this.$formatDate(this.start, 'MMM');
             },
             day() {
-                return this.$formatDate(this.event.start_at_local, 'D');
+                return this.$formatDate(this.start, 'D');
             },
             isMultiDay() {
-                return daySpan(this.event.start_at_local, this.event.end_at_local) > 1;
+                return daySpan(this.start, this.end) > 1;
             },
             fullDate() {
                 if (!this.isMultiDay) {
-                    return this.$formatDate(this.event.start_at_local);
+                    return this.$formatDate(this.start);
                 }
 
-                const start = this.$formatDate(this.event.start_at_local, 'MMM D');
-                const end = this.$formatDate(lastDay(this.event.start_at_local, this.event.end_at_local), 'MMM D, YYYY');
+                const start = this.$formatDate(this.start, 'MMM D');
+                const end = this.$formatDate(lastDay(this.start, this.end), 'MMM D, YYYY');
 
                 return `${start} – ${end}`;
             },
-            showSiteTime() {
-                return this.event.start_at_site !== this.event.start_at_local || this.event.end_at_site !== this.event.end_at_local;
+            // The viewer's clock leads; the event's own follows only when it reads differently.
+            start() {
+                return this.$browserClock(this.event.start_at);
+            },
+            end() {
+                return this.$browserClock(this.event.end_at);
+            },
+            showEventTime() {
+                return this.start !== this.event.start_at_local || this.end !== this.event.end_at_local;
             },
             meetingUrl() {
                 return this.$httpUrl(this.event.meta?.online_meeting_url);

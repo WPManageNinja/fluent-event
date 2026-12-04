@@ -8,6 +8,11 @@ dayjs.extend(advancedFormat);
 // advancedFormat's week tokens ("W", "GGGG") call isoWeek() and throw without it.
 dayjs.extend(isoWeek);
 
+// A stored UTC time ('YYYY-MM-DD HH:mm:ss') as the viewer's own wall clock, for lists and grids to place and print.
+export const browserClock = (utc) => (utc ? dayjs(`${utc.replace(' ', 'T')}Z`).format('YYYY-MM-DD HH:mm:ss') : '');
+
+export const browserZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+
 /** One day in milliseconds. */
 export const DAY_MS = 86400000;
 

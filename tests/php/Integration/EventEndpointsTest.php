@@ -559,8 +559,8 @@ class EventEndpointsTest extends IntegrationTestCase
         $this->assertSame([(int) $mine->id], array_map('intval', array_column($response['data']['events']['data'], 'id')));
     }
 
-    // Lists show every event on the site's clock, so a filtered day is a site day, whatever the event's own zone.
-    public function test_the_event_list_date_filter_uses_the_sites_days()
+    // A filtered day is the browser's day when it sends its zone, else the site's, whatever the event's own zone.
+    public function test_the_event_list_date_filter_uses_the_viewers_days()
     {
         $this->addTestFilter('pre_option_timezone_string', function () {
             return 'Asia/Dhaka';
@@ -571,8 +571,8 @@ class EventEndpointsTest extends IntegrationTestCase
         // 02:00 Oct 26 in Dhaka.
         $this->createEvent(['calendar_id' => $calendarId, 'timezone' => 'Europe/London', 'start_at' => '2030-10-25 21:00:00', 'end_at' => '2030-10-25 22:00:00']);
 
-        $filter = function ($from, $to) use ($calendarId) {
-            $response = $this->rest('GET', 'events', ['calendar_id' => $calendarId, 'start_date' => $from, 'end_date' => $to, 'paginate' => 'false']);
+        $filter = function ($from, $to, $timezone = '') use ($calendarId) {
+            $response = $this->rest('GET', 'events', ['calendar_id' => $calendarId, 'start_date' => $from, 'end_date' => $to, 'paginate' => 'false', 'timezone' => $timezone]);
             $this->assertSame(200, $response['status'], wp_json_encode($response['data']));
 
             return array_map('intval', array_column($response['data']['events'], 'id'));
@@ -580,6 +580,10 @@ class EventEndpointsTest extends IntegrationTestCase
 
         $this->assertSame([(int) $lateNight->id], $filter('2030-10-20', '2030-10-25'));
         $this->assertSame([], $filter('2030-10-18', '2030-10-19'));
+
+        // The browser's days when it sends its zone: 22:00 Oct 19 in London; a bad zone falls back to the site's.
+        $this->assertSame([(int) $lateNight->id], $filter('2030-10-18', '2030-10-19', 'Europe/London'));
+        $this->assertSame([], $filter('2030-10-18', '2030-10-19', 'Not/AZone'));
     }
 
     public function test_an_event_reads_on_both_its_own_and_the_sites_clock()

@@ -12,8 +12,8 @@
  * @var bool   $is_online
  * @var bool   $is_hybrid
  * @var string $location
- * @var string $site_date
- * @var string $site_time
+ * @var string $when_date      The event's own clock; portal.js rewrites both in the viewer's.
+ * @var string $when_time
  * @var string $side           The rendered side card (portal/event-side.php).
  */
 defined('ABSPATH') || exit;
