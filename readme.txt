@@ -4,7 +4,7 @@ Tags: events, event calendar, rsvp, event registration, fluentcommunity
 Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -17,8 +17,9 @@ FluentEvent adds events to your WordPress site. You create events in the WordPre
 = Events =
 
 * **Calendars** — group your events in calendars.
-* **In person or online** — add a venue and an address, or an online meeting link.
+* **In person, online or hybrid** — add a venue and an address, an online meeting link, or both.
 * **Cover image, date, time and time zone** for each event.
+* **Times in each visitor's time zone** — lists, calendars and event pages show times in the visitor's own time zone. When it differs from the event's, the event page also shows the event's local time.
 * **Clone an event** — start a new event from a copy of an existing one.
 * **Four statuses** — Public, Unlisted (not in the event list, but the direct link works), Private (no public page) and Draft.
 
@@ -75,6 +76,7 @@ If you use [FluentCommunity](https://wordpress.org/plugins/fluent-community/), t
 * Each space gets its own events calendar.
 * Members see events in the feed and on the space's events page.
 * An Upcoming Events widget in each space's sidebar.
+* An Events tab in the community search.
 * Site administrators get a menu on the community Events page with links to the FluentEvent dashboard, calendars and settings.
 
 FluentEvent does not need FluentCommunity. Without it, all other features work.
@@ -148,6 +150,19 @@ The event page and the registration confirmation show an "Add to Google Calendar
 The other "Add to calendar" option downloads an .ics file that the site creates. It sends no data to any service.
 
 == Changelog ==
+
+= 1.3.0 (Date: Dec 4, 2026) =
+- Added: Hybrid Events With Both a Venue and an Online URL
+- Added: Events Tab in the FluentCommunity Portal Search
+- Added: Filter for the Event Description Length Limit
+- Improved: Event Times Shown in the Visitor's Browser Timezone
+- Improved: Venue Name Required for In-Person Events
+- Improved: Venue and Online URL Labelled in Emails
+- Improved: Faster Admin Events List, Guest List and Permission Checks
+- Improved: Capacity Input Matches the Entry Type Card Width
+- Security: Description Length, Report Range and Portal Post Link Hardening
+- Fixed: Blank Post Name in Community Event Post Notifications
+- Fixed: Newest Guest Day Not Selectable in the Guest Trends Picker
 
 = 1.2.0 (Date: Nov 26, 2026) =
 - Introduced: Guest Waitlist for Full Events
