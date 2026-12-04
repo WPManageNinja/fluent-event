@@ -181,7 +181,7 @@ describe('number and date formatting', () => {
     });
 
     // The tests' browser runs on UTC.
-    it("formats an event's range on its own clock or the viewer's, dating only what falls on another day", () => {
+    it("formats an event's range on its own clock or the viewer's, dating only what falls off the viewer's day", () => {
         window.fluentEventAdmin.date_format = 'MMM D';
         window.fluentEventAdmin.time_format = 'h:mm A';
         const dhaka = {
@@ -192,12 +192,12 @@ describe('number and date formatting', () => {
             end_at_local: '2026-10-20 04:00:00',
         };
 
-        expect(vm.$formatTimeRange(dhaka)).toBe('3:00 AM – 4:00 AM (Asia/Dhaka)');
-        expect(vm.$formatTimeRange(dhaka, 'browser')).toBe('Oct 19 9:00 PM – 10:00 PM (UTC)');
+        expect(vm.$formatTimeRange(dhaka)).toBe('Oct 20 3:00 AM – 4:00 AM (Asia/Dhaka)');
+        expect(vm.$formatTimeRange(dhaka, 'browser')).toBe('9:00 PM – 10:00 PM (UTC)');
         expect(vm.$formatTimeRange({ ...dhaka, end_at: '2026-10-20 01:00:00' }, 'browser'))
-            .toBe('Oct 19 9:00 PM – Oct 20 1:00 AM (UTC)');
+            .toBe('9:00 PM – Oct 20 1:00 AM (UTC)');
         expect(vm.$formatTimeRange({ ...dhaka, end_at_local: '2026-10-21 09:00:00' }))
-            .toBe('3:00 AM – Oct 21 9:00 AM (Asia/Dhaka)');
+            .toBe('Oct 20 3:00 AM – Oct 21 9:00 AM (Asia/Dhaka)');
     });
 
     it('lets an explicit format win over the site format', () => {

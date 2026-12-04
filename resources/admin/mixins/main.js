@@ -210,14 +210,14 @@ export default {
             return `${this.$formatDate(date)} ${this.$formatTime(date)}`;
         },
         $browserClock: browserClock,
-        // clock: 'local' (the event's own) or 'browser' (the viewer's).
+        // clock: 'local' (the event's own) or 'browser' (the viewer's). A time is dated only off the heading's day, the viewer's.
         $formatTimeRange(event, clock = 'local') {
             const isBrowser = clock === 'browser';
             const start = isBrowser ? browserClock(event.start_at) : event.start_at_local;
             const end = isBrowser ? browserClock(event.end_at) : event.end_at_local;
             const zone = isBrowser ? browserZone() : event.timezone;
 
-            const startText = dayjs(start).isSame(event.start_at_local, 'day') ? this.$formatTime(start) : this.$formatDateTime(start);
+            const startText = dayjs(start).isSame(browserClock(event.start_at), 'day') ? this.$formatTime(start) : this.$formatDateTime(start);
             const endText = dayjs(end).isSame(start, 'day') ? this.$formatTime(end) : this.$formatDateTime(end);
 
             return `${startText} – ${endText} (${zone})`;
