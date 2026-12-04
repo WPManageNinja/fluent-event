@@ -41,6 +41,22 @@ export function localizeTimes(root = document) {
     });
 }
 
+// The server lays out lists and calendars in the zone this cookie names. A list drawn in another (a first visit,
+// a cached page, a trip abroad) is fetched again in place, now with the cookie.
+export function syncZone() {
+    const zone = browserZone();
+
+    document.cookie = `fevent_tz=${encodeURIComponent(zone)}; path=/; max-age=31536000; SameSite=Lax`;
+
+    document.querySelectorAll('[data-fe-events]').forEach((list) => {
+        const shown = list.querySelector('[data-fe-zone]');
+
+        if (shown && shown.dataset.feZone !== zone) {
+            showEvents(location.href, false, null, list);
+        }
+    });
+}
+
 // An event page's countdown to its start; at 0 the "Happening now" badge takes its place, or Ended when a
 // tab that slept through the whole event wakes past its end.
 export function startCountdowns(root = document) {
@@ -368,3 +384,4 @@ document.querySelectorAll('[data-fe-chips]').forEach((root) => fitChips(root));
 revealActiveChip();
 startCountdowns();
 localizeTimes();
+syncZone();

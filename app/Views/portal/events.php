@@ -396,6 +396,16 @@ $fluentEventEmpty = [
             </ul>
         <?php endif; ?>
 
+        <?php if ( 'calendar' === $view ) : ?>
+            <?php // portal.js reloads the list in place when this isn't the visitor's own timezone, as on a first visit. ?>
+            <p class="fe-calendar-zone" data-fe-zone="<?php echo esc_attr( $grid['zone'] ); ?>">
+                <?php
+                /* translators: %s: timezone name, e.g. "Asia/Dhaka" */
+                echo esc_html( sprintf( __( 'All times are shown in %s timezone', 'fluent-event' ), $grid['zone'] ) );
+                ?>
+            </p>
+        <?php endif; ?>
+
         <?php if ( 'calendar' !== $view && $last_page > 1 ) : ?>
             <nav class="fe-pagination" aria-label="<?php esc_attr_e( 'Pages', 'fluent-event' ); ?>">
                 <?php if ( $current_page > 1 ) : ?>
