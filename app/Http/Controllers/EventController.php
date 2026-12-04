@@ -50,6 +50,11 @@ class EventController extends Controller
                 : $events->get()
         ];
 
+        // Left out like post_content: up to 64 KB per event, read only by the single-event endpoints (edit, clone).
+        foreach ($data['events'] as $event) {
+            $event->meta = Arr::except((array) $event->meta, ['description_md']);
+        }
+
         /**
          * The admin events list, for add-ons to append fields to each event.
          *

@@ -488,6 +488,25 @@ class EventEndpointsTest extends IntegrationTestCase
         $this->assertSame('<p>Written by the integration suite; rolled back.</p>', $single['description']);
     }
 
+    // The markdown can run to 64 KB per event; only the edit form and clone read it, from the single event.
+    public function test_only_the_single_event_response_carries_the_markdown_description()
+    {
+        $event = $this->createEvent([], ['description_md' => 'Bring a **laptop**.']);
+        $day = substr($event->start_at, 0, 10);
+
+        $paged = array_column($this->rest('GET', 'events', ['calendar_id' => $event->calendar_id])['data']['events']['data'], null, 'id');
+        $window = array_column($this->rest('GET', 'events', [
+            'calendar_id' => $event->calendar_id, 'start_date' => $day, 'end_date' => $day, 'paginate' => 'false',
+        ])['data']['events'], null, 'id');
+        $single = $this->rest('GET', "events/{$event->id}")['data']['event'];
+
+        foreach ([$paged, $window] as $listed) {
+            $this->assertArrayNotHasKey('description_md', $listed[$event->id]['meta']);
+            $this->assertSame('Hall A', $listed[$event->id]['meta']['venue']);
+        }
+        $this->assertSame('Bring a **laptop**.', $single['meta']['description_md']);
+    }
+
     // "Clone Event" links to ?clone=<slug>; the post relation is hidden from JSON, so the slug must ride on the event.
     public function test_the_single_event_response_carries_the_slug_for_cloning()
     {
