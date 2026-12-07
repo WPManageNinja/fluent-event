@@ -2,12 +2,17 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { mount, flushPromises } from '@vue/test-utils';
 import { ElMessageBox, ElNotification } from 'element-plus';
 import EventActions from '../../../resources/fcom-portal/EventActions';
+// Loaded up front: its first transform outlasts flushPromises() when the component imports it mid-test.
+import '../../../resources/fcom-portal/element';
 
+const notify = vi.hoisted(() => vi.fn());
 vi.mock('element-plus', async (importOriginal) => ({
     ...(await importOriginal()),
-    ElNotification: vi.fn(),
+    ElNotification: notify,
     ElMessageBox: { alert: vi.fn(), confirm: vi.fn() },
 }));
+// The RSVP toast imports the notification on its own.
+vi.mock('element-plus/es/components/notification/index.mjs', () => ({ ElNotification: notify }));
 
 const rsvp = (overrides = {}) => ({ id: 5, entry_type: 'rsvp', is_past: false, my_status: null, ...overrides });
 const actions = (event = rsvp()) => mount(EventActions, { props: { event }, attachTo: document.body });
@@ -144,6 +149,22 @@ describe('EventActions', () => {
         expect(content.props.class).toBe('fe-registered');
         expect(settings).toMatchObject({ customClass: 'fe-registered-box', confirmButtonText: 'Done', closeOnPressEscape: true });
         expect(ElNotification).not.toHaveBeenCalled();
+    });
+
+    it("lists a hybrid event's venue and Online apart in the registered dialog", async () => {
+        wrapper = actions(rsvp({ entry_type: 'open' }));
+        const details = async (event) => {
+            ElMessageBox.alert.mockClear();
+            await wrapper.vm.showRegistered({ title: 'Launch', start_at_local: '2026-12-20 10:00:00', ...event });
+            const dialog = mount({ render: () => ElMessageBox.alert.mock.calls[0][0] });
+            const meta = dialog.findAll('.fe-registered__meta').slice(1).map(m => m.text());
+            dialog.unmount();
+            return meta;
+        };
+
+        expect(await details({ venue_type: 'hybrid', venue: 'Hall A' })).toEqual(['Hall A', 'Online']);
+        expect(await details({ venue_type: 'offline', venue: 'Hall A' })).toEqual(['Hall A']);
+        expect(await details({ venue_type: 'online' })).toEqual(['Online']);
     });
 
     it('registers a visitor for an open event by name and email', async () => {

@@ -55,6 +55,15 @@ class PortalHandler
         add_filter('fluent_community/mobile_menu', [$this, 'addMobileMenuItem']);
         add_filter('fluent_community/app_route_paths', [$this, 'addRoutePath']);
         add_filter('fluent_community/space_header_links', [$this, 'addSpaceTab'], 10, 2);
+        add_filter('fluent_community/search/providers', [$this, 'addSearchProvider']);
+    }
+
+    // The portal search palette's Events tab; fcom_search_types in the portal script shows it.
+    public function addSearchProvider($providers)
+    {
+        $providers['events'] = [CommunityEvents::class, 'search'];
+
+        return $providers;
     }
 
     // Supplied beside fcom's built-ins on every request: a saved row keeps the admin's label, icon and order,
@@ -191,6 +200,8 @@ class PortalHandler
             'start_of_week'       => (int) get_option('start_of_week', 0),
             'venue_max_length'    => Event::venueMaxLength(),
             'route_paths'         => $this->routePaths(),
+            // The Events menu item's label while it is on, for the search palette's Jump to; empty when off.
+            'events_menu'         => $this->enabledMenuTitle(),
             'i18n'                => $this->strings(),
             // The lazy chunks load their stylesheets themselves; this picks the .rtl.css twins.
             'is_rtl'              => Enqueue::isRtl(),
@@ -199,10 +210,23 @@ class PortalHandler
         wp_print_inline_script_tag('window.fluentEventFcomPortal = ' . wp_json_encode($vars, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . ';');
     }
 
+    protected function enabledMenuTitle()
+    {
+        $menuItem = Arr::get(FcomHelper::getMenuItemsGroup('view'), 'mainMenuItems.' . self::MENU_SLUG);
+
+        if (!$menuItem || Arr::get($menuItem, 'enabled', 'yes') !== 'yes') {
+            return '';
+        }
+
+        return (string) Arr::get($menuItem, 'title', __('Events', 'fluent-event'));
+    }
+
     // Keyed by the English text, the same contract as the admin app's $t().
     protected function strings()
     {
         return [
+            'Event' => __('Event', 'fluent-event'),
+            'See all events' => __('See all events', 'fluent-event'),
             /* translators: 1: number of guests going, 2: the event's capacity */
             '%1$s out of %2$s going' => __('%1$s out of %2$s going', 'fluent-event'),
             /* translators: %d: the number of further events on that day */
@@ -212,14 +236,17 @@ class PortalHandler
             '1 spot left' => __('1 spot left', 'fluent-event'),
             /* translators: %s: number of guests going */
             '%s going' => __('%s going', 'fluent-event'),
-            'A venue for in-person events, a link for online ones.' => __('A venue for in-person events, a link for online ones.', 'fluent-event'),
+            'An in-person or hybrid event needs a venue name.' => __('An in-person or hybrid event needs a venue name.', 'fluent-event'),
+            'A venue for in-person events, a link for online ones, both for hybrid.' => __('A venue for in-person events, a link for online ones, both for hybrid.', 'fluent-event'),
             'About This Event' => __('About This Event', 'fluent-event'),
             'Add a cover image' => __('Add a cover image', 'fluent-event'),
             'Add to calendar' => __('Add to calendar', 'fluent-event'),
             'Address' => __('Address', 'fluent-event'),
             'All' => __('All', 'fluent-event'),
+            /* translators: %s: timezone name, e.g. "Asia/Dhaka" */
+            'All times are shown in %s timezone' => __('All times are shown in %s timezone', 'fluent-event'),
             'All Events' => __('All Events', 'fluent-event'),
-            'An online event needs a meeting link.' => __('An online event needs a meeting link.', 'fluent-event'),
+            'An online or hybrid event needs an online URL.' => __('An online or hybrid event needs an online URL.', 'fluent-event'),
             'Apple / Outlook' => __('Apple / Outlook', 'fluent-event'),
             'Back' => __('Back', 'fluent-event'),
             'Basics' => __('Basics', 'fluent-event'),
@@ -259,6 +286,7 @@ class PortalHandler
             'Entry Type' => __('Entry Type', 'fluent-event'),
             'Error' => __('Error', 'fluent-event'),
             'Event cover image' => __('Event cover image', 'fluent-event'),
+            'Event local time:' => __('Event local time:', 'fluent-event'),
             'Event Name' => __('Event Name', 'fluent-event'),
             'Event title is required.' => __('Event title is required.', 'fluent-event'),
             'Events' => __('Events', 'fluent-event'),
@@ -271,6 +299,7 @@ class PortalHandler
             'Google Calendar' => __('Google Calendar', 'fluent-event'),
             'Guests register with their name and email, no login needed.' => __('Guests register with their name and email, no login needed.', 'fluent-event'),
             'Happening now' => __('Happening now', 'fluent-event'),
+            'Hybrid' => __('Hybrid', 'fluent-event'),
             'How guests join and what they see.' => __('How guests join and what they see.', 'fluent-event'),
             'How many guests can be going at once. Leave empty for no limit.' => __('How many guests can be going at once. Leave empty for no limit.', 'fluent-event'),
             'In a space' => __('In a space', 'fluent-event'),
@@ -288,7 +317,7 @@ class PortalHandler
             'Loading events' => __('Loading events', 'fluent-event'),
             'Log in to RSVP' => __('Log in to RSVP', 'fluent-event'),
             'Logged-in members say whether they are going.' => __('Logged-in members say whether they are going.', 'fluent-event'),
-            'Meeting Link' => __('Meeting Link', 'fluent-event'),
+            'Online URL' => __('Online URL', 'fluent-event'),
             'Members can RSVP once this post is published.' => __('Members can RSVP once this post is published.', 'fluent-event'),
             'Members can register once this post is published.' => __('Members can register once this post is published.', 'fluent-event'),
             'Month' => __('Month', 'fluent-event'),
@@ -300,7 +329,7 @@ class PortalHandler
             'No events yet' => __('No events yet', 'fluent-event'),
             'No past events' => __('No past events', 'fluent-event'),
             'No upcoming events' => __('No upcoming events', 'fluent-event'),
-            'Nobody registers. Anyone who can see the event sees all of it, meeting link included.' => __('Nobody registers. Anyone who can see the event sees all of it, meeting link included.', 'fluent-event'),
+            'Nobody registers. Anyone who can see the event sees all of it, online URL included.' => __('Nobody registers. Anyone who can see the event sees all of it, online URL included.', 'fluent-event'),
             'None' => __('None', 'fluent-event'),
             'Not going' => __('Not going', 'fluent-event'),
             'Not going anymore?' => __('Not going anymore?', 'fluent-event'),
@@ -308,11 +337,10 @@ class PortalHandler
             'On the waitlist' => __('On the waitlist', 'fluent-event'),
             'Online' => __('Online', 'fluent-event'),
             'Only http and https links are accepted.' => __('Only http and https links are accepted.', 'fluent-event'),
-            'Only members of the space can see it.' => __('Only members of the space can see it.', 'fluent-event'),
             'Open' => __('Open', 'fluent-event'),
             'Optional. Shown on the event page.' => __('Optional. Shown on the event page.', 'fluent-event'),
             'Past' => __('Past', 'fluent-event'),
-            'Please register for the event to see the meeting link.' => __('Please register for the event to see the meeting link.', 'fluent-event'),
+            'Please register for the event to see the online URL.' => __('Please register for the event to see the online URL.', 'fluent-event'),
             /* translators: 1: member's name, 2: space name (shown in bold) */
             'Posted by %1$s in %2$s' => __('Posted by %1$s in %2$s', 'fluent-event'),
             /* translators: %s: member's name */
@@ -371,6 +399,7 @@ class PortalHandler
             'What the event is called.' => __('What the event is called.', 'fluent-event'),
             'When the event starts and ends.' => __('When the event starts and ends.', 'fluent-event'),
             'Where do you want to post this event?' => __('Where do you want to post this event?', 'fluent-event'),
+            "Who can see it follows the space's privacy." => __("Who can see it follows the space's privacy.", 'fluent-event'),
             /* translators: %s: the event title */
             'You will lose your place on the waitlist for %s.' => __('You will lose your place on the waitlist for %s.', 'fluent-event'),
             /* translators: %s: event title */

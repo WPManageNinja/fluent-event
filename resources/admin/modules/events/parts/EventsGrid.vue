@@ -202,7 +202,7 @@
                         @click="$emit('open', block.entry.event)"
                     >
                         <span class="fe-events-grid__event-time">
-                            {{ $formatTime(block.entry.event.start_at_site) }}
+                            {{ $formatTime($browserClock(block.entry.event.start_at)) }}
                         </span>
                         <span class="fe-events-grid__event-title">
                             {{ block.entry.event.title }}
@@ -211,6 +211,8 @@
                 </div>
             </div>
         </div>
+
+        <p class="fe-events-grid__zone">{{ $t('All times are shown in %s timezone', zone) }}</p>
     </div>
 </template>
 
@@ -218,7 +220,7 @@
     import dayjs from 'dayjs';
     import { ArrowLeft, ArrowRight } from '@element-plus/icons-vue';
     import SegmentedSwitch from '@/components/SegmentedSwitch.vue';
-    import { DAY_MS, lastDay, toDayKey, toUtcDay } from '@/utils/date';
+    import { browserClock, browserZone, DAY_MS, lastDay, toDayKey, toUtcDay } from '@/utils/date';
 
     const VISIBLE_PER_DAY = 3;
     const HOUR_PX = 48;
@@ -264,6 +266,7 @@
             },
         },
         computed: {
+            zone: browserZone,
             mode: {
                 get() {
                     return this.viewMode;
@@ -335,8 +338,8 @@
                 const days = {};
 
                 this.events.forEach(event => {
-                    const start = toUtcDay(event.start_at_site);
-                    const end = toUtcDay(lastDay(event.start_at_site, event.end_at_site));
+                    const start = toUtcDay(browserClock(event.start_at));
+                    const end = toUtcDay(lastDay(browserClock(event.start_at), browserClock(event.end_at)));
 
                     for (
                         let day = Math.max(start, first);
@@ -354,7 +357,7 @@
                 });
 
                 Object.values(days).forEach(entries => entries.sort(
-                    (a, b) => a.event.start_at_site.localeCompare(b.event.start_at_site)
+                    (a, b) => a.event.start_at.localeCompare(b.event.start_at)
                 ));
 
                 return days;
@@ -378,7 +381,7 @@
             },
             entryTime(entry) {
                 if (entry.dayIndex > 1) return this.$t('Day %d', entry.dayIndex);
-                return this.$formatTime(entry.event.start_at_site);
+                return this.$formatTime(browserClock(entry.event.start_at));
             },
             entryColor(entry) {
                 return entry.event.calendar?.meta?.theme_color || null;
@@ -389,18 +392,19 @@
 
                 return dayjs(this.month).hour(hour).minute(0).format(format);
             },
+            // Clock minutes, not minutes elapsed since midnight: a daylight-saving day still lines up with the hour labels.
             dayBlocks(day) {
-                const dayStart = day.startOf('day');
-                const dayEnd = dayStart.add(1, 'day');
+                const key = day.format('YYYY-MM-DD');
+                const clock = time => dayjs(time).hour() * 60 + dayjs(time).minute();
 
-                return this.entriesFor(day.format('YYYY-MM-DD')).map(entry => {
-                    const start = dayjs(entry.event.start_at_site);
-                    const end = dayjs(entry.event.end_at_site);
+                return this.entriesFor(key).map(entry => {
+                    const start = browserClock(entry.event.start_at);
+                    const end = browserClock(entry.event.end_at);
 
-                    const from = start.isBefore(dayStart) ? 0 : start.diff(dayStart, 'minute');
-                    const until = end.isAfter(dayEnd)
+                    const from = start.slice(0, 10) < key ? 0 : clock(start);
+                    const until = end.slice(0, 10) > key
                         ? MINUTES_PER_DAY
-                        : Math.max(end.diff(dayStart, 'minute'), from + 30);
+                        : Math.max(clock(end), from + 30);
 
                     return { entry, from, until };
                 });

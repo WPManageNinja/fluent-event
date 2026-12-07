@@ -84,7 +84,7 @@ class EventLandingPageTest extends IntegrationTestCase
         $none = $this->page($this->createEvent($online, $link + ['entry_type' => 'none']))['body'];
 
         $this->assertStringNotContainsString('fe-room', $rsvp);
-        $this->assertStringContainsString('Please register for the event to see the meeting link.', $rsvp);
+        $this->assertStringContainsString('Please register for the event to see the online URL.', $rsvp);
         $this->assertStringNotContainsString('Add to calendar', $rsvp);
 
         $this->assertStringContainsString('href="https://meet.example.test/fe-room"', $none);
@@ -188,7 +188,7 @@ class EventLandingPageTest extends IntegrationTestCase
         $this->assertStringContainsString('data-fe-status="not_going"', $body);
         $this->assertStringNotContainsString('Leave waitlist', $body);
         $this->assertStringNotContainsString('fe-room', $body);
-        $this->assertStringNotContainsString('Please register for the event to see the meeting link.', $body);
+        $this->assertStringNotContainsString('Please register for the event to see the online URL.', $body);
     }
 
     // Logged out, nothing changes: Going opens the name and email form, and the link waits for it.

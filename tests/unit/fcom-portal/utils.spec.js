@@ -150,7 +150,7 @@ describe('errorMessage', () => {
 });
 
 describe('event time helpers', () => {
-    const meetup = { start_at: '2026-10-20 12:00:00', end_at: '2026-10-20 14:00:00', start_at_site: '2026-10-20 18:00:00' };
+    const meetup = { start_at: '2026-10-20 12:00:00', end_at: '2026-10-20 14:00:00' };
 
     afterEach(() => {
         vi.useRealTimers();
@@ -177,13 +177,13 @@ describe('event time helpers', () => {
     });
 
     it("formats the start in fcom's date and time format", () => {
-        expect(eventStart(meetup)).toBe('October 20, 2026 · 6:00 PM');
+        expect(eventStart(meetup)).toBe('October 20, 2026 · 12:00 PM');
 
         window.fluentComAdmin.date_formatter = 'DD/MM/YYYY';
         window.fluentComAdmin.time_formatter = 'HH:mm';
         expect(dateFormat()).toBe('DD/MM/YYYY');
         expect(timeFormat()).toBe('HH:mm');
-        expect(eventStart(meetup)).toBe('20/10/2026 · 18:00');
+        expect(eventStart(meetup)).toBe('20/10/2026 · 12:00');
     });
 
     it('falls back to a 12-hour clock and a short date without fcom vars', () => {
@@ -194,8 +194,8 @@ describe('event time helpers', () => {
     });
 
     it('splits the start into a month and unpadded day for the date chip', () => {
-        expect(eventMonth({ start_at_site: '2026-10-04 09:00:00' })).toBe('Oct');
-        expect(eventDay({ start_at_site: '2026-10-04 09:00:00' })).toBe('4');
+        expect(eventMonth({ start_at: '2026-10-04 09:00:00' })).toBe('Oct');
+        expect(eventDay({ start_at: '2026-10-04 09:00:00' })).toBe('4');
     });
 
     it("labels a zone's offset as it will be on the event date", () => {

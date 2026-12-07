@@ -132,6 +132,47 @@ class CalendarLandingPageTest extends IntegrationTestCase
         $this->assertSame('2027-03-11', $this->navArgs($day, 'next')['date']);
     }
 
+    // The grid lays out in the zone portal.js keeps in the cookie; without one, the site's.
+    public function test_the_calendar_grid_reads_its_days_in_the_visitors_timezone()
+    {
+        $this->addTestFilter('pre_option_timezone_string', function () {
+            return 'UTC';
+        });
+        $calendar = $this->createCalendar(['title' => 'Zebra Zone Club']);
+        // 04:00 Oct 20 in Dhaka.
+        $this->createEvent(['calendar_id' => $calendar->id, 'title' => 'Zebra late show', 'start_at' => '2030-10-19 22:00:00', 'end_at' => '2030-10-19 23:00:00']);
+        $day = ['view' => 'calendar', 'span' => 'day', 'date' => '2030-10-20'];
+
+        $site = $this->page('', $day)['body'];
+        $this->assertStringNotContainsString('Zebra late show', $site);
+        $this->assertStringContainsString('data-fe-zone="UTC"', $site);
+
+        $_COOKIE['fevent_tz'] = 'Asia/Dhaka';
+        try {
+            $visitor = $this->page('', $day)['body'];
+        } finally {
+            unset($_COOKIE['fevent_tz']);
+        }
+
+        $this->assertStringContainsString('Zebra late show', $visitor);
+        $this->assertStringContainsString('data-fe-zone="Asia/Dhaka"', $visitor);
+        // 4 AM sits four hours down the column.
+        $this->assertStringContainsString('top: ' . (4 * 48) . 'px', $visitor);
+
+        // portal.js's in-place fetch names the zone in the URL, which a page cache keys on; it wins over the cookie.
+        $_COOKIE['fevent_tz'] = 'UTC';
+        try {
+            $fetched = $this->page('', $day + ['fevent_tz' => 'Asia/Dhaka'])['body'];
+            $invalid = $this->page('', $day + ['fevent_tz' => 'Not/AZone'])['body'];
+        } finally {
+            unset($_COOKIE['fevent_tz']);
+        }
+
+        $this->assertStringContainsString('Zebra late show', $fetched);
+        $this->assertStringContainsString('data-fe-zone="Asia/Dhaka"', $fetched);
+        $this->assertStringContainsString('data-fe-zone="UTC"', $invalid);
+    }
+
     public function test_an_unknown_span_or_date_falls_back_to_this_month()
     {
         $body = $this->page('', ['view' => 'calendar', 'span' => 'year', 'date' => 'soon'])['body'];

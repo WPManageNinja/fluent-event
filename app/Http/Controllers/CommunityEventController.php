@@ -2,7 +2,6 @@
 
 namespace FluentEvent\App\Http\Controllers;
 
-use FluentCommunity\App\Models\Feed as FcomFeed;
 use FluentCommunity\App\Models\Space as FcomSpace;
 use FluentCommunity\App\Services\CustomSanitizer;
 use FluentEvent\App\Http\Requests\EventRequest;
@@ -25,31 +24,13 @@ class CommunityEventController extends Controller
 {
     public function getEvents(Request $request)
     {
-        // The posts fcom's own feed would show this viewer, read through fcom's scopes so its access rules stay the record.
-        $feeds = FcomFeed::query()
-            ->select('fcom_posts.id')
-            ->where('content_type', CommunityEvents::CONTENT_TYPE)
-            ->where('status', 'published')
-            ->byUserAccess(get_current_user_id())
-            ->byActiveAuthor()
-            ->filterBySpaceSlug($request->getSafe('space', 'sanitize_title'));
-
         $from = $request->getSafe('from', 'sanitize_text_field');
         $to = $request->getSafe('to', 'sanitize_text_field');
 
-        $query = Event::query()
-            ->with(['post'])
-            // Visibility is matched in SQL, so only what was asked for is ever loaded.
-            ->whereIn('id', function ($query) use ($feeds) {
-                $query->select('object_id')
-                    ->from('fevent_meta')
-                    ->where('object_type', Meta::OBJECT_TYPE_EVENT)
-                    ->where('meta_key', CommunityEvents::FEED_META_KEY)
-                    ->whereRaw('value IN (' . $feeds->toSql() . ')', $feeds->getBindings());
-            })
+        $query = CommunityEvents::whereVisible(Event::query()->with(['post']), $request->getSafe('space', 'sanitize_title'))
             ->byStatus(Event::LIVE_STATUSES)
             ->searchBy($request->getSafe('search', 'sanitize_text_field'))
-            ->inDateRange($from, $to)
+            ->inDateRange($from, $to, $request->getSafe('timezone', 'sanitize_text_field'))
             ->byPeriod($request->getSafe('scope', 'sanitize_text_field', 'upcoming'));
 
         // The calendar takes its whole date window at once, as the admin grid does. Only a real window of at
@@ -242,23 +223,11 @@ class CommunityEventController extends Controller
         // Validate first, so bad input fails alike for every email.
         $this->validate($data, Arr::only(GuestRequest::RULES, ['name', 'email']), GuestRequest::messages());
 
-        $guest = RegistrationService::guestByEmail($event, $data['email']);
+        $registered = RegistrationService::registerVisitor($event, $data, ['source' => 'fluent_community', 'source_id' => (int) $feed->id]);
 
-        // A repeated email is refused with nothing saved, unless its row said not going and has no account: that comes
-        // back on.
-        if ($guest && ($refusal = RegistrationService::visitorRefusal($guest))) {
-            return self::refused($refusal);
+        if (in_array($registered, ['already_registered', 'cancelled', 'waitlisted'], true)) {
+            return self::refused($registered);
         }
-
-        if (!$guest) {
-            $this->validate(
-                $data,
-                Arr::only(GuestRequest::createRules($event->id), ['name', 'email']),
-                GuestRequest::messages()
-            );
-        }
-
-        $registered = RegistrationService::registerVisitor($event, $data, ['source' => 'fluent_community', 'source_id' => (int) $feed->id], $guest);
 
         if (is_string($registered)) {
             return $this->sendError(['message' => $registered], 422);

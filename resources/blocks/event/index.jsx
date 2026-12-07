@@ -25,7 +25,7 @@ function Edit({ attributes, setAttributes }) {
                             value={attributes.event}
                             options={[
                                 { label: __('Select an event', 'fluent-event'), value: '' },
-                                ...events.map(item => ({ label: `${item.title} (${item.date})`, value: item.slug })),
+                                ...events.map(item => ({ label: `${item.title} (${new Date(`${item.start_at.replace(' ', 'T')}Z`).toLocaleDateString()})`, value: item.slug })),
                             ]}
                             onChange={value => setAttributes({ event: value })}
                         />

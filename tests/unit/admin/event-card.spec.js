@@ -10,8 +10,8 @@ const card = (overrides = {}, meta = {}) => mount(EventCard, {
             title: 'Meetup',
             status: 'public',
             venue_type: 'online',
-            start_at_site: '2026-11-20 18:00:00',
-            end_at_site: '2026-11-20 20:00:00',
+            start_at: '2026-11-20 18:00:00',
+            end_at: '2026-11-20 20:00:00',
             meta: { entry_type: 'rsvp', ...meta },
             ...overrides
         }

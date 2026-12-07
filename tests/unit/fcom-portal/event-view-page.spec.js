@@ -13,8 +13,6 @@ const meetup = (overrides = {}) => ({
     end_at: '2026-10-20 14:00:00',
     start_at_local: '2026-10-20 12:00:00',
     end_at_local: '2026-10-20 14:00:00',
-    start_at_site: '2026-10-20 12:00:00',
-    end_at_site: '2026-10-20 14:00:00',
     timezone: 'UTC',
     venue_type: 'offline',
     venue: 'Hall A',
@@ -156,38 +154,40 @@ describe('EventViewPage', () => {
     });
 
     describe('when it happens', () => {
-        it("labels the time with the event's timezone name", async () => {
+        it("labels the event's own line with its timezone name", async () => {
             const { vm } = await page(meetup({
                 timezone: 'America/New_York',
                 start_at: '2026-11-10 23:00:00',
+                end_at: '2026-11-11 01:00:00',
                 start_at_local: '2026-11-10 18:00:00',
                 end_at_local: '2026-11-10 20:00:00'
             }));
 
-            expect(vm.eventTimeLabel).toBe('6:00 PM – 8:00 PM (America/New_York)');
+            expect(vm.eventTimeLabel).toBe('Nov 10, 6:00 PM – 8:00 PM (America/New_York)');
         });
 
-        it("heads the page with the site's clock and adds it under the event's own in the side card", async () => {
-            vi.stubGlobal('fluentEventFcomPortal', { ...window.fluentEventFcomPortal, timezone: 'Asia/Dhaka' });
+        // The tests' browser runs on UTC.
+        it("leads the heading and the side card with the viewer's clock, the event's own under it", async () => {
             const { wrapper, vm } = await page(meetup({
-                timezone: 'Europe/London',
-                start_at_local: '2026-10-19 22:00:00',
-                end_at_local: '2026-10-19 23:00:00',
-                start_at_site: '2026-10-20 03:00:00',
-                end_at_site: '2026-10-20 04:00:00'
+                timezone: 'Asia/Dhaka',
+                start_at: '2026-10-19 21:00:00',
+                end_at: '2026-10-19 22:00:00',
+                start_at_local: '2026-10-20 03:00:00',
+                end_at_local: '2026-10-20 04:00:00'
             }));
 
             const heading = wrapper.find('.fe-event-view__meta').text();
-            expect(heading).toContain('October 20, 2026');
-            expect(heading).toContain('3:00 AM – 4:00 AM (Asia/Dhaka)');
-            expect(heading).not.toContain('10:00 PM');
+            expect(heading).toContain('October 19, 2026');
+            expect(heading).toContain('9:00 PM – 10:00 PM (UTC)');
+            expect(heading).not.toContain('3:00 AM');
 
             expect(vm.day).toBe('19');
             expect(vm.dateLabel).toBe('October 19, 2026');
-            expect(vm.localTimeLabel).toBe('Oct 20, 3:00 AM – 4:00 AM (Asia/Dhaka)');
+            expect(vm.timeLabel).toBe('9:00 PM – 10:00 PM (UTC)');
+            expect(vm.eventTimeLabel).toBe('Oct 20, 3:00 AM – 4:00 AM (Asia/Dhaka)');
         });
 
-        it("adds nothing when the site's clock reads the same as the event's", async () => {
+        it("adds nothing when the viewer's clock reads the same as the event's", async () => {
             const { wrapper } = await page(meetup());
 
             expect(wrapper.find('.fe-event-view__when-local').exists()).toBe(false);
@@ -195,13 +195,15 @@ describe('EventViewPage', () => {
 
         it('spells out both dates for a multi-day event', async () => {
             const { vm } = await page(meetup({
-                timezone: '',
+                start_at: '2026-10-20 18:00:00',
+                end_at: '2026-10-22 12:00:00',
                 start_at_local: '2026-10-20 18:00:00',
                 end_at_local: '2026-10-22 12:00:00'
             }));
 
             expect(vm.dateLabel).toBe('Oct 20 – Oct 22, 2026');
-            expect(vm.eventTimeLabel).toBe('Oct 20, 6:00 PM – Oct 22, 12:00 PM');
+            expect(vm.timeLabel).toBe('Oct 20, 6:00 PM – Oct 22, 12:00 PM (UTC)');
+            expect(vm.eventTimeLabel).toBe('');
         });
 
         it('counts down to an upcoming event', async () => {
@@ -280,17 +282,40 @@ describe('EventViewPage', () => {
 
     describe('getting there', () => {
         it('offers a join button only for an http(s) meeting link', async () => {
-            const online = (url) => meetup({ venue_type: 'online', online_meeting_url: url });
+            const online = (url) => meetup({ venue_type: 'online', online_meeting_url: url, has_meeting_url: true });
 
             expect((await page(online('javascript:alert(1)'))).wrapper.find('.fe-event-view__join').exists()).toBe(false);
             expect((await page(online('https://meet.example.test/abc'))).wrapper.find('.fe-event-view__join').attributes('href'))
                 .toBe('https://meet.example.test/abc');
         });
 
+        it('shows a hybrid event its venue and its join button', async () => {
+            const { wrapper } = await page(meetup({
+                venue_type: 'hybrid', venue: 'Hall A', address: '12 Road',
+                online_meeting_url: 'https://meet.example.test/abc', has_meeting_url: true,
+            }));
+
+            expect(wrapper.find('.fe-event-view__venue').text()).toBe('Hall A');
+            expect(wrapper.find('.fe-event-view__join').attributes('href')).toBe('https://meet.example.test/abc');
+        });
+
         it('explains a hidden meeting link to a member who has not registered', async () => {
             const { wrapper } = await page(meetup({ venue_type: 'online', has_meeting_url: true }));
 
-            expect(wrapper.find('.fe-event-view__note').text()).toBe('Please register for the event to see the meeting link.');
+            expect(wrapper.find('.fe-event-view__note').text()).toBe('Please register for the event to see the online URL.');
+        });
+
+        it('drops the register note when the event is full and the member holds no seat', async () => {
+            const full = (extra) => meetup({ venue_type: 'online', has_meeting_url: true, capacity: 2, guest_count: 2, is_full: true, ...extra });
+
+            expect((await page(full())).wrapper.find('.fe-event-view__note').exists()).toBe(false);
+            expect((await page(full({ waitlist: true }))).wrapper.find('.fe-event-view__note').exists()).toBe(false);
+        });
+
+        it('drops the register note for a guest the host cancelled', async () => {
+            const { wrapper } = await page(meetup({ venue_type: 'online', has_meeting_url: true, my_status: 'cancelled' }));
+
+            expect(wrapper.find('.fe-event-view__note').exists()).toBe(false);
         });
 
         it('shows the venue and address for an in-person event', async () => {
