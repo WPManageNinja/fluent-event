@@ -24,6 +24,8 @@ class LegacyPrefixMigrator
 {
     const DONE_OPTION = 'fevent_prefix_migrated';
 
+    const MOVING_OPTION = 'fevent_prefix_migrating';
+
     const RETRY_TRANSIENT = 'fevent_prefix_migration_retry';
 
     const RETRY_DELAY = 10 * MINUTE_IN_SECONDS;
@@ -214,13 +216,6 @@ class LegacyPrefixMigrator
             return true;
         }
 
-        // Only a site that ran the old FluentEvent moves: elsewhere `fe_settings` or a `wp_fe_*` table is another plugin's.
-        if (!self::wasInstalled()) {
-            update_option(self::DONE_OPTION, 1, true);
-
-            return true;
-        }
-
         if (get_transient(self::RETRY_TRANSIENT)) {
             return false;
         }
@@ -233,6 +228,16 @@ class LegacyPrefixMigrator
         }
 
         try {
+            // Only a site that ran the old FluentEvent moves: elsewhere `fe_settings` or a `wp_fe_*` table is another plugin's.
+            // Once the last old table is renamed none is left to prove it, so the marker carries a move that stopped
+            // before the options and posts.
+            if (!get_option(self::MOVING_OPTION) && !self::wasInstalled()) {
+                update_option(self::DONE_OPTION, 1, true);
+
+                return true;
+            }
+
+            update_option(self::MOVING_OPTION, 1, false);
             self::renameTables();
 
             if ($remaining = self::remainingOldTables()) {
@@ -248,6 +253,7 @@ class LegacyPrefixMigrator
 
             self::moveStoredNames();
             update_option(self::DONE_OPTION, 1, true);
+            delete_option(self::MOVING_OPTION);
 
             return true;
         } finally {

@@ -40,6 +40,12 @@ class LegacyPrefixFreshInstallTest extends TestCase
      */
     private function mockDatabase(array $tables, array $ourColumns = [])
     {
+        if (!defined('DB_NAME')) {
+            define('DB_NAME', 'wptest');
+        }
+        Functions\when('get_transient')->justReturn(false);
+        Functions\when('set_transient')->justReturn(true);
+
         global $wpdb;
         $wpdb = Mockery::mock('wpdb');
         $wpdb->prefix = 'wptest_';
@@ -97,6 +103,24 @@ class LegacyPrefixFreshInstallTest extends TestCase
         // A move an older build stopped partway: the events table already moved, the guests table not.
         $this->mockDatabase(['wptest_fevent_event_details', 'wptest_fe_guests'], ['wptest_fe_guests']);
         $this->assertTrue($this->callProtected(LegacyPrefixMigrator::class, 'wasInstalled'));
+    }
+
+    public function test_a_move_stopped_after_the_last_table_still_moves_the_options()
+    {
+        global $wpdb;
+        // Every old table already renamed: only the marker shows a move is under way.
+        $this->mockDatabase([]);
+        $wpdb->shouldReceive('update')->andReturn(0);
+        Functions\when('wp_cache_flush')->justReturn(true);
+        update_option(LegacyPrefixMigrator::MOVING_OPTION, 1);
+        update_option('fe_settings', ['event_slug' => 'gigs']);
+
+        $this->assertTrue(LegacyPrefixMigrator::run());
+
+        $this->assertSame(['event_slug' => 'gigs'], get_option('fevent_settings'));
+        $this->assertFalse(get_option('fe_settings'));
+        $this->assertSame(1, get_option(LegacyPrefixMigrator::DONE_OPTION));
+        $this->assertFalse(get_option(LegacyPrefixMigrator::MOVING_OPTION));
     }
 
     public function test_an_old_event_slug_redirects_only_on_the_home_url()
