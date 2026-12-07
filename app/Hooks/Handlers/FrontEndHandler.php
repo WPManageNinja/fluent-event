@@ -231,10 +231,19 @@ class FrontEndHandler
         return array_map('intval', $query->pluck('post_id')->all());
     }
 
-    // An unlisted event opens by its link, but search engines shouldn't list it.
+    // An unlisted event opens by its link, but search engines shouldn't list it, nor every date an events list's calendar can open.
     public function robots($robots)
     {
         if (static::$pageEvent && static::$pageEvent->status === 'unlisted') {
+            $robots['noindex'] = true;
+        }
+
+        $post = is_singular() ? get_post() : null;
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only checks whether the link names a calendar date or span.
+        $calendarState = isset($_GET['date']) || isset($_GET['span']);
+
+        if ($calendarState && (is_post_type_archive(EventPost::POST_TYPE)
+            || ($post && (has_shortcode($post->post_content, 'fluent_events') || has_block('fluent-event/events', $post))))) {
             $robots['noindex'] = true;
         }
 

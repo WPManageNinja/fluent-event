@@ -160,17 +160,18 @@ $fluentEventEmpty = [
                         class="fe-switch__option<?php echo $fluentEventKey === $grid['span'] ? ' fe-switch__option--active' : ''; ?>"
                         href="<?php echo esc_url( $fluentEventLink( [ 'span' => 'month' === $fluentEventKey ? '' : $fluentEventKey ] ) ); ?>"
                         <?php echo $fluentEventKey === $grid['span'] ? 'aria-current="true"' : ''; ?>
+                        rel="nofollow"
                         data-fe-nav="span-<?php echo esc_attr( $fluentEventKey ); ?>"
                     ><?php echo esc_html( $fluentEventLabel ); ?></a>
                 <?php endforeach; ?>
             </nav>
 
             <nav class="fe-calendar-head__nav" aria-label="<?php esc_attr_e( 'Change dates', 'fluent-event' ); ?>">
-                <a class="fe-calendar-head__step" href="<?php echo esc_url( $fluentEventLink( [ 'date' => $grid['prev'] ] ) ); ?>" aria-label="<?php esc_attr_e( 'Previous', 'fluent-event' ); ?>" title="<?php esc_attr_e( 'Previous', 'fluent-event' ); ?>" data-fe-nav="prev">
+                <a class="fe-calendar-head__step" href="<?php echo esc_url( $fluentEventLink( [ 'date' => $grid['prev'] ] ) ); ?>" aria-label="<?php esc_attr_e( 'Previous', 'fluent-event' ); ?>" title="<?php esc_attr_e( 'Previous', 'fluent-event' ); ?>" rel="nofollow" data-fe-nav="prev">
                     <?php echo Icon::CHEVRON_LEFT; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG constant ?>
                 </a>
-                <a class="fe-calendar-head__today" href="<?php echo esc_url( $fluentEventLink( [ 'date' => '' ] ) ); ?>" data-fe-nav="today"><?php esc_html_e( 'Today', 'fluent-event' ); ?></a>
-                <a class="fe-calendar-head__step" href="<?php echo esc_url( $fluentEventLink( [ 'date' => $grid['next'] ] ) ); ?>" aria-label="<?php esc_attr_e( 'Next', 'fluent-event' ); ?>" title="<?php esc_attr_e( 'Next', 'fluent-event' ); ?>" data-fe-nav="next">
+                <a class="fe-calendar-head__today" href="<?php echo esc_url( $fluentEventLink( [ 'date' => '' ] ) ); ?>" rel="nofollow" data-fe-nav="today"><?php esc_html_e( 'Today', 'fluent-event' ); ?></a>
+                <a class="fe-calendar-head__step" href="<?php echo esc_url( $fluentEventLink( [ 'date' => $grid['next'] ] ) ); ?>" aria-label="<?php esc_attr_e( 'Next', 'fluent-event' ); ?>" title="<?php esc_attr_e( 'Next', 'fluent-event' ); ?>" rel="nofollow" data-fe-nav="next">
                     <?php echo Icon::CHEVRON_RIGHT; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG constant ?>
                 </a>
             </nav>

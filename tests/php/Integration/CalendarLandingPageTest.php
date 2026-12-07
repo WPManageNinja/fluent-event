@@ -181,6 +181,38 @@ class CalendarLandingPageTest extends IntegrationTestCase
         $this->assertStringContainsString(esc_html(wp_date('F Y')), $body);
     }
 
+    // Search engines follow none of the calendar's own links, and list none of the dates they lead to.
+    public function test_the_calendar_links_are_nofollow_and_its_dates_noindex()
+    {
+        $body = $this->page('', ['view' => 'calendar'])['body'];
+
+        foreach (['prev', 'today', 'next', 'span-week'] as $key) {
+            $this->assertMatchesRegularExpression('/<a\b[^>]*rel="nofollow"[^>]*data-fe-nav="' . $key . '"/', $body);
+        }
+
+        $pageId = EventPageService::pageId('events_page_id');
+        $GLOBALS['wp_the_query'] = $GLOBALS['wp_query'] = new \WP_Query(['page_id' => $pageId]);
+        $GLOBALS['post'] = get_post($pageId);
+        $handler = new FrontEndHandler();
+        // has_shortcode() wants the tag registered, which this process needn't have.
+        $added = !shortcode_exists('fluent_events');
+        $added && add_shortcode('fluent_events', '__return_empty_string');
+
+        try {
+            $_GET = ['view' => 'calendar'];
+            $this->assertArrayNotHasKey('noindex', $handler->robots([]), 'The list itself stays indexed');
+
+            $_GET = ['view' => 'calendar', 'date' => '2031-01-03'];
+            $this->assertTrue($handler->robots([])['noindex']);
+
+            $_GET = ['span' => 'day'];
+            $this->assertTrue($handler->robots([])['noindex']);
+        } finally {
+            unset($GLOBALS['post']);
+            $added && remove_shortcode('fluent_events');
+        }
+    }
+
     public function test_the_month_shows_whole_weeks_and_a_multi_day_event_on_each_of_its_days_in_its_calendar_colour()
     {
         $calendar = $this->createCalendar(['meta' => ['theme_color' => '#0099ff']]);
