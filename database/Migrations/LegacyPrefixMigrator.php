@@ -78,12 +78,14 @@ class LegacyPrefixMigrator
             return;
         }
 
+        $requestUri = wp_unslash($_SERVER['REQUEST_URI'] ?? '/'); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- path only; wp_safe_redirect() sanitizes the URL
+
         $target = self::legacyLinkTarget(
             wp_unslash($_GET), // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- only re-encoded into the redirect URL; the page sanitizes each value when it reads it
-            wp_unslash($_SERVER['REQUEST_URI'] ?? '/') // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- path only; wp_safe_redirect() sanitizes the URL
+            $requestUri
         );
 
-        if ($target === null || !self::isFluentEventPage(wp_unslash($_GET))) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- read-only; only compared and looked up
+        if ($target === null || !self::isFluentEventPage(wp_unslash($_GET), $requestUri)) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- read-only; only compared and looked up
             return;
         }
 
@@ -95,19 +97,21 @@ class LegacyPrefixMigrator
     /**
      * An old event link, or a page that shows events. Elsewhere `fe_page` and the like are another plugin's args.
      *
-     * @param array $query The request's query args, unslashed.
+     * @param array  $query      The request's query args, unslashed.
+     * @param string $requestUri The request path, with or without a query string.
      * @return bool
      */
-    public static function isFluentEventPage(array $query)
+    public static function isFluentEventPage(array $query, $requestUri = '/')
     {
         if (($query['post_type'] ?? '') === self::OLD_POST_TYPE
             || is_singular(self::NEW_POST_TYPE) || is_post_type_archive(self::NEW_POST_TYPE)) {
             return true;
         }
 
-        // A plain-permalink event link: WordPress no longer knows the `fe_event` var, so it resolved some other page.
-        // Viewable events only, so the redirect can't tell a visitor a draft's slug exists.
-        $event = isset($query['fe_event']) && is_string($query['fe_event']) && $query['fe_event'] !== ''
+        // A plain-permalink event link, always on the home URL: WordPress no longer knows the `fe_event` var, so it
+        // resolved some other page. Viewable events only, so the redirect can't tell a visitor a draft's slug exists.
+        $atHome = untrailingslashit((string) wp_parse_url($requestUri, PHP_URL_PATH)) === untrailingslashit((string) wp_parse_url(home_url('/'), PHP_URL_PATH));
+        $event = $atHome && isset($query['fe_event']) && is_string($query['fe_event']) && $query['fe_event'] !== ''
             ? get_page_by_path($query['fe_event'], OBJECT, self::NEW_POST_TYPE)
             : null;
 

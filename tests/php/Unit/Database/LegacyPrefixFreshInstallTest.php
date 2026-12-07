@@ -2,6 +2,7 @@
 
 namespace FluentEvent\Tests\Unit\Database;
 
+use Brain\Monkey\Functions;
 use FluentEvent\Database\Migrations\LegacyPrefixMigrator;
 use FluentEvent\Tests\TestCase;
 use Mockery;
@@ -96,5 +97,20 @@ class LegacyPrefixFreshInstallTest extends TestCase
         // A move an older build stopped partway: the events table already moved, the guests table not.
         $this->mockDatabase(['wptest_fevent_event_details', 'wptest_fe_guests'], ['wptest_fe_guests']);
         $this->assertTrue($this->callProtected(LegacyPrefixMigrator::class, 'wasInstalled'));
+    }
+
+    public function test_an_old_event_slug_redirects_only_on_the_home_url()
+    {
+        if (!defined('OBJECT')) {
+            define('OBJECT', 'OBJECT');
+        }
+        Functions\when('wp_parse_url')->alias('parse_url');
+        Functions\when('is_singular')->justReturn(false);
+        Functions\when('is_post_type_archive')->justReturn(false);
+        Functions\when('get_page_by_path')->justReturn((object) ['ID' => 7]);
+        Functions\when('is_post_publicly_viewable')->justReturn(true);
+
+        $this->assertTrue(LegacyPrefixMigrator::isFluentEventPage(['fe_event' => 'launch'], '/?fe_event=launch'));
+        $this->assertFalse(LegacyPrefixMigrator::isFluentEventPage(['fe_event' => 'launch'], '/shop/?fe_event=launch'));
     }
 }
