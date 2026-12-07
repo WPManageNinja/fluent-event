@@ -15,7 +15,8 @@ import {
     hasEventActions,
     guestCountLabel,
     setPageTitle,
-    elementLocale
+    elementLocale,
+    dayjs
 } from '../../../resources/fcom-portal/utils';
 import en from 'element-plus/dist/locale/en.mjs';
 
@@ -220,6 +221,17 @@ describe('event time helpers', () => {
 
         expect(window.dayjs('2026-10-20 15:00').format('MMMM h:mm A')).toBe('October 3:00 PM');
         expect(window.dayjs('3:00 PM', 'h:mm A').hour()).toBe(15);
+    });
+
+    // A feed's event card can write a date before the events page runs applyWeekStart().
+    it("starts event weeks on the site's day, whatever registers the locale first", () => {
+        delete window.dayjs.Ls['fluent-event-site'];
+        window.fluentEventFcomPortal.start_of_week = 1;
+        window.fluentEventFcomPortal.date_names = { months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], meridiem: { am: 'am', pm: 'pm', AM: 'AM', PM: 'PM' } };
+
+        eventMonth({ start_at: '2026-10-21 09:00:00' });
+
+        expect(dayjs('2026-10-21').startOf('week').format('ddd YYYY-MM-DD')).toBe('Mon 2026-10-19');
     });
 });
 
