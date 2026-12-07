@@ -658,6 +658,14 @@ html.dark .fe-portal {
             outline-offset: -2px;
         }
 
+        // Past the calendar's date window: nothing to step to.
+        &.fe-calendar-head__step--disabled {
+            background-color: transparent;
+            color: var(--fe-secondary-text, #525866);
+            opacity: 0.4;
+            cursor: default;
+        }
+
         svg {
             width: 16px;
             height: 16px;

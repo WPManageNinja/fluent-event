@@ -321,8 +321,8 @@ export async function showEvents(url, push = true, focus = '[data-fe-chip][aria-
     if (push) {
         history.pushState(null, '', url);
 
-        // The clicked link was replaced with the list; keep keyboard focus on its successor.
-        const link = next.querySelector(focus);
+        // The clicked link was replaced with the list; keep keyboard focus on its successor, or on Today once a step hits the calendar's edge.
+        const link = next.querySelector(focus) || next.querySelector('[data-fe-nav="today"]');
         link && link.focus({ preventScroll: true });
     }
 
