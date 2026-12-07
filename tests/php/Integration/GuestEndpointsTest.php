@@ -195,6 +195,39 @@ class GuestEndpointsTest extends IntegrationTestCase
         );
     }
 
+    public function test_the_guest_list_loads_member_avatars_without_a_query_per_guest()
+    {
+        $small = $this->event;
+        $large = $this->createEvent(['calendar_id' => $small->calendar_id]);
+        $userIds = [];
+        foreach ([[$small, 5], [$large, 20]] as [$event, $linked]) {
+            for ($i = 0; $i < $linked; $i++) {
+                $userIds[] = $this->createGuest($event, ['user_id' => $this->createUser('subscriber')])->user_id;
+            }
+        }
+
+        // Warm the request's own caches, then make every member a cache miss as on a real request.
+        $this->rest('GET', "events/{$small->id}/guests");
+        $queriesFor = function ($event) use ($userIds) {
+            global $wpdb;
+            array_map('clean_user_cache', $userIds);
+            $before = $wpdb->num_queries;
+            $response = $this->rest('GET', "events/{$event->id}/guests", ['per_page' => 20]);
+
+            return [$wpdb->num_queries - $before, $response];
+        };
+
+        [$smallQueries] = $queriesFor($small);
+        [$largeQueries, $response] = $queriesFor($large);
+
+        $this->assertSame(200, $response['status'], wp_json_encode($response['data']));
+        $this->assertCount(20, $response['data']['guests']['data']);
+        $this->assertSame($smallQueries, $largeQueries);
+        foreach ($response['data']['guests']['data'] as $guest) {
+            $this->assertSame(get_avatar_url($guest['user_id']), $guest['avatar']);
+        }
+    }
+
     public function test_guest_search_treats_wildcards_literally()
     {
         $this->createGuest($this->event, ['name' => 'Ann Lee']);

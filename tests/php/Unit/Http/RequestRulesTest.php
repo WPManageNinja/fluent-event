@@ -10,6 +10,7 @@ use FluentEvent\App\Http\Requests\ReportRequest;
 use FluentEvent\App\Http\Requests\SettingsRequest;
 use FluentEvent\App\Models\Event;
 use FluentEvent\Framework\Validator\ValidationException;
+use FluentEvent\Framework\Validator\Validator;
 use FluentEvent\Tests\TestCase;
 
 /**
@@ -65,6 +66,16 @@ class RequestRulesTest extends TestCase
         $this->assertSame('nullable|url', EventRequest::rules(['venue_type' => 'offline'])['online_meeting_url']);
     }
 
+    public function test_a_hybrid_event_needs_an_online_url_and_a_venue_name()
+    {
+        $rules = EventRequest::rules(['venue_type' => 'hybrid']);
+
+        $this->assertSame('required', $rules['online_meeting_url']);
+        $this->assertStringStartsWith('required|', $rules['venue']);
+        $this->assertStringStartsWith('required|', EventRequest::rules(['venue_type' => 'offline'])['venue']);
+        $this->assertStringStartsNotWith('required', EventRequest::rules(['venue_type' => 'online'])['venue']);
+    }
+
     // 100 by default; a site may raise it with a filter, never past 255.
     public function test_a_venue_name_is_capped_at_its_filterable_limit()
     {
@@ -72,6 +83,33 @@ class RequestRulesTest extends TestCase
 
         Functions\when('apply_filters')->justReturn(1000);
         $this->assertSame(255, Event::venueMaxLength());
+    }
+
+    // Each save renders the markdown, so an unbounded body means unbounded work.
+    public function test_the_description_is_capped_at_65535_characters()
+    {
+        $rule = ['description_md' => EventRequest::rules([])['description_md']];
+        $check = function ($markdown) use ($rule) {
+            $validator = Validator::make(['description_md' => $markdown], $rule, EventRequest::messages());
+            $validator->fails();
+
+            return $validator->errors();
+        };
+
+        $this->assertSame([], $check(str_repeat('é', 65535)));
+        $this->assertSame(
+            ['description_md' => ['max' => 'Event Description cannot exceed 65535 characters.']],
+            $check(str_repeat('a', 65536))
+        );
+    }
+
+    public function test_a_site_can_change_the_description_limit_with_a_filter()
+    {
+        Functions\when('apply_filters')->justReturn(200000);
+        $this->assertSame('nullable|string|max:200000', EventRequest::rules([])['description_md']);
+
+        Functions\when('apply_filters')->justReturn(0);
+        $this->assertSame(1, Event::descriptionMaxLength());
     }
 
     public function test_formatting_an_event_drops_fields_the_request_does_not_own()
@@ -138,6 +176,15 @@ class RequestRulesTest extends TestCase
 
         $this->assertSame('', $meta['venue']);
         $this->assertSame('', $meta['address']);
+        $this->assertSame('https://meet.example.com/x', $meta['online_meeting_url']);
+    }
+
+    public function test_a_hybrid_event_keeps_both_its_venue_and_meeting_link()
+    {
+        $meta = EventRequest::format($this->eventInput(['venue_type' => 'hybrid']))['meta'];
+
+        $this->assertSame('Hall A', $meta['venue']);
+        $this->assertSame('12 Road', $meta['address']);
         $this->assertSame('https://meet.example.com/x', $meta['online_meeting_url']);
     }
 
@@ -295,6 +342,30 @@ class RequestRulesTest extends TestCase
         [$start, $end] = ReportRequest::resolveRange($this->request(['start_date' => "2026-10-01' OR 1=1", 'end_date' => '2026-10-10']));
 
         $this->assertSame(['2026-10-04', '2026-10-10'], [$start, $end]);
+    }
+
+    public function test_a_report_range_is_capped_at_five_years()
+    {
+        $this->assertSame(
+            ['2021-10-10', '2026-10-10'],
+            ReportRequest::resolveRange($this->request(['start_date' => '0001-01-01', 'end_date' => '2026-10-10']))
+        );
+        $this->assertSame(
+            ['2021-10-10', '2026-10-10'],
+            ReportRequest::resolveRange($this->request(['start_date' => '2021-10-10', 'end_date' => '2026-10-10']))
+        );
+    }
+
+    public function test_a_leap_day_report_range_keeps_the_start_the_picker_allows()
+    {
+        $this->assertSame(
+            ['2023-02-28', '2028-02-29'],
+            ReportRequest::resolveRange($this->request(['start_date' => '2023-02-28', 'end_date' => '2028-02-29']))
+        );
+        $this->assertSame(
+            ['2023-02-28', '2028-02-29'],
+            ReportRequest::resolveRange($this->request(['start_date' => '2001-01-01', 'end_date' => '2028-02-29']))
+        );
     }
 
     public function test_a_capacity_is_a_whole_number_and_none_means_unlimited()

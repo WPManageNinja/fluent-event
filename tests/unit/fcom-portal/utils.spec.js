@@ -15,7 +15,8 @@ import {
     hasEventActions,
     guestCountLabel,
     setPageTitle,
-    elementLocale
+    elementLocale,
+    dayjs
 } from '../../../resources/fcom-portal/utils';
 import en from 'element-plus/dist/locale/en.mjs';
 
@@ -150,7 +151,7 @@ describe('errorMessage', () => {
 });
 
 describe('event time helpers', () => {
-    const meetup = { start_at: '2026-10-20 12:00:00', end_at: '2026-10-20 14:00:00', start_at_site: '2026-10-20 18:00:00' };
+    const meetup = { start_at: '2026-10-20 12:00:00', end_at: '2026-10-20 14:00:00' };
 
     afterEach(() => {
         vi.useRealTimers();
@@ -177,13 +178,13 @@ describe('event time helpers', () => {
     });
 
     it("formats the start in fcom's date and time format", () => {
-        expect(eventStart(meetup)).toBe('October 20, 2026 · 6:00 PM');
+        expect(eventStart(meetup)).toBe('October 20, 2026 · 12:00 PM');
 
         window.fluentComAdmin.date_formatter = 'DD/MM/YYYY';
         window.fluentComAdmin.time_formatter = 'HH:mm';
         expect(dateFormat()).toBe('DD/MM/YYYY');
         expect(timeFormat()).toBe('HH:mm');
-        expect(eventStart(meetup)).toBe('20/10/2026 · 18:00');
+        expect(eventStart(meetup)).toBe('20/10/2026 · 12:00');
     });
 
     it('falls back to a 12-hour clock and a short date without fcom vars', () => {
@@ -194,8 +195,8 @@ describe('event time helpers', () => {
     });
 
     it('splits the start into a month and unpadded day for the date chip', () => {
-        expect(eventMonth({ start_at_site: '2026-10-04 09:00:00' })).toBe('Oct');
-        expect(eventDay({ start_at_site: '2026-10-04 09:00:00' })).toBe('4');
+        expect(eventMonth({ start_at: '2026-10-04 09:00:00' })).toBe('Oct');
+        expect(eventDay({ start_at: '2026-10-04 09:00:00' })).toBe('4');
     });
 
     it("labels a zone's offset as it will be on the event date", () => {
@@ -206,6 +207,31 @@ describe('event time helpers', () => {
 
     it('returns an empty label for an unknown zone', () => {
         expect(timezoneOffset('Mars/Olympus_Mons')).toBe('');
+    });
+
+    it("writes event times in the site language and leaves fcom's own locale alone", () => {
+        window.fluentEventFcomPortal.date_names = {
+            months: ['يناير', 'فبراير', 'مارس', 'أبريل', 'ماي', 'يونيو', 'يوليوز', 'غشت', 'شتنبر', 'أكتوبر', 'نونبر', 'دجنبر'],
+            monthsShort: ['ينا', 'فبر', 'مار', 'أبر', 'ماي', 'يون', 'يول', 'غشت', 'شتن', 'أكت', 'نون', 'دجن'],
+            meridiem: { am: 'ص', pm: 'م', AM: 'صباحًا', PM: 'مساءً' },
+        };
+
+        expect(eventStart({ start_at: '2026-10-20 15:00:00' })).toBe('أكتوبر 20, 2026 · 3:00 مساءً');
+        expect(eventMonth({ start_at: '2026-10-20 15:00:00' })).toBe('أكت');
+
+        expect(window.dayjs('2026-10-20 15:00').format('MMMM h:mm A')).toBe('October 3:00 PM');
+        expect(window.dayjs('3:00 PM', 'h:mm A').hour()).toBe(15);
+    });
+
+    // A feed's event card can write a date before the events page runs applyWeekStart().
+    it("starts event weeks on the site's day, whatever registers the locale first", () => {
+        delete window.dayjs.Ls['fluent-event-site'];
+        window.fluentEventFcomPortal.start_of_week = 1;
+        window.fluentEventFcomPortal.date_names = { months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], meridiem: { am: 'am', pm: 'pm', AM: 'AM', PM: 'PM' } };
+
+        eventMonth({ start_at: '2026-10-21 09:00:00' });
+
+        expect(dayjs('2026-10-21').startOf('week').format('ddd YYYY-MM-DD')).toBe('Mon 2026-10-19');
     });
 });
 

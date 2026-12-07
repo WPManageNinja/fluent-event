@@ -65,26 +65,97 @@ class CommunityEvents
         return FcomHelper::getCurrentUser() || FcomHelper::isPublicAccessible();
     }
 
-    // Discussion spaces whose posts the current viewer can read.
-    public static function visibleSpaceIds()
+    // Events whose post fcom's own feed would show the viewer, read through fcom's scopes so its access rules stay
+    // the record. Matched in SQL, so only what was asked for is ever loaded.
+    public static function whereVisible($query, $spaceSlug = '')
     {
-        $user = FcomHelper::getCurrentUser();
+        global $wpdb;
 
-        if (!$user) {
-            if (!FcomHelper::isPublicAccessible()) {
-                return [];
-            }
+        $feeds = FcomFeed::query()
+            ->select('fcom_posts.id')
+            ->where('content_type', self::CONTENT_TYPE)
+            ->where('status', 'published')
+            ->byUserAccess(get_current_user_id())
+            ->byActiveAuthor()
+            ->filterBySpaceSlug($spaceSlug)
+            // The post must name the event back, as eventOf() checks: a reset can hand an old post id to a new post.
+            // fcom stores meta serialized, and FeedHandler always writes event_id as an int.
+            ->whereRaw(
+                "{$wpdb->prefix}fcom_posts.meta LIKE CONCAT(?, {$wpdb->prefix}fevent_meta.object_id, ';%')",
+                ['%' . $wpdb->esc_like('s:8:"event_id";i:')]
+            );
 
-            return FcomSpace::query()->where('privacy', 'public')->pluck('id')->toArray();
-        }
+        return $query->whereIn('id', function ($query) use ($feeds) {
+            $query->select('object_id')
+                ->from('fevent_meta')
+                ->where('object_type', Meta::OBJECT_TYPE_EVENT)
+                ->where('meta_key', self::FEED_META_KEY)
+                ->whereRaw('value IN (' . $feeds->toSql() . ')', $feeds->getBindings());
+        });
+    }
 
-        $spaceIds = array_filter((array) $user->getAccessSpaceIds());
+    // fcom's global search, `events` type: the events the portal's Events page would list whose title has every
+    // word: ongoing, then upcoming (each by start), then past most recent first. $args: limit, page, space (slug), sort.
+    public static function search($searchQuery, $user, array $args)
+    {
+        $limit = max(1, (int) Arr::get($args, 'limit', 6));
+        $page = max(1, (int) Arr::get($args, 'page', 1));
+        $now = gmdate('Y-m-d H:i:s');
 
-        if (!$spaceIds) {
-            return [];
-        }
+        $events = self::whereVisible(Event::query()->with(['post']), (string) Arr::get($args, 'space'))
+            ->byStatus(Event::LIVE_STATUSES)
+            ->whereHas('post', function ($query) use ($searchQuery) {
+                global $wpdb;
+                // The title as Event::getTitleAttribute() shows it: kses can store "&" as "&amp;". "&amp;" goes last, so one
+                // pass, like strtr. CHAR() because the query builder turns every double quote into a backtick.
+                $title = "REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(post_title, '&lt;', '<'), '&gt;', '>'), '&quot;', CHAR(34)), '&#039;', CHAR(39)), '&amp;', '&')";
+                foreach ($searchQuery->terms as $term) {
+                    // Entities never change the other characters, so those parts narrow the rows on the plain column first.
+                    foreach (preg_split('/[&<>"\']+/', $term, -1, PREG_SPLIT_NO_EMPTY) as $part) {
+                        $query->where('post_title', 'LIKE', '%' . $wpdb->esc_like($part) . '%');
+                    }
+                    $query->whereRaw($title . ' LIKE ?', ['%' . $wpdb->esc_like($term) . '%']);
+                }
+            })
+            ->orderByRaw(
+                'CASE WHEN end_at < ? THEN 2 WHEN start_at <= ? THEN 0 ELSE 1 END ASC, CASE WHEN end_at >= ? THEN start_at END ASC, start_at DESC',
+                [$now, $now, $now]
+            )
+            ->orderBy('id', 'ASC')
+            ->offset(($page - 1) * $limit)
+            ->limit($limit + 1)
+            ->get()
+            ->all();
 
-        return FcomSpace::query()->whereIn('id', $spaceIds)->pluck('id')->toArray();
+        $hasMore = count($events) > $limit;
+        $events = array_slice($events, 0, $limit);
+
+        $eventSpaceIds = Meta::query()
+            ->join('fcom_posts', 'fcom_posts.id', '=', 'fevent_meta.value')
+            ->where('fevent_meta.object_type', Meta::OBJECT_TYPE_EVENT)
+            ->where('fevent_meta.meta_key', self::FEED_META_KEY)
+            ->whereIn('fevent_meta.object_id', array_map(function ($event) {
+                return (int) $event->id;
+            }, $events) ?: [0])
+            ->pluck('fcom_posts.space_id', 'fevent_meta.object_id')
+            ->toArray();
+
+        $spaces = FcomSpace::query()->whereIn('id', array_filter($eventSpaceIds) ?: [0])->get()->keyBy('id');
+
+        $items = array_map(function ($event) use ($eventSpaceIds, $spaces) {
+            $space = $spaces->get((int) Arr::get($eventSpaceIds, $event->id));
+
+            return [
+                'id'            => (int) $event->id,
+                'title'         => $event->title,
+                'slug'          => $event->post->post_name ?? '',
+                'start_at'      => $event->start_at,
+                'venue_type'    => $event->venue_type,
+                'space'         => $space ? ['title' => $space->title, 'slug' => $space->slug] : null,
+            ];
+        }, $events);
+
+        return ['items' => $items, 'has_more' => $hasMore];
     }
 
     public static function canViewFeed($feed)

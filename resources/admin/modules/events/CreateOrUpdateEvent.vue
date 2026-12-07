@@ -314,7 +314,7 @@
                         <div class="fe-form__section-rail">
                             <h2 class="fe-form__section-title">{{ $t('Venue Type') }}</h2>
                             <p class="fe-form__section-desc">
-                                {{ $t('A venue for in-person events, a link for online ones.') }}
+                                {{ $t('A venue for in-person events, a link for online ones, both for hybrid.') }}
                             </p>
                         </div>
 
@@ -327,28 +327,11 @@
                                 show-labels
                             />
 
-                            <el-form-item
-                                v-if="event.venue_type === 'online'"
-                                :label="$t('Meeting Link')"
-                                for="fe-event-meeting-link"
-                                required
-                                data-field="online_meeting_url"
-                            >
-                                <el-input
-                                    id="fe-event-meeting-link"
-                                    v-model="event.online_meeting_url"
-                                    type="url"
-                                    placeholder="https://meet.example.com/standup"
-                                />
-                                <span class="fe-form__hint">
-                                    {{ $t('Only http and https links are accepted.') }}
-                                </span>
-                            </el-form-item>
-
-                            <template v-else>
+                            <template v-if="event.venue_type !== 'online'">
                                 <el-form-item
                                     :label="$t('Venue Name')"
                                     for="fe-event-venue"
+                                    required
                                     data-field="venue"
                                 >
                                     <el-input
@@ -373,6 +356,24 @@
                                     />
                                 </el-form-item>
                             </template>
+
+                            <el-form-item
+                                v-if="event.venue_type !== 'offline'"
+                                :label="$t('Online URL')"
+                                for="fe-event-meeting-link"
+                                required
+                                data-field="online_meeting_url"
+                            >
+                                <el-input
+                                    id="fe-event-meeting-link"
+                                    v-model="event.online_meeting_url"
+                                    type="url"
+                                    placeholder="https://meet.example.com/standup"
+                                />
+                                <span class="fe-form__hint">
+                                    {{ $t('Only http and https links are accepted.') }}
+                                </span>
+                            </el-form-item>
                         </div>
                     </section>
 
@@ -490,7 +491,7 @@
 
 <script type="text/javascript">
     import dayjs from 'dayjs';
-    import { MapLocation, Picture, QuestionFilled, VideoCamera } from '@element-plus/icons-vue';
+    import { Connection, MapLocation, Picture, QuestionFilled, VideoCamera } from '@element-plus/icons-vue';
     import MarkdownEditor from '@/components/MarkdownEditor.vue';
     import ErrorState from '@/components/ErrorState.vue';
     import MediaPicker from '@/components/MediaPicker.vue';
@@ -565,6 +566,7 @@
                 return [
                     { value: 'offline', label: this.$t('In Person'), icon: MapLocation },
                     { value: 'online', label: this.$t('Online'), icon: VideoCamera },
+                    { value: 'hybrid', label: this.$t('Hybrid'), icon: Connection },
                 ];
             },
             startDisplays() {
@@ -775,10 +777,7 @@
                     successNotify: true,
                     errorNotify: true,
                     onSuccess: response => {
-                        this.$goBack({
-                            name: 'event_detail',
-                            params: { id: this.eventId || response.event.id },
-                        });
+                        this.$router.push({ name: 'event_detail', params: { id: this.eventId || response.event.id } });
                     },
                 });
             },

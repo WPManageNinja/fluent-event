@@ -9,7 +9,7 @@ import { ElementPlusResolver } from 'unplugin-vue-components/resolvers';
 
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
 
-// test.env alone does not move the clock: vitest 0.34 runs in worker threads, which only see a copy of
+// test.env alone does not move the clock: vitest runs tests in workers, which only see a copy of
 // process.env. Set here, in the main process, the zone is already UTC when the workers start.
 process.env.TZ = 'UTC';
 
@@ -29,6 +29,8 @@ export default defineConfig({
         env: { TZ: 'UTC' },
         setupFiles: ['./tests/setup.js'],
         include: ['tests/unit/**/*.spec.js'],
+        // A worker thread ignores a change to process.env.TZ; this file moves the clock to another zone.
+        poolMatchGlobs: [['**/grid-daylight-saving.spec.js', 'child_process']],
         exclude: ['**/node_modules/**', 'tests/php/**', 'tests/lint/**'],
         server: {
             deps: {

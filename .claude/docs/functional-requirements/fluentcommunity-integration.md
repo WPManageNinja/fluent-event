@@ -61,7 +61,7 @@ slug; `fluent_event/community/route_paths` can still move any single route:
   - `just_created_type_event`: finds or creates the space calendar (or the Community calendar for a
     post with no space), claims uploaded cover and
     description images, creates the event (status `private`, author = post author), writes
-    `meta.event_id` and the `fcom_feed_id` link. If the event can't be created, the post is deleted.
+    `meta.event_id` and the `fcom_feed_id` link. If the event can't be created, the post is deleted through fcom's `feed/before_deleted` and `feed/deleted` hooks, so fcom cleans up after it.
   - `update_feed_data_type_event` / `update_data`: keep the event link through edits (fcom
     rebuilds post meta); block moves to non-discussion spaces, and moves to the profile while
     fcom's global posts are off.
@@ -83,7 +83,8 @@ slug; `fluent_event/community/route_paths` can still move any single route:
 - **SpaceHandler** — `space/before_delete` parks the space calendar the way a deleted post parks
   its event: every event in it becomes a `draft` with its guests and loses its post link, and the
   calendar becomes a `draft` with no space. Nothing is deleted; an admin decides that in FluentEvent.
-  (fcom bulk-deletes the posts without per-post hooks, so `feed/before_deleted` never runs here.)
+  It parks every event up front: older fcom bulk-deletes the posts without per-post hooks, and where fcom
+  deletes post by post, each post's `feed/before_deleted` then finds no link and parks nothing twice.
 
 ## Portal UI (`resources/fcom-portal/`)
 
@@ -108,7 +109,7 @@ slug; `fluent_event/community/route_paths` can still move any single route:
 - The pages are a separate Vue + Element Plus app loaded on first visit (fcom exposes neither
   to add-ons). The card is a string template on fcom's own Vue.
 - REST, `fluent-event/v2/community/*`:
-  - `GET events` — the events list, filtered to visible posts in SQL.
+  - `GET events` — the events list, filtered in SQL to the posts fcom's own feed shows the viewer (its `Feed` scopes `byUserAccess`, `byActiveAuthor`, `filterBySpaceSlug`).
   - `POST events/{id}/register` — RSVP `going` or `not_going`; rate-limited to 10 per minute.
   - `GET editor-assets` — the WordPress editor markup for the create-event page; site administrators only.
 
@@ -139,6 +140,13 @@ slug; `fluent_event/community/route_paths` can still move any single route:
   with a capacity). Both on: a meter ("7 out of 10 going", "3 spots left"); count only: "7 going"; spots only:
   "3 spots left"; neither: nothing until it fills. Event cards follow the same rule, and an ended event shows no
   spots left.
+- **Waitlist:** `meta.waitlist` (off by default, only with a capacity) turns the full-event refusal into a
+  `waitlisted` row: the button reads **Join waitlist**, and the guest gets the waitlist email (its own switch in
+  Settings > Emails). A waitlisted guest holds no seat (no count, no meeting link, no reminders) and is refused
+  with "already on the waitlist" on registering again; a member can leave as `not_going`, a visitor's place is
+  final. A freed seat is not handed
+  over: there is no auto-promote and no hold, so the next Going or Register takes it. Only an admin moves a
+  waitlisted guest to going.
 - **Entry types:** `rsvp` (logged-in members, going / not going, up to the event's capacity; each answer shows a
   success toast with the server's message, "RSVP updated. You're going!" / "RSVP updated. You're not going."), `open`
   (a **Register** button that opens a name + email popover; a logged-in member's arrives filled in
@@ -185,6 +193,13 @@ slug; `fluent_event/community/route_paths` can still move any single route:
 - **Email:** a confirmation when a member becomes *going* and a cancellation when they move from
   *going* to *not going* (each toggled in Email Notifications, default on), plus the event
   reminders. "New event" notifications are fcom's own new-post notifications.
+- **Search:** the portal search palette has an **Events** tab (and an Events group in All) listing the
+  events the viewer could see on the Events page whose title has every word: ongoing, then upcoming (each
+  by start), then past most recent first; a space search lists that space's. While the Events menu item is on, Jump to
+  lists Events 3rd (under the menu's label). Built on fcom's `fluent_community/search/providers`
+  and the palette's `fluent_com_search_types` / `fluent_com_search_nav_pages` JS filters. Where fcom names
+  a post (notifications, emails, activity) by its title or caption, an event post with neither is
+  named by its event's title (`fluent_community/feed/human_excerpt`).
 - **FluentEvent admin:** calendars and events can be created here too, with no space or post
   linked. An event created here has no post, so the portal doesn't show it, even in a space calendar.
   The fcom logo links out: on a space calendar's page to its space, on an event card to its post.
@@ -201,5 +216,5 @@ slug; `fluent_event/community/route_paths` can still move any single route:
 
 ## Out of scope
 
-Ticketed mode, waitlists, recurring events in posts, host notifications per registration,
+Ticketed mode, recurring events in posts, host notifications per registration,
 schema.org markup.

@@ -34,7 +34,7 @@ class EventController extends Controller
             ->searchBy($request->getSafe('search', 'sanitize_text_field'))
             ->byCalendar($request->getSafe('calendar_id', 'intval'))
             ->byStatus($request->getSafe('status', 'sanitize_text_field'))
-            ->inDateRange($from, $to)
+            ->inDateRange($from, $to, $request->getSafe('timezone', 'sanitize_text_field'))
             ->byPeriod($request->getSafe('period', 'sanitize_text_field'));
 
         // As in the community calendar: only a real window of at most two months skips paging.
@@ -49,6 +49,11 @@ class EventController extends Controller
                 ? $events->paginate(EventRequest::perPage($request))
                 : $events->get()
         ];
+
+        // Left out like post_content: up to 64 KB per event, read only by the single-event endpoints (edit, clone).
+        foreach ($data['events'] as $event) {
+            $event->meta = Arr::except((array) $event->meta, ['description_md']);
+        }
 
         /**
          * The admin events list, for add-ons to append fields to each event.

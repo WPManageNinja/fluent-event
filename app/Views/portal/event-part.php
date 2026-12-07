@@ -17,16 +17,22 @@ use FluentEvent\App\Services\Icon;
     <ul class="fe-event-page__meta">
         <li class="fe-event-page__meta-item">
             <?php echo Icon::CALENDAR; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG constant ?>
-            <span><?php echo esc_html( $site_date ); ?></span>
+            <span data-fe-time="date-range" data-start="<?php echo esc_attr( $event['start_at'] ); ?>" data-end="<?php echo esc_attr( $event['end_at'] ); ?>"><?php echo esc_html( $when_date ); ?></span>
         </li>
         <li class="fe-event-page__meta-item">
             <?php echo Icon::CLOCK; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG constant ?>
-            <span><?php echo esc_html( $site_time ); ?></span>
+            <span data-fe-time="zoned-time-range" data-start="<?php echo esc_attr( $event['start_at'] ); ?>" data-end="<?php echo esc_attr( $event['end_at'] ); ?>"><?php echo esc_html( $when_time ); ?></span>
         </li>
         <li class="fe-event-page__meta-item">
             <?php echo $is_online ? Icon::VIDEO : Icon::MAP_PIN; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG constants ?>
             <span><?php echo esc_html( $location ); ?></span>
         </li>
+        <?php if ( $is_hybrid ) : ?>
+            <li class="fe-event-page__meta-item">
+                <?php echo Icon::VIDEO; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG constant ?>
+                <span><?php esc_html_e( 'Online', 'fluent-event' ); ?></span>
+            </li>
+        <?php endif; ?>
     </ul>
 <?php elseif ( 'calendar' === $fluentEventPart ) : ?>
     <div class="fe-calendar-chips fe-event-page__calendar-tag">

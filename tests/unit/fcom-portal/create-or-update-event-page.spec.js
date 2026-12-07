@@ -161,6 +161,7 @@ describe('CreateOrUpdateEventPage', () => {
     it("submits through fcom's composer and mirrors its posting state on the button", async () => {
         const { vm, props } = await createPage();
         vm.event.title = 'Friday Q&A';
+        vm.event.venue = 'Kingsway Hall';
 
         vm.submit();
         const onPosting = props.submitPost.mock.calls[0][0];
@@ -194,7 +195,15 @@ describe('CreateOrUpdateEventPage', () => {
 
         vm.event.end_date = '2026-12-31';
         vm.event.venue_type = 'online';
-        refused('An online event needs a meeting link.');
+        refused('An online or hybrid event needs an online URL.');
+
+        vm.event.venue_type = 'hybrid';
+        vm.event.online_meeting_url = 'https://meet.example.test/abc';
+        vm.event.venue = ' ';
+        refused('An in-person or hybrid event needs a venue name.');
+
+        vm.event.venue_type = 'offline';
+        refused('An in-person or hybrid event needs a venue name.');
 
         expect(props.submitPost).not.toHaveBeenCalled();
     });

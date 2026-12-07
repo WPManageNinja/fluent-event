@@ -49,6 +49,19 @@ class FeedHandler
         add_filter('fluent_community/rendering_feed_model', [$this, 'attachEvent'], 10, 2);
         add_filter('fluent_event/events_api_response', [$this, 'addFeedUrls']);
         add_filter('fluent_event/event_api_response', [$this, 'addFeedUrl']);
+        add_filter('fluent_community/feed/human_excerpt', [$this, 'eventExcerpt'], 10, 3);
+    }
+
+    // fcom names a post by its title or caption in notifications and emails; an event post may have neither.
+    public function eventExcerpt($excerpt, $feed, $length)
+    {
+        if ($excerpt !== '' || $feed->content_type !== CommunityEvents::CONTENT_TYPE) {
+            return $excerpt;
+        }
+
+        $event = CommunityEvents::eventOf($feed);
+
+        return $event ? FcomHelper::getHumanExcerpt($event->title, $length) : $excerpt;
     }
 
     // The event card is the post's content, so its caption is optional, when posting and when editing.
@@ -106,7 +119,7 @@ class FeedHandler
                 Meta::query()->create([
                     'object_type' => Meta::OBJECT_TYPE_EVENT,
                     'object_id'   => $event->id,
-                    'meta_key'    => CommunityEvents::FEED_META_KEY,
+                    'meta_key'    => CommunityEvents::FEED_META_KEY, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- own fevent_meta table, not a post meta query
                     'value'       => (int) $feed->id,
                 ]);
 
@@ -122,8 +135,10 @@ class FeedHandler
             });
         } catch (\Throwable $e) {
             // fcom saved the post before this hook. Without its event it would only render a dead card,
-            // and a second try with the same text would be refused as a duplicate.
+            // and a second try with the same text would be refused as a duplicate. fcom's hooks clean up what hangs off it.
+            do_action('fluent_community/feed/before_deleted', $feed);
             $feed->delete();
+            do_action('fluent_community/feed/deleted', $feed->id);
             throw $e;
         }
 

@@ -24,42 +24,13 @@ class CommunityEventController extends Controller
 {
     public function getEvents(Request $request)
     {
-        $spaceIds = CommunityEvents::visibleSpaceIds();
-        $withSpaceless = CommunityEvents::canViewSpacelessPosts();
-
-        if ($spaceSlug = $request->getSafe('space', 'sanitize_title')) {
-            $spaceIds = FcomSpace::query()->whereIn('id', $spaceIds)->where('slug', $spaceSlug)->pluck('id')->toArray();
-            $withSpaceless = false;
-        }
-
         $from = $request->getSafe('from', 'sanitize_text_field');
         $to = $request->getSafe('to', 'sanitize_text_field');
 
-        $query = Event::query()
-            ->with(['post'])
-            // Visibility is matched in SQL, so only what was asked for is ever loaded.
-            ->whereIn('id', function ($query) use ($spaceIds, $withSpaceless) {
-                $query->select('fevent_meta.object_id')
-                    ->from('fevent_meta')
-                    ->join('fcom_posts', 'fcom_posts.id', '=', 'fevent_meta.value')
-                    // fcom hides posts whose author is blocked, pending or deactivated.
-                    ->join('fcom_xprofile', 'fcom_xprofile.user_id', '=', 'fcom_posts.user_id')
-                    ->where('fevent_meta.object_type', Meta::OBJECT_TYPE_EVENT)
-                    ->where('fevent_meta.meta_key', CommunityEvents::FEED_META_KEY)
-                    ->where('fcom_posts.content_type', CommunityEvents::CONTENT_TYPE)
-                    ->where('fcom_posts.status', 'published')
-                    ->where('fcom_xprofile.status', 'active')
-                    ->where(function ($query) use ($spaceIds, $withSpaceless) {
-                        $query->whereIn('fcom_posts.space_id', $spaceIds);
-
-                        if ($withSpaceless) {
-                            $query->orWhereNull('fcom_posts.space_id');
-                        }
-                    });
-            })
+        $query = CommunityEvents::whereVisible(Event::query()->with(['post']), $request->getSafe('space', 'sanitize_title'))
             ->byStatus(Event::LIVE_STATUSES)
             ->searchBy($request->getSafe('search', 'sanitize_text_field'))
-            ->inDateRange($from, $to)
+            ->inDateRange($from, $to, $request->getSafe('timezone', 'sanitize_text_field'))
             ->byPeriod($request->getSafe('scope', 'sanitize_text_field', 'upcoming'));
 
         // The calendar takes its whole date window at once, as the admin grid does. Only a real window of at
@@ -252,23 +223,11 @@ class CommunityEventController extends Controller
         // Validate first, so bad input fails alike for every email.
         $this->validate($data, Arr::only(GuestRequest::RULES, ['name', 'email']), GuestRequest::messages());
 
-        $guest = RegistrationService::guestByEmail($event, $data['email']);
+        $registered = RegistrationService::registerVisitor($event, $data, ['source' => 'fluent_community', 'source_id' => (int) $feed->id]);
 
-        // A repeated email is refused with nothing saved, unless its row said not going and has no account: that comes
-        // back on.
-        if ($guest && ($refusal = RegistrationService::visitorRefusal($guest))) {
-            return self::refused($refusal);
+        if (in_array($registered, ['already_registered', 'cancelled', 'waitlisted'], true)) {
+            return self::refused($registered);
         }
-
-        if (!$guest) {
-            $this->validate(
-                $data,
-                Arr::only(GuestRequest::createRules($event->id), ['name', 'email']),
-                GuestRequest::messages()
-            );
-        }
-
-        $registered = RegistrationService::registerVisitor($event, $data, ['source' => 'fluent_community', 'source_id' => (int) $feed->id], $guest);
 
         if (is_string($registered)) {
             return $this->sendError(['message' => $registered], 422);

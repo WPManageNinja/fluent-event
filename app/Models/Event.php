@@ -15,7 +15,9 @@ class Event extends Model
 
     const STATUSES = 'public,unlisted,private,draft';
     const LIVE_STATUSES = ['public', 'unlisted', 'private'];
-    const VENUE_TYPES = 'offline,online';
+    const VENUE_TYPES = 'offline,online,hybrid';
+    const ONLINE_VENUE_TYPES = ['online', 'hybrid'];
+    const OFFLINE_VENUE_TYPES = ['offline', 'hybrid'];
     const ENTRY_TYPES = 'rsvp,open,none';
     const SEAT_STATUSES = ['going', 'checked_in'];
     // A guest who holds a seat or waits for one: they can't register again, and can leave.
@@ -80,6 +82,25 @@ class Event extends Model
     public static function venueMaxLength()
     {
         return min(255, max(1, (int) apply_filters('fluent_event/event_venue_max_length', 100)));
+    }
+
+    public static function locationLabel($venueType, $venue)
+    {
+        if ($venueType === 'online') {
+            return __('Online', 'fluent-event');
+        }
+
+        if ($venueType === 'hybrid') {
+            /* translators: %s: the venue name */
+            return $venue ? sprintf(__('%s · Online', 'fluent-event'), $venue) : __('Hybrid', 'fluent-event');
+        }
+
+        return $venue ?: __('In person', 'fluent-event');
+    }
+
+    public static function descriptionMaxLength()
+    {
+        return max(1, (int) apply_filters('fluent_event/event_description_max_length', 65535));
     }
 
     public static function postStatusFor($status)
@@ -166,15 +187,17 @@ class Event extends Model
         return $query;
     }
 
-    // Days are the site's days, the clock every list shows (start_at_site).
-    public function scopeInDateRange($query, $from, $to)
+    // Days in the viewer's timezone, the clock every list and grid shows; the site's when none is given.
+    public function scopeInDateRange($query, $from, $to, $timezone = '')
     {
+        $timezone = DateTimeHelper::getValidatedTimeZone($timezone ?: wp_timezone_string());
+
         if (DateTimeHelper::isDate($from)) {
-            $query->where('end_at', '>=', DateTimeHelper::convertToUtc($from . ' 00:00:00', wp_timezone_string()));
+            $query->where('end_at', '>=', DateTimeHelper::convertToUtc($from . ' 00:00:00', $timezone));
         }
 
         if (DateTimeHelper::isDate($to)) {
-            $query->where('start_at', '<=', DateTimeHelper::convertToUtc($to . ' 23:59:59', wp_timezone_string()));
+            $query->where('start_at', '<=', DateTimeHelper::convertToUtc($to . ' 23:59:59', $timezone));
         }
 
         return $query;
