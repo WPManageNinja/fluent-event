@@ -174,14 +174,13 @@
 
 <script>
 import { ArrowLeft, Calendar, Clock, MapLocation, Ticket, VideoCamera } from '../element';
-import { communityApi, eventsApi, dateFormat, eventPhase, googleCalendarLink, guestCountLabel, hasEventActions, hasSpotsLeft, isSeated, saveIcs, setPageTitle, spotsLeftLabel, timeFormat } from '../utils';
+import { communityApi, dayjs, eventsApi, dateFormat, eventPhase, googleCalendarLink, guestCountLabel, hasEventActions, hasSpotsLeft, isSeated, saveIcs, setPageTitle, spotsLeftLabel, timeFormat } from '../utils';
 import { browserClock, browserZone, lastDay } from '@/utils/date';
 import { padPart, startCountdown } from '@/utils/countdown';
 import { APPLE, GOOGLE } from '../icons';
 import EventActions from '../EventActions';
 import EventMenu from '../EventMenu';
 
-const dayjs = (value) => window.dayjs(value);
 const utc = (value) => window.dayjs.utc(value);
 
 // The event on its own page, inside its space or at the portal's top level when community-wide,

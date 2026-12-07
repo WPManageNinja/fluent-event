@@ -612,4 +612,32 @@ describe('localizeTimes', () => {
         const same = render('<span data-fe-time="own" data-start="2026-10-19 21:00:00" data-end="2026-10-19 22:00:00" data-local-start="2026-10-19 21:00:00" data-local-end="2026-10-19 22:00:00" hidden>x</span>');
         expect(same.hidden).toBe(true);
     });
+
+    it("writes the site language's month names and AM/PM, as the server printed them", () => {
+        window.fluentEventTimes.date_names = {
+            months: ['يناير', 'فبراير', 'مارس', 'أبريل', 'ماي', 'يونيو', 'يوليوز', 'غشت', 'شتنبر', 'أكتوبر', 'نونبر', 'دجنبر'],
+            monthsShort: ['ينا', 'فبر', 'مار', 'أبر', 'ماي', 'يون', 'يول', 'غشت', 'شتن', 'أكت', 'نون', 'دجن'],
+            weekdays: ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
+            weekdaysShort: ['أحد', 'إثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'],
+            meridiem: { am: 'ص', pm: 'م', AM: 'صباحًا', PM: 'مساءً' },
+        };
+
+        expect(render('<span data-fe-time="time-range" data-start="2026-10-20 09:00:00" data-end="2026-10-20 21:00:00"></span>').textContent)
+            .toBe('9:00 صباحًا – 9:00 مساءً');
+        expect(render('<span data-fe-time="month" data-start="2026-10-20 09:00:00"></span>').textContent).toBe('أكت');
+
+        window.fluentEventTimes.date_format = 'MMMM Do, YYYY';
+        expect(render('<span data-fe-time="date" data-start="2026-10-20 09:00:00"></span>').textContent).toBe('أكتوبر 20th, 2026');
+    });
+
+    it('declines a month written after its day where the site language does, as wp_date() does', () => {
+        const months = ['styczeń', 'luty', 'marzec', 'kwiecień', 'maj', 'czerwiec', 'lipiec', 'sierpień', 'wrzesień', 'październik', 'listopad', 'grudzień'];
+        const monthsGenitive = ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'];
+        window.fluentEventTimes = { date_format: 'D MMMM YYYY', time_format: 'H:mm', date_names: { months, monthsGenitive, meridiem: {} } };
+
+        expect(render('<span data-fe-time="date" data-start="2026-10-20 09:00:00"></span>').textContent).toBe('20 października 2026');
+
+        window.fluentEventTimes.date_format = 'MMMM YYYY';
+        expect(render('<span data-fe-time="date" data-start="2026-10-20 09:00:00"></span>').textContent).toBe('październik 2026');
+    });
 });

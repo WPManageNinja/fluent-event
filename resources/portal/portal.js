@@ -5,12 +5,16 @@
 
 import dayjs from 'dayjs';
 import { padPart, startCountdown } from '@/utils/countdown';
-import { browserClock, browserZone, lastDay } from '@/utils/date';
+import { browserClock, browserZone, lastDay, wpDateLocale } from '@/utils/date';
 
 // Every time the server printed in the site's formats, rewritten in the viewer's timezone. The shapes match
 // DateTimeHelper's dateRange(), timeRange() and dateTimeRange(), and eventRow()'s time_range.
 export function localizeTimes(root = document) {
-    const { date_format: dateFormat = 'MMM D, YYYY', time_format: timeFormat = 'h:mm A' } = window.fluentEventTimes || {};
+    const { date_format: dateFormat = 'MMM D, YYYY', time_format: timeFormat = 'h:mm A', date_names: names } = window.fluentEventTimes || {};
+
+    if (names) {
+        dayjs.locale({ ...wpDateLocale(dayjs.Ls.en, names), name: 'fluent-event-site' });
+    }
 
     root.querySelectorAll('[data-fe-time]').forEach((element) => {
         const start = browserClock(element.dataset.start);

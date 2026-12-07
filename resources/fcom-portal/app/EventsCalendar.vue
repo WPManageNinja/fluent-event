@@ -166,7 +166,7 @@
 import { ArrowLeft, ArrowRight } from '../element';
 import SegmentedSwitch from '@/components/SegmentedSwitch.vue';
 import { browserClock, browserZone, DAY_MS, lastDay, toDayKey, toUtcDay } from '@/utils/date';
-import { timeFormat } from '../utils';
+import { dayjs, timeFormat } from '../utils';
 
 // Month / week / day grid, after the admin EventsGrid; dates come from fcom's own dayjs.
 export default {
@@ -283,9 +283,7 @@ export default {
     },
     methods: {
         browserClock,
-        dayjs(value) {
-            return window.dayjs(value);
-        },
+        dayjs,
         entriesFor(day) {
             return this.entriesByDay[day] || [];
         },
