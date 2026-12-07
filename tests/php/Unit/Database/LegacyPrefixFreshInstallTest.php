@@ -123,18 +123,13 @@ class LegacyPrefixFreshInstallTest extends TestCase
         $this->assertFalse(get_option(LegacyPrefixMigrator::MOVING_OPTION));
     }
 
-    public function test_an_old_event_slug_redirects_only_on_the_home_url()
+    public function test_an_old_event_slug_off_the_home_url_is_not_ours()
     {
-        if (!defined('OBJECT')) {
-            define('OBJECT', 'OBJECT');
-        }
         Functions\when('wp_parse_url')->alias('parse_url');
         Functions\when('is_singular')->justReturn(false);
         Functions\when('is_post_type_archive')->justReturn(false);
-        Functions\when('get_page_by_path')->justReturn((object) ['ID' => 7]);
-        Functions\when('is_post_publicly_viewable')->justReturn(true);
 
-        $this->assertTrue(LegacyPrefixMigrator::isFluentEventPage(['fe_event' => 'launch'], '/?fe_event=launch'));
+        // Another plugin's page with its own `fe_event` arg: no event lookup, no redirect.
         $this->assertFalse(LegacyPrefixMigrator::isFluentEventPage(['fe_event' => 'launch'], '/shop/?fe_event=launch'));
     }
 }

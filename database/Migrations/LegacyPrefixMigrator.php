@@ -2,6 +2,8 @@
 
 namespace FluentEvent\Database\Migrations;
 
+use FluentEvent\App\Models\Event;
+
 /**
  * Moves a site from the old `fe_` names to the `fevent` prefix: the tables, the two options,
  * the event posts' post type, saved block templates and menu items.
@@ -111,13 +113,19 @@ class LegacyPrefixMigrator
         }
 
         // A plain-permalink event link, always on the home URL: WordPress no longer knows the `fe_event` var, so it
-        // resolved some other page. Viewable events only, so the redirect can't tell a visitor a draft's slug exists.
+        // resolved some other page. Only an event its page would show, so the redirect can't confirm a hidden slug.
         $atHome = untrailingslashit((string) wp_parse_url($requestUri, PHP_URL_PATH)) === untrailingslashit((string) wp_parse_url(home_url('/'), PHP_URL_PATH));
-        $event = $atHome && isset($query['fe_event']) && is_string($query['fe_event']) && $query['fe_event'] !== ''
-            ? get_page_by_path($query['fe_event'], OBJECT, self::NEW_POST_TYPE)
-            : null;
+        $slug = $atHome && isset($query['fe_event']) && is_string($query['fe_event']) ? sanitize_title($query['fe_event']) : '';
 
-        if ($event && is_post_publicly_viewable($event)) {
+        if ($slug !== '' && Event::query()
+            ->byStatus(['public', 'unlisted'])
+            ->whereHas('calendar', function ($query) {
+                $query->byStatus('public');
+            })
+            ->whereHas('post', function ($query) use ($slug) {
+                $query->where('post_name', $slug);
+            })
+            ->exists()) {
             return true;
         }
 
