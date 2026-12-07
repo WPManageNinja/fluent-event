@@ -238,6 +238,20 @@ class CalendarLandingPageTest extends IntegrationTestCase
 
             $_GET = ['span' => 'day'];
             $this->assertTrue($handler->robots([])['noindex']);
+
+            // A list placed through a synced pattern, nested in another one, is found too.
+            $inner = wp_insert_post(['post_type' => 'wp_block', 'post_status' => 'publish', 'post_title' => 'Zebra events', 'post_content' => '<!-- wp:fluent-event/events /-->']);
+            $outer = wp_insert_post(['post_type' => 'wp_block', 'post_status' => 'publish', 'post_title' => 'Zebra wrapper', 'post_content' => '<!-- wp:group --><div class="wp-block-group"><!-- wp:block {"ref":' . $inner . '} /--></div><!-- /wp:group -->']);
+            $patternPage = wp_insert_post(['post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Zebra pattern page', 'post_content' => '<!-- wp:block {"ref":' . $outer . '} /-->']);
+            $GLOBALS['wp_the_query'] = $GLOBALS['wp_query'] = new \WP_Query(['page_id' => $patternPage]);
+            $GLOBALS['post'] = get_post($patternPage);
+
+            $_GET = ['view' => 'calendar', 'date' => '2031-01-03'];
+            $this->assertTrue($handler->robots([])['noindex']);
+
+            // A pattern that holds no list leaves a page indexed, and one that includes itself ends.
+            wp_update_post(['ID' => $inner, 'post_content' => '<!-- wp:block {"ref":' . $outer . '} /-->']);
+            $this->assertArrayNotHasKey('noindex', $handler->robots([]));
         } finally {
             unset($GLOBALS['post']);
             $added && remove_shortcode('fluent_events');

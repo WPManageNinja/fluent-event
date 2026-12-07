@@ -242,12 +242,39 @@ class FrontEndHandler
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only checks whether the link names a calendar date or span.
         $calendarState = isset($_GET['date']) || isset($_GET['span']);
 
-        if ($calendarState && (is_post_type_archive(EventPost::POST_TYPE)
-            || ($post && (has_shortcode($post->post_content, 'fluent_events') || has_block('fluent-event/events', $post))))) {
+        if ($calendarState && (is_post_type_archive(EventPost::POST_TYPE) || ($post && static::listsEvents($post->post_content)))) {
             $robots['noindex'] = true;
         }
 
         return $robots;
+    }
+
+    // has_block() reads only the page itself; a synced pattern's blocks live in their own wp_block post.
+    protected static function listsEvents($content, array $seen = [])
+    {
+        if (has_shortcode($content, 'fluent_events') || has_block('fluent-event/events', $content)) {
+            return true;
+        }
+
+        $blocks = parse_blocks($content);
+
+        while ($block = array_shift($blocks)) {
+            $blocks = array_merge($blocks, $block['innerBlocks']);
+            $ref = (int) ($block['attrs']['ref'] ?? 0);
+
+            if ($block['blockName'] !== 'core/block' || !$ref || isset($seen[$ref])) {
+                continue;
+            }
+
+            $seen[$ref] = true;
+            $pattern = get_post($ref);
+
+            if ($pattern && $pattern->post_type === 'wp_block' && static::listsEvents($pattern->post_content, $seen)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     // "Edit Event" in the toolbar opens the plugin's editor, as FluentCart's "Edit Product" does; WordPress has no editor for events.
