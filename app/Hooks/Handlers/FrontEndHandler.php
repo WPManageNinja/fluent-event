@@ -469,7 +469,29 @@ class FrontEndHandler
         $view = in_array($view, self::VIEWS, true) ? $view : $defaultView;
         $filter = in_array($filter, self::FILTERS, true) ? $filter : $defaultFilter;
         $span = in_array($span, self::SPANS, true) ? $span : 'month';
-        $date = DateTimeHelper::isDate($date) ? $date : '';
+        $events = Event::query()
+            ->with(['post' => function ($query) {
+                $query->select(['ID', 'post_title', 'post_name']);
+            }])
+            ->whereIn('calendar_id', $calendarIds)
+            ->byStatus('public')
+            ->searchBy($search);
+
+        if ($view === 'calendar') {
+            $zone = $this->viewerZone();
+            $today = date_create_immutable('today', $zone);
+            $firstStart = (clone $events)->min('start_at');
+            $lastEnd = (clone $events)->max('end_at');
+            // Two years either side of today, stretched to the first and last event: an endless date space is a crawler trap.
+            $window = [
+                min($today->modify('-2 years')->format('Y-m-d'), $firstStart ? wp_date('Y-m-d', strtotime($firstStart . ' UTC'), $zone) : $today->format('Y-m-d')),
+                max($today->modify('+2 years')->format('Y-m-d'), $lastEnd ? wp_date('Y-m-d', strtotime($lastEnd . ' UTC'), $zone) : $today->format('Y-m-d')),
+            ];
+            $date = DateTimeHelper::isDate($date) && $date >= $window[0] && $date <= $window[1] ? $date : '';
+        } else {
+            $date = '';
+        }
+
         $pageId = (int) get_queried_object_id();
         $isArchive = is_post_type_archive(EventPost::POST_TYPE);
         $url = $pageId ? (string) get_permalink($pageId) : ($isArchive ? (string) get_post_type_archive_link(EventPost::POST_TYPE) : home_url('/'));
@@ -487,14 +509,6 @@ class FrontEndHandler
             'page_id'   => get_option('permalink_structure') ? '' : (string) $pageId,
             'post_type' => get_option('permalink_structure') || !$isArchive ? '' : EventPost::POST_TYPE,
         ]) + array_fill_keys($keepEmpty, '');
-
-        $events = Event::query()
-            ->with(['post' => function ($query) {
-                $query->select(['ID', 'post_title', 'post_name']);
-            }])
-            ->whereIn('calendar_id', $calendarIds)
-            ->byStatus('public')
-            ->searchBy($search);
 
         $calendarsById = $calendars->keyBy('id');
         $chips = [];
@@ -529,7 +543,7 @@ class FrontEndHandler
         ];
 
         if ($view === 'calendar') {
-            $data['grid'] = $this->calendarGrid($span, $date ?: wp_date('Y-m-d', null, $this->viewerZone()), $events, $calendarsById);
+            $data['grid'] = $this->calendarGrid($span, $date ?: $today->format('Y-m-d'), $events, $calendarsById, $window);
         } else {
             $paginator = $events
                 ->byPeriod($filter === 'all' ? '' : $filter)
@@ -648,7 +662,7 @@ class FrontEndHandler
 
     // The calendar view, laid out like the admin's: a month of whole weeks, or a week or a day of hours. An event
     // shows on every day it covers, in its calendar's colour; days are the visitor's days, as in every list.
-    protected function calendarGrid($span, $date, $events, $calendarsById)
+    protected function calendarGrid($span, $date, $events, $calendarsById, array $window)
     {
         global $wp_locale;
 
@@ -721,12 +735,16 @@ class FrontEndHandler
             $hours[] = $hour ? wp_date($hourFormat, gmmktime($hour, 0, 0, 1, 1, 2000), new \DateTimeZone('UTC')) : '';
         }
 
+        // Previous and Next stop at the window's edges, and never point past them.
+        $first = ($span === 'month' ? $anchor : $from)->format('Y-m-d');
+        $last = ($span === 'month' ? $anchor->modify('last day of this month') : $to)->format('Y-m-d');
+
         return [
             'span'  => $span,
             'zone'  => $zone->getName(),
             'label' => $label,
-            'prev'  => $anchor->modify('-1 ' . $span)->format('Y-m-d'),
-            'next'  => $anchor->modify('+1 ' . $span)->format('Y-m-d'),
+            'prev'  => $first > $window[0] ? max($anchor->modify('-1 ' . $span)->format('Y-m-d'), $window[0]) : '',
+            'next'  => $last < $window[1] ? min($anchor->modify('+1 ' . $span)->format('Y-m-d'), $window[1]) : '',
             'days'  => $days,
             'hours' => $span === 'month' ? [] : $hours,
         ];
