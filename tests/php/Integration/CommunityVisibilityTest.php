@@ -174,6 +174,57 @@ class CommunityVisibilityTest extends IntegrationTestCase
         $this->assertContains($global->id, $this->listedEventIds());
     }
 
+    public function test_a_member_of_no_space_lists_and_searches_public_space_and_community_wide_events()
+    {
+        $global = $this->spaceEvent(null, 'community-wide');
+        $this->actAs($this->createUser('subscriber'));
+
+        foreach ([$this->listedEventIds(), $this->searchedEventIds()] as $ids) {
+            $this->assertContains($this->events['public']->id, $ids);
+            $this->assertContains($global->id, $ids);
+            $this->assertNotContains($this->events['private']->id, $ids);
+            $this->assertNotContains($this->events['secret']->id, $ids);
+            $this->assertNotContains($this->events['private_joined']->id, $ids);
+        }
+    }
+
+    // As in fcom's feed, an author keeps seeing their own post in a space they are not (or no longer) a member of.
+    public function test_an_author_outside_a_private_space_still_lists_their_own_event_there_only()
+    {
+        $authorId = (int) FcomFeed::query()->find(CommunityEvents::feedIdOf($this->events['private']))->user_id;
+        $this->actAs($authorId);
+
+        $listed = $this->listedEventIds();
+
+        $this->assertContains($this->events['private']->id, $listed);
+        $this->assertNotContains($this->events['secret']->id, $listed);
+        $this->assertNotContains($this->events['private_joined']->id, $listed);
+    }
+
+    public function test_search_follows_the_same_space_access_as_the_list()
+    {
+        $searched = $this->searchedEventIds();
+
+        $this->assertContains($this->events['public']->id, $searched);
+        $this->assertContains($this->events['private_joined']->id, $searched);
+        $this->assertNotContains($this->events['private']->id, $searched);
+        $this->assertNotContains($this->events['secret']->id, $searched);
+
+        $this->setPortalAccess('public');
+        $this->actAs(0);
+        $this->assertSame([$this->events['public']->id], $this->searchedEventIds());
+    }
+
+    public function test_filtering_by_a_space_the_member_cannot_read_lists_nothing()
+    {
+        foreach (['private', 'secret'] as $key) {
+            $slug = $this->wpdb->get_var($this->wpdb->prepare("SELECT slug FROM {$this->table('fcom_spaces')} WHERE id = %d", $this->spaces[$key]));
+
+            $this->assertSame([], $this->listedEventIds(['space' => $slug]));
+            $this->assertSame([], array_column(CommunityEvents::search((object) ['terms' => [$this->token]], null, ['limit' => 50, 'space' => $slug])['items'], 'id'));
+        }
+    }
+
     public function test_the_event_page_finds_a_community_wide_event_only_without_a_space_in_its_url()
     {
         $global = $this->spaceEvent(null, 'community-wide');
@@ -197,6 +248,13 @@ class CommunityVisibilityTest extends IntegrationTestCase
     private function listedEventIds(array $params = [])
     {
         return array_map('intval', array_column($this->listed($params), 'id'));
+    }
+
+    private function searchedEventIds()
+    {
+        $items = CommunityEvents::search((object) ['terms' => [$this->token]], null, ['limit' => 50])['items'];
+
+        return array_map('intval', array_column($items, 'id'));
     }
 
     private function setPortalAccess($level)
