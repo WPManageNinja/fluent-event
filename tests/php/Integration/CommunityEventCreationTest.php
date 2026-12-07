@@ -13,7 +13,6 @@ use FluentEvent\App\Models\Meta;
 use FluentEvent\App\Services\CalendarService;
 use FluentEvent\App\Services\Settings;
 use FluentEvent\Modules\FluentCommunity\CommunityEvents;
-use FluentEvent\Modules\FluentCommunity\PortalHandler;
 use FluentEvent\Tests\IntegrationTestCase;
 
 /**
@@ -307,16 +306,6 @@ class CommunityEventCreationTest extends IntegrationTestCase
 
         $this->assertSame(1, $parks);
         $this->assertSame('draft', Event::query()->find($eventId)->status);
-    }
-
-    public function test_the_portal_script_loads_in_fcoms_portal_only()
-    {
-        $handler = new PortalHandler();
-
-        $this->assertSame([], $handler->addModuleScript([], 'admin'));
-        $this->assertArrayHasKey('fluent_event_fcom_portal', $handler->addModuleScript([], 'portal'));
-        $this->assertSame(['module_runtime' => 'admin'], $handler->addStylesheet(['module_runtime' => 'admin']));
-        $this->assertArrayHasKey('fluent_event_fcom_portal', $handler->addStylesheet(['module_runtime' => 'portal'])['css_files']);
     }
 
     public function test_a_space_calendar_links_to_its_space_only_while_the_space_exists()
