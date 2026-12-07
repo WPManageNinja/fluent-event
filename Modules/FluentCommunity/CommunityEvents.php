@@ -65,58 +65,32 @@ class CommunityEvents
         return FcomHelper::getCurrentUser() || FcomHelper::isPublicAccessible();
     }
 
-    // Discussion spaces whose posts the current viewer can read.
-    public static function visibleSpaceIds()
-    {
-        $user = FcomHelper::getCurrentUser();
-
-        if (!$user) {
-            if (!FcomHelper::isPublicAccessible()) {
-                return [];
-            }
-
-            return FcomSpace::query()->where('privacy', 'public')->pluck('id')->toArray();
-        }
-
-        $spaceIds = array_filter((array) $user->getAccessSpaceIds());
-
-        if (!$spaceIds) {
-            return [];
-        }
-
-        return FcomSpace::query()->whereIn('id', $spaceIds)->pluck('id')->toArray();
-    }
-
-    // Events whose post the viewer can read: published, by an active author, in one of $spaceIds (or in none).
-    // Matched in SQL, so only what was asked for is ever loaded.
-    public static function whereVisible($query, array $spaceIds, $withSpaceless)
+    // Events whose post fcom's own feed would show the viewer, read through fcom's scopes so its access rules stay
+    // the record. Matched in SQL, so only what was asked for is ever loaded.
+    public static function whereVisible($query, $spaceSlug = '')
     {
         global $wpdb;
 
-        return $query->whereIn('id', function ($query) use ($spaceIds, $withSpaceless, $wpdb) {
-            $query->select('fevent_meta.object_id')
-                ->from('fevent_meta')
-                ->join('fcom_posts', 'fcom_posts.id', '=', 'fevent_meta.value')
-                // fcom hides posts whose author is blocked, pending or deactivated.
-                ->join('fcom_xprofile', 'fcom_xprofile.user_id', '=', 'fcom_posts.user_id')
-                ->where('fevent_meta.object_type', Meta::OBJECT_TYPE_EVENT)
-                ->where('fevent_meta.meta_key', self::FEED_META_KEY)
-                ->where('fcom_posts.content_type', self::CONTENT_TYPE)
-                ->where('fcom_posts.status', 'published')
-                ->where('fcom_xprofile.status', 'active')
-                // The post must name the event back, as eventOf() checks: a reset can hand an old post id to a new post.
-                // fcom stores meta serialized, and FeedHandler always writes event_id as an int.
-                ->whereRaw(
-                    "{$wpdb->prefix}fcom_posts.meta LIKE CONCAT(?, {$wpdb->prefix}fevent_meta.object_id, ';%')",
-                    ['%' . $wpdb->esc_like('s:8:"event_id";i:')]
-                )
-                ->where(function ($query) use ($spaceIds, $withSpaceless) {
-                    $query->whereIn('fcom_posts.space_id', $spaceIds);
+        $feeds = FcomFeed::query()
+            ->select('fcom_posts.id')
+            ->where('content_type', self::CONTENT_TYPE)
+            ->where('status', 'published')
+            ->byUserAccess(get_current_user_id())
+            ->byActiveAuthor()
+            ->filterBySpaceSlug($spaceSlug)
+            // The post must name the event back, as eventOf() checks: a reset can hand an old post id to a new post.
+            // fcom stores meta serialized, and FeedHandler always writes event_id as an int.
+            ->whereRaw(
+                "{$wpdb->prefix}fcom_posts.meta LIKE CONCAT(?, {$wpdb->prefix}fevent_meta.object_id, ';%')",
+                ['%' . $wpdb->esc_like('s:8:"event_id";i:')]
+            );
 
-                    if ($withSpaceless) {
-                        $query->orWhereNull('fcom_posts.space_id');
-                    }
-                });
+        return $query->whereIn('id', function ($query) use ($feeds) {
+            $query->select('object_id')
+                ->from('fevent_meta')
+                ->where('object_type', Meta::OBJECT_TYPE_EVENT)
+                ->where('meta_key', self::FEED_META_KEY)
+                ->whereRaw('value IN (' . $feeds->toSql() . ')', $feeds->getBindings());
         });
     }
 
@@ -124,19 +98,11 @@ class CommunityEvents
     // word: ongoing, then upcoming (each by start), then past most recent first. $args: limit, page, space (slug), sort.
     public static function search($searchQuery, $user, array $args)
     {
-        $spaceIds = self::visibleSpaceIds();
-        $withSpaceless = self::canViewSpacelessPosts();
-
-        if ($spaceSlug = Arr::get($args, 'space')) {
-            $spaceIds = FcomSpace::query()->whereIn('id', $spaceIds)->where('slug', $spaceSlug)->pluck('id')->toArray();
-            $withSpaceless = false;
-        }
-
         $limit = max(1, (int) Arr::get($args, 'limit', 6));
         $page = max(1, (int) Arr::get($args, 'page', 1));
         $now = gmdate('Y-m-d H:i:s');
 
-        $events = self::whereVisible(Event::query()->with(['post']), $spaceIds, $withSpaceless)
+        $events = self::whereVisible(Event::query()->with(['post']), (string) Arr::get($args, 'space'))
             ->byStatus(Event::LIVE_STATUSES)
             ->whereHas('post', function ($query) use ($searchQuery) {
                 global $wpdb;
