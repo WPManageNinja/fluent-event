@@ -2,8 +2,6 @@
 
 namespace FluentEvent\Database\Migrations;
 
-use FluentEvent\App\Hooks\Handlers\ActivationHandler;
-
 /**
  * Moves a site from the old `fe_` names to the `fevent` prefix: the tables, the two options,
  * the event posts' post type, saved block templates and menu items.
@@ -20,7 +18,7 @@ use FluentEvent\App\Hooks\Handlers\ActivationHandler;
  * `?fe_calendar=`, `?fe_search=` or `?post_type=fe_event` link to an event or an events page is
  * redirected to the same URL with the new names.
  *
- * A site that never ran the old FluentEvent (no db version, no events table with our columns) is marked done untouched.
+ * A site with no old table of ours (matched by its columns) is marked done untouched.
  */
 class LegacyPrefixMigrator
 {
@@ -31,6 +29,17 @@ class LegacyPrefixMigrator
     const RETRY_DELAY = 10 * MINUTE_IN_SECONDS;
 
     const TABLES = ['event_details', 'ticket_types', 'guests', 'calendars', 'notifications', 'notification_users', 'meta'];
+
+    // Each old table's own columns, unchanged from the first schema to the rename.
+    const OLD_COLUMNS = [
+        'event_details'      => ['post_id', 'calendar_id', 'parent_event_id', 'start_at', 'end_at', 'venue_type'],
+        'ticket_types'       => ['event_id', 'tier', 'slot', 'sold', 'min_per_reg', 'max_per_reg'],
+        'guests'             => ['event_id', 'ticket_type_id', 'group_id', 'is_buyer', 'hash', 'payment_status'],
+        'calendars'          => ['title', 'slug', 'description', 'created_by'],
+        'notifications'      => ['user_id', 'action', 'object_type', 'object_id', 'title', 'content', 'route'],
+        'notification_users' => ['user_id', 'object_type', 'object_id', 'notification_type', 'is_read'],
+        'meta'               => ['object_type', 'object_id', 'meta_key', 'value'],
+    ];
 
     const OLD_SETTINGS_OPTION = 'fe_settings';
 
@@ -201,8 +210,7 @@ class LegacyPrefixMigrator
             return true;
         }
 
-        // Only a site that ran the old FluentEvent moves: on a fresh install, `fe_settings` or a `wp_fe_*`
-        // table is another plugin's. The new events table means an older build's move stopped partway.
+        // Only a site that ran the old FluentEvent moves: elsewhere `fe_settings` or a `wp_fe_*` table is another plugin's.
         if (!self::wasInstalled()) {
             update_option(self::DONE_OPTION, 1, true);
 
@@ -324,17 +332,23 @@ class LegacyPrefixMigrator
         wp_cache_flush();
     }
 
+    // Only an old table left behind proves the old names were ours: the db version and the new tables also exist
+    // on a WordPress.org install, which has no migrator, and 1.0.x wrote no db version.
     protected static function wasInstalled()
     {
         global $wpdb;
 
-        return get_option(ActivationHandler::DB_VERSION_OPTION)
-            || self::isOldEventsTable($wpdb->prefix . 'fe_event_details')
-            || self::tableExists($wpdb->prefix . 'fevent_event_details');
+        foreach (self::OLD_COLUMNS as $table => $columns) {
+            if (self::isOldTable($wpdb->prefix . 'fe_' . $table, $columns)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
-    // 1.0.x wrote no db version, so its events table is the proof; matched by columns, as another plugin may own the name.
-    protected static function isOldEventsTable($table)
+    // Matched by columns, as another plugin may own the name.
+    protected static function isOldTable($table, $columns)
     {
         global $wpdb;
 
@@ -344,8 +358,8 @@ class LegacyPrefixMigrator
 
         $suppressed = $wpdb->suppress_errors(true);
         // Fails unless every column is there. LIMIT 0 reads no rows, and unlike SHOW COLUMNS it also runs on SQLite.
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is fixed
-        $ours = $wpdb->query("SELECT post_id, calendar_id, parent_event_id, start_at, end_at, venue_type FROM `$table` LIMIT 0") !== false;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table and column names are fixed
+        $ours = $wpdb->query('SELECT ' . implode(', ', $columns) . " FROM `$table` LIMIT 0") !== false;
         $wpdb->suppress_errors($suppressed);
 
         return $ours;
