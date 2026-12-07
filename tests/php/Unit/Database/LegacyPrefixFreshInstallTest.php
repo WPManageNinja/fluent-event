@@ -63,4 +63,26 @@ class LegacyPrefixFreshInstallTest extends TestCase
         $this->assertFalse(get_option('fevent_settings'));
         $this->assertSame([], LegacyPrefixMigrator::legacySettingsFallback([]), 'Settings reads must not fall back to the other plugin\'s option.');
     }
+
+    public function test_an_fe_event_details_table_counts_as_ours_only_with_our_columns()
+    {
+        global $wpdb;
+        $wpdb = Mockery::mock('wpdb');
+        $wpdb->prefix = 'wptest_';
+        $wpdb->shouldReceive('esc_like')->andReturnUsing(function ($text) {
+            return $text;
+        });
+        $wpdb->shouldReceive('prepare')->andReturnUsing(function ($query, $table) {
+            return $table;
+        });
+        $wpdb->shouldReceive('get_var')->andReturnUsing(function ($table) {
+            return $table === 'wptest_fe_event_details' ? $table : null;
+        });
+        $wpdb->shouldReceive('suppress_errors')->andReturn(false);
+        // Another plugin's columns make the select fail; the old FluentEvent schema returns 0 rows.
+        $wpdb->shouldReceive('query')->with(Mockery::pattern('/FROM `wptest_fe_event_details` LIMIT 0/'))->andReturn(false, 0);
+
+        $this->assertFalse($this->callProtected(LegacyPrefixMigrator::class, 'wasInstalled'));
+        $this->assertTrue($this->callProtected(LegacyPrefixMigrator::class, 'wasInstalled'));
+    }
 }
