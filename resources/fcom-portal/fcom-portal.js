@@ -304,7 +304,7 @@ function register() {
         });
 
         // ?space=slug starts on that space; without it, on community-wide.
-        // Only event creators get the pages: anyone else typing the URL lands on fcom's Not Found.
+        // Only event creators get the pages: for anyone else /create falls to the event view as an unknown event.
         if (portalVars().can_create_events) {
             routes.push({
                 path: '/' + paths.create_event,
