@@ -200,7 +200,6 @@ import EventActions from '../EventActions';
 import EventMenu from '../EventMenu';
 import EventsCalendar from './EventsCalendar.vue';
 
-
 export default {
     name: 'EventsPage',
     components: { Calendar, MapLocation, MoreFilled, Search, UserFilled, VideoCamera, EventActions, EventMenu, EventsCalendar, SegmentedSwitch },
