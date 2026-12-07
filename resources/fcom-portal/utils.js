@@ -1,5 +1,5 @@
 // Shared by the event card (which runs on FluentCommunity's Vue) and the lazy page app.
-import { browserClock, buildIcs, downloadIcs, icsStamp } from '@/utils/date';
+import { browserClock, buildIcs, downloadIcs, icsStamp, wpDateLocale } from '@/utils/date';
 
 export const portalVars = () => window.fluentEventFcomPortal || {};
 
@@ -99,7 +99,19 @@ export function errorMessage(error) {
     return t('Something went wrong. Please try again.');
 }
 
-const dayjs = (value) => window.dayjs(value);
+// Event times in the site language, AM/PM included. The names go in a locale of our own, set on each date we write:
+// fcom's "en" stays as it is, since its time pickers parse with it. Registered on first use, after applyWeekStart().
+const EVENT_LOCALE = 'fluent-event-site';
+
+export const dayjs = (value) => {
+    const names = portalVars().date_names;
+
+    if (names && !window.dayjs.Ls[EVENT_LOCALE]) {
+        window.dayjs.locale({ ...wpDateLocale(window.dayjs.Ls.en, names), name: EVENT_LOCALE }, null, true);
+    }
+
+    return names ? window.dayjs(value).locale(EVENT_LOCALE) : window.dayjs(value);
+};
 const utc = (value) => window.dayjs.utc(value);
 
 export function eventPhase(event) {

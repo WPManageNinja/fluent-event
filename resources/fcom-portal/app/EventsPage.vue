@@ -195,12 +195,11 @@ import { Calendar, Grid, MapLocation, MoreFilled, Search, Tickets, UserFilled, V
 import SegmentedSwitch from '@/components/SegmentedSwitch.vue';
 import Storage from '@/utils/Storage';
 import { browserClock, browserZone } from '@/utils/date';
-import { eventsApi, errorMessage, eventMonth, eventDay, eventPhase, guestCountLabel, portalVars, hasEventActions, eventStart, setPageTitle } from '../utils';
+import { dayjs, eventsApi, errorMessage, eventMonth, eventDay, eventPhase, guestCountLabel, portalVars, hasEventActions, eventStart, setPageTitle } from '../utils';
 import EventActions from '../EventActions';
 import EventMenu from '../EventMenu';
 import EventsCalendar from './EventsCalendar.vue';
 
-const dayjs = (value) => window.dayjs(value);
 
 export default {
     name: 'EventsPage',

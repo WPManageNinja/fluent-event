@@ -207,6 +207,20 @@ describe('event time helpers', () => {
     it('returns an empty label for an unknown zone', () => {
         expect(timezoneOffset('Mars/Olympus_Mons')).toBe('');
     });
+
+    it("writes event times in the site language and leaves fcom's own locale alone", () => {
+        window.fluentEventFcomPortal.date_names = {
+            months: ['يناير', 'فبراير', 'مارس', 'أبريل', 'ماي', 'يونيو', 'يوليوز', 'غشت', 'شتنبر', 'أكتوبر', 'نونبر', 'دجنبر'],
+            monthsShort: ['ينا', 'فبر', 'مار', 'أبر', 'ماي', 'يون', 'يول', 'غشت', 'شتن', 'أكت', 'نون', 'دجن'],
+            meridiem: { am: 'ص', pm: 'م', AM: 'صباحًا', PM: 'مساءً' },
+        };
+
+        expect(eventStart({ start_at: '2026-10-20 15:00:00' })).toBe('أكتوبر 20, 2026 · 3:00 مساءً');
+        expect(eventMonth({ start_at: '2026-10-20 15:00:00' })).toBe('أكت');
+
+        expect(window.dayjs('2026-10-20 15:00').format('MMMM h:mm A')).toBe('October 3:00 PM');
+        expect(window.dayjs('3:00 PM', 'h:mm A').hour()).toBe(15);
+    });
 });
 
 describe('RSVP helpers', () => {

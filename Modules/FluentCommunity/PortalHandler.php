@@ -7,6 +7,7 @@ use FluentCommunity\App\Services\Helper as FcomHelper;
 use FluentEvent\App\Models\Event;
 use FluentEvent\App\Services\Icon;
 use FluentEvent\App\Services\Settings;
+use FluentEvent\App\Utils\DateTimeHelper;
 use FluentEvent\App\Utils\Enqueuer\Enqueue;
 use FluentEvent\Framework\Support\Arr;
 
@@ -188,6 +189,8 @@ class PortalHandler
             'disable_view_switch' => $settings['disable_event_view_switch'] === 'yes',
             'timezone'            => wp_timezone_string(),
             'start_of_week'       => (int) get_option('start_of_week', 0),
+            // Event times in the site language; fcom's own date names leave AM/PM in English.
+            'date_names'          => DateTimeHelper::dayjsNames(),
             'venue_max_length'    => Event::venueMaxLength(),
             'route_paths'         => $this->routePaths(),
             // The Events menu item's label while it is on, for the search palette's Jump to; empty when off.

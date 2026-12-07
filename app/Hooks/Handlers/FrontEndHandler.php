@@ -282,6 +282,7 @@ class FrontEndHandler
         wp_localize_script(self::ASSET_HANDLE, 'fluentEventTimes', [
             'date_format' => DateTimeHelper::convertToDayJsFormat(get_option('date_format')),
             'time_format' => DateTimeHelper::convertToDayJsFormat(get_option('time_format')),
+            'date_names'  => DateTimeHelper::dayjsNames(),
         ]);
     }
 
