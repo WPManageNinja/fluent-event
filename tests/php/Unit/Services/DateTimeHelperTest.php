@@ -114,6 +114,32 @@ class DateTimeHelperTest extends TestCase
         $this->assertSame('Nov 12 – Nov 13, 2026', DateTimeHelper::dateRange('2026-11-12 10:00:00', '2026-11-14 00:00:00'));
     }
 
+    // The browser's names for the event times: genitive months only where WordPress declines them.
+    public function test_dayjs_names_carry_genitive_months_only_where_wordpress_declines_them()
+    {
+        $GLOBALS['wp_locale'] = (object) [
+            'month'          => ['01' => 'styczeń', '02' => 'luty'],
+            'month_genitive' => ['01' => 'stycznia', '02' => 'lutego'],
+            'month_abbrev'   => ['styczeń' => 'sty', 'luty' => 'lut'],
+            'weekday'        => ['niedziela', 'poniedziałek'],
+            'weekday_abbrev' => ['niedziela' => 'nie', 'poniedziałek' => 'pon'],
+            'meridiem'       => ['am' => 'am', 'pm' => 'pm', 'AM' => 'AM', 'PM' => 'PM'],
+        ];
+
+        Functions\when('wp_maybe_decline_date')->justReturn('1 stycznia');
+        $names = DateTimeHelper::dayjsNames();
+
+        $this->assertSame(['styczeń', 'luty'], $names['months']);
+        $this->assertSame(['stycznia', 'lutego'], $names['monthsGenitive']);
+        $this->assertSame(['sty', 'lut'], $names['monthsShort']);
+        $this->assertSame(['nie', 'pon'], $names['weekdaysShort']);
+
+        Functions\when('wp_maybe_decline_date')->returnArg();
+        $this->assertNull(DateTimeHelper::dayjsNames()['monthsGenitive']);
+
+        unset($GLOBALS['wp_locale']);
+    }
+
     public function test_an_event_ending_at_midnight_ends_the_day_before()
     {
         $this->assertSame('2026-11-12', DateTimeHelper::lastDate('2026-11-12 22:00:00', '2026-11-13 00:00:00'));
