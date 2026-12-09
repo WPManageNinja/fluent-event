@@ -425,7 +425,7 @@ import dayjs from 'dayjs';
 import { ArrowLeft, Connection, Delete, ElNotification, MapLocation, Picture, QuestionFilled, VideoCamera } from '../element';
 import SegmentedSwitch from '@/components/SegmentedSwitch.vue';
 import StartDisplayPreview from '@/components/StartDisplayPreview.vue';
-import { communityApi, dateFormat, errorMessage, eventsApi, portalVars, setPageTitle, timeFormat, timezoneOffset, uploadMedia } from '../utils';
+import { communityApi, dateFormat, errorMessage, eventsApi, hasPortalHistory, portalVars, setPageTitle, timeFormat, timezoneOffset, uploadMedia } from '../utils';
 
 export default {
     name: 'CreateOrUpdateEventPage',
@@ -687,7 +687,7 @@ export default {
                 });
 
                 ElNotification({ type: 'success', message: response.message });
-                this.router.back();
+                this.goBack();
             } catch (error) {
                 this.showError(error);
             } finally {
@@ -727,8 +727,30 @@ export default {
         showError(error) {
             ElNotification({ type: 'error', title: this.$t('Error'), message: errorMessage(error) });
         },
-        goBack() {
-            this.router.back();
+        // With no portal page behind, an edit lands on its event's page and a new one on the Events page.
+        async goBack() {
+            if (hasPortalHistory()) {
+                this.router.back();
+                return;
+            }
+
+            const feedSlug = this.loadedEvent?.feed_slug;
+
+            if (!feedSlug) {
+                this.router.push({ name: 'fe_events' });
+                return;
+            }
+
+            try {
+                const { feed } = await communityApi.get(`feeds/${feedSlug}/by-slug`);
+                const space = feed.space ? feed.space.slug : '';
+
+                this.router.push(space
+                    ? { name: 'fe_event_view', params: { space, event_slug: this.eventSlug } }
+                    : { name: 'fe_global_event_view', params: { event_slug: this.eventSlug } });
+            } catch (error) {
+                this.router.push({ name: 'fe_events' });
+            }
         },
         async uploadCover(changeEvent) {
             const file = changeEvent.target.files[0];
