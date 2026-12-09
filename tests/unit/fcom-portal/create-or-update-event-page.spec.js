@@ -251,7 +251,7 @@ describe('CreateOrUpdateEventPage', () => {
         const { vm, props } = await createPage();
         window.history.replaceState(null, '');
 
-        await vm.goBack();
+        vm.goBack();
 
         expect(props.router.back).not.toHaveBeenCalled();
         expect(props.router.push).toHaveBeenCalledWith({ name: 'fe_events' });
@@ -397,19 +397,6 @@ describe('CreateOrUpdateEventPage', () => {
             });
             expect(ElNotification).toHaveBeenCalledWith({ type: 'success', message: 'Event has been successfully updated' });
             expect(props.router.back).toHaveBeenCalled();
-        });
-
-        it("opens the event's page after saving when the form was opened directly", async () => {
-            const { vm, props } = await mountEdit(json({ event: { ...stored, feed_slug: 'night-walk-post' } }));
-            window.history.replaceState(null, '');
-            fetch.mockResolvedValueOnce(json({ message: 'Event has been successfully updated' }));
-            fetch.mockResolvedValueOnce(json({ feed: { slug: 'night-walk-post', space: { slug: 'design' } } }));
-
-            vm.submit();
-            await flushPromises();
-
-            expect(props.router.back).not.toHaveBeenCalled();
-            expect(props.router.push).toHaveBeenCalledWith({ name: 'fe_event_view', params: { space: 'design', event_slug: 'night-walk' } });
         });
 
         it('stays on the page and says why when the update is refused', async () => {

@@ -727,30 +727,13 @@ export default {
         showError(error) {
             ElNotification({ type: 'error', title: this.$t('Error'), message: errorMessage(error) });
         },
-        // With no portal page behind, an edit lands on its event's page and a new one on the Events page.
-        async goBack() {
+        goBack() {
             if (hasPortalHistory()) {
                 this.router.back();
                 return;
             }
 
-            const feedSlug = this.loadedEvent?.feed_slug;
-
-            if (!feedSlug) {
-                this.router.push({ name: 'fe_events' });
-                return;
-            }
-
-            try {
-                const { feed } = await communityApi.get(`feeds/${feedSlug}/by-slug`);
-                const space = feed.space ? feed.space.slug : '';
-
-                this.router.push(space
-                    ? { name: 'fe_event_view', params: { space, event_slug: this.eventSlug } }
-                    : { name: 'fe_global_event_view', params: { event_slug: this.eventSlug } });
-            } catch (error) {
-                this.router.push({ name: 'fe_events' });
-            }
+            this.router.push({ name: 'fe_events' });
         },
         async uploadCover(changeEvent) {
             const file = changeEvent.target.files[0];
