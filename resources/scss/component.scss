@@ -1205,6 +1205,12 @@
         display: flex;
         align-items: center;
         gap: var(--fe-space-3, 12px);
+
+        // Beside the label, a phone cuts the date off ("9th Dece"); the label goes above.
+        @media screen and (max-width: 600px) {
+            flex-wrap: wrap;
+            row-gap: var(--fe-space-2, 8px);
+        }
     }
 
     &__window-label {
@@ -1212,6 +1218,10 @@
         flex-shrink: 0;
         font-size: var(--fe-text-sm, 14px);
         color: var(--fe-secondary-text, #525866);
+
+        @media screen and (max-width: 600px) {
+            width: 100%;
+        }
     }
 
     // Element Plus sizes date editors from this variable, in a width rule that loads after ours.
@@ -1223,6 +1233,11 @@
             flex: 1 1 0;
             min-width: 0;
         }
+
+        // Wide enough for the longest date; when the time can't fit beside it, the time wraps below.
+        @media screen and (max-width: 600px) {
+            flex: 3 1 210px;
+        }
     }
 
     &__time.el-date-editor {
@@ -1232,6 +1247,10 @@
             --el-date-editor-width: auto;
             flex: 1 1 0;
             min-width: 0;
+        }
+
+        @media screen and (max-width: 600px) {
+            flex: 1 1 110px;
         }
     }
 
