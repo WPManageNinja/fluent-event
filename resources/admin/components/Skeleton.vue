@@ -15,30 +15,32 @@
                     />
                 </div>
 
-                <span class="fe-events-timeline__dot" aria-hidden="true"></span>
+                <span class="fe-events-timeline__rail" aria-hidden="true"></span>
 
                 <div class="fe-event-card fe-event-card--skeleton">
-                    <div class="fe-event-card__main">
-                        <div class="fe-event-card__badges">
+                    <div class="fe-event-card__body">
+                        <div class="fe-event-card__content">
+                            <div class="fe-event-card__badges">
+                                <el-skeleton-item
+                                    v-for="badge in 2"
+                                    :key="badge"
+                                    variant="text"
+                                    class="fe-events-timeline__skeleton-badge"
+                                />
+                            </div>
+
                             <el-skeleton-item
-                                v-for="badge in 2"
-                                :key="badge"
+                                variant="h3"
+                                class="fe-events-timeline__skeleton-title"
+                            />
+                            <el-skeleton-item
                                 variant="text"
-                                class="fe-events-timeline__skeleton-badge"
+                                class="fe-events-timeline__skeleton-meta"
                             />
                         </div>
 
-                        <el-skeleton-item
-                            variant="h3"
-                            class="fe-events-timeline__skeleton-title"
-                        />
-                        <el-skeleton-item
-                            variant="text"
-                            class="fe-events-timeline__skeleton-meta"
-                        />
+                        <el-skeleton-item variant="image" class="fe-event-card__cover" />
                     </div>
-
-                    <el-skeleton-item variant="image" class="fe-event-card__cover" />
                 </div>
             </div>
         </template>
@@ -46,19 +48,19 @@
 
     <el-skeleton v-else-if="type === 'guests'" v-for="row in rowCount" :key="`guest-${row}`" animated>
         <template #template>
+            <!-- The guest list's row: checkbox, avatar with name over email, source, status badge, menu. -->
             <div class="fe-guests__row">
-                <div class="fe-guests__serial">
-                    <el-skeleton-item variant="text" class="fe-guests__skeleton-serial" />
+                <div class="fe-guests__select">
+                    <el-skeleton-item variant="rect" class="fe-guests__skeleton-check" />
                 </div>
 
-                <el-skeleton-item variant="circle" class="fe-guests__skeleton-avatar" />
+                <div class="fe-guests__guest">
+                    <el-skeleton-item variant="circle" class="fe-guests__skeleton-avatar" />
 
-                <div class="fe-guests__name">
-                    <el-skeleton-item variant="text" class="fe-guests__skeleton-name" />
-                </div>
-
-                <div class="fe-guests__email">
-                    <el-skeleton-item variant="text" class="fe-guests__skeleton-email" />
+                    <div class="fe-guests__identity">
+                        <el-skeleton-item variant="text" class="fe-guests__skeleton-name" />
+                        <el-skeleton-item variant="text" class="fe-guests__skeleton-email" />
+                    </div>
                 </div>
 
                 <div class="fe-guests__source">
@@ -118,8 +120,8 @@
 
     <el-skeleton v-else-if="type === 'event_detail'" animated>
         <template #template>
-            <div class="fe-page__header">
-                <div>
+            <div class="fe-event-page__header">
+                <div class="fe-event-page__heading">
                     <el-skeleton-item variant="text" class="fe-skeleton__breadcrumb" />
                     <el-skeleton-item variant="h1" class="fe-skeleton__title" />
                 </div>
@@ -127,24 +129,25 @@
                 <el-skeleton-item variant="rect" class="fe-skeleton__button" />
             </div>
 
-            <div class="fe-skeleton__tabs">
+            <div class="fe-skeleton__tabs fe-skeleton__tabs--underline">
                 <el-skeleton-item
-                    v-for="tab in 4"
+                    v-for="tab in 5"
                     :key="tab"
-                    variant="rect"
+                    variant="text"
                     class="fe-skeleton__tab"
                 />
             </div>
 
-            <div class="fe-card fe-skeleton__overview">
-                <el-skeleton-item variant="image" class="fe-skeleton__overview-cover" />
+            <div class="fe-event-summary">
+                <div class="fe-event-summary__media">
+                    <el-skeleton-item variant="image" class="fe-event-summary__cover" />
+                </div>
 
-                <div class="fe-skeleton__overview-info">
-                    <el-skeleton-item variant="h3" class="fe-skeleton__section-title" />
+                <div class="fe-event-summary__info">
                     <el-skeleton-item variant="text" class="fe-skeleton__tag" />
 
-                    <div v-for="row in 3" :key="row" class="fe-skeleton__meta-row">
-                        <el-skeleton-item variant="circle" class="fe-skeleton__meta-icon" />
+                    <div v-for="row in 4" :key="row" class="fe-skeleton__meta-row">
+                        <el-skeleton-item variant="rect" class="fe-skeleton__meta-icon" />
 
                         <div class="fe-skeleton__meta-lines">
                             <el-skeleton-item variant="text" class="fe-skeleton__line" />
@@ -202,20 +205,15 @@
                 <div
                     v-for="card in rowCount"
                     :key="card"
-                    class="fe-event-card fe-event-card--tile fe-event-card--skeleton"
+                    class="fe-event-tile fe-event-tile--skeleton"
                 >
-                    <el-skeleton-item variant="image" class="fe-event-card__cover" />
+                    <el-skeleton-item variant="image" class="fe-event-tile__media" />
 
-                    <div class="fe-event-card__main">
-                        <div class="fe-event-card__badges">
-                            <el-skeleton-item
-                                v-for="badge in 2"
-                                :key="badge"
-                                variant="text"
-                                class="fe-events-cards__skeleton-badge"
-                            />
-                        </div>
-
+                    <div class="fe-event-tile__body">
+                        <el-skeleton-item
+                            variant="text"
+                            class="fe-events-cards__skeleton-badge"
+                        />
                         <el-skeleton-item
                             variant="h3"
                             class="fe-events-cards__skeleton-title"
@@ -232,34 +230,38 @@
 
     <el-skeleton v-else-if="type === 'event-form'" animated>
         <template #template>
-            <div class="fe-card fe-card--flush">
-                <div v-for="section in rowCount" :key="section" class="fe-form__section">
-                    <div>
+            <!-- The event form's shape: one column of cards, each a 56px header, then its line and two fields. -->
+            <div class="fe-event-editor">
+                <div v-for="card in 3" :key="card" class="fe-editor-card">
+                    <div class="fe-editor-card__header">
                         <el-skeleton-item variant="text" class="fe-skeleton__label" />
-                        <el-skeleton-item variant="text" class="fe-skeleton__hint" />
                     </div>
 
-                    <div>
-                        <el-skeleton-item variant="text" class="fe-skeleton__label" />
-                        <el-skeleton-item variant="rect" class="fe-skeleton__input" />
+                    <div class="fe-editor-card__body">
+                        <el-skeleton-item variant="text" class="fe-skeleton__hint fe-editor-card__lead" />
+
+                        <div v-for="field in 2" :key="field" class="fe-skeleton__field-group">
+                            <el-skeleton-item variant="text" class="fe-skeleton__label" />
+                            <el-skeleton-item variant="rect" class="fe-skeleton__input" />
+                        </div>
                     </div>
                 </div>
             </div>
         </template>
     </el-skeleton>
 
-    <ul v-else-if="type === 'calendar-list'" class="fe-calendars__list">
-        <li v-for="row in rowCount" :key="row" class="fe-calendars__row">
+    <!-- The Calendars table's shape: its header strip, then rows of a title over its slug. -->
+    <div v-else-if="type === 'calendar-list'" class="fe-data-table fe-skeleton-table">
+        <div class="fe-skeleton-table__head"></div>
+        <div v-for="row in rowCount" :key="row" class="fe-skeleton-table__row">
             <el-skeleton animated>
                 <template #template>
-                    <div class="fe-calendars__row-main">
-                        <el-skeleton-item variant="text" class="fe-skeleton__row-title" />
-                        <el-skeleton-item variant="text" class="fe-skeleton__row-slug" />
-                    </div>
+                    <el-skeleton-item variant="text" class="fe-skeleton__row-title" />
+                    <el-skeleton-item variant="text" class="fe-skeleton__row-slug" />
                 </template>
             </el-skeleton>
-        </li>
-    </ul>
+        </div>
+    </div>
 
     <el-skeleton v-else-if="type === 'calendar-form'" animated>
         <template #template>
@@ -328,7 +330,7 @@
 
                     <div class="fe-skeleton__tiles">
                         <el-skeleton-item
-                            v-for="tile in 8"
+                            v-for="tile in 4"
                             :key="`tile-${tile}`"
                             variant="rect"
                             class="fe-skeleton__tile"

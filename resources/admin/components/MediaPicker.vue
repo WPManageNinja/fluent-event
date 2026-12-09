@@ -17,7 +17,7 @@
             @click="openLibrary"
         ></button>
 
-        <slot v-if="safeSrc && removable" name="remove" :remove="removeSelection">
+        <slot v-if="safeSrc && removable" name="remove" :remove="removeSelection" :open="openLibrary">
             <el-button
                 class="fe-media-picker__remove"
                 circle

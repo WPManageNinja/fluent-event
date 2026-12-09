@@ -1,281 +1,267 @@
 <template>
     <div>
-        <section class="fe-settings-page">
-            <div class="fe-settings-page__header">
-                <h1 class="fe-settings-page__title">{{ $t('General') }}</h1>
-            </div>
+        <div class="fe-settings__header">
+            <h1 class="fe-settings__title">{{ $t('General') }}</h1>
 
-            <Skeleton v-if="generalLoading" type="general_settings" />
-
-            <ErrorState v-else-if="generalError" :message="generalError" @retry="fetchGeneral" />
-
-            <el-form v-else class="fe-form" label-position="top" @submit.prevent="saveGeneral">
-                <el-form-item :label="$t('Default Events List View')">
-                    <el-radio-group
-                        v-model="general.default_events_view"
-                        class="fe-view-picker"
-                    >
-                        <el-radio
-                            v-for="option in viewOptions"
-                            :key="option.value"
-                            :value="option.value"
-                            class="fe-view-picker__option"
-                        >
-                            <Icon :name="option.value" class="fe-view-picker__preview" />
-                            <span class="fe-view-picker__label">{{ option.label }}</span>
-                        </el-radio>
-                    </el-radio-group>
-                </el-form-item>
-
-                <el-form-item>
-                    <el-checkbox
-                        v-model="general.disable_event_view_switch"
-                        true-value="yes"
-                        false-value="no"
-                    >
-                        {{ $t('Disable View Change Option') }}
-                    </el-checkbox>
-
-                    <span class="fe-form__hint">
-                        {{ general.disable_event_view_switch === 'yes'
-                            ? $t('The selected view is used for everyone. They cannot switch to a different view.')
-                            : $t('Users can switch to the view they prefer.') }}
-                    </span>
-                </el-form-item>
-
-                <div class="fe-form__actions">
-                    <el-button
-                        type="primary"
-                        native-type="submit"
-                        :loading="generalSaving"
-                        :disabled="generalSaving"
-                    >
-                        {{ $t('Save Settings') }}
-                    </el-button>
-                </div>
-            </el-form>
-        </section>
-
-        <section class="fe-settings-page">
-            <div class="fe-settings-page__header">
-                <h2 class="fe-settings-page__title">{{ $t('Public Pages') }}</h2>
-            </div>
-
-            <Skeleton v-if="generalLoading" type="general_settings" />
-
-            <ErrorState v-else-if="generalError" :message="generalError" @retry="fetchGeneral" />
-
-            <el-form v-else class="fe-form" label-position="top" @submit.prevent="savePages">
-                <el-form-item v-for="field in pageFields" :key="field.key" :label="field.label">
-                    <div class="fe-page-picker">
-                        <!-- An unset page is 0, which the select would print; null shows the placeholder. -->
-                        <el-select
-                            :model-value="general[field.key] || null"
-                            class="fe-page-picker__select"
-                            :placeholder="$t('Select a page')"
-                            :aria-label="field.label"
-                            filterable
-                            clearable
-                            remote
-                            :remote-method="search => searchPages(search, field.key)"
-                            :loading="pagesSearching"
-                            @update:model-value="value => pickPage(field.key, value)"
-                            @visible-change="visible => visible && searchPages('', field.key)"
-                        >
-                            <el-option
-                                v-for="option in pageOptionsFor(field.key)"
-                                :key="option.id"
-                                :label="option.title"
-                                :value="option.id"
-                            />
-                        </el-select>
-
-                        <el-button
-                            class="fe-page-picker__add"
-                            :aria-label="$t('Create a new page')"
-                            :title="$t('Create a new page')"
-                            @click="openAddPage(field.key)"
-                        >
-                            <el-icon><Plus /></el-icon>
-                        </el-button>
-                    </div>
-
-                    <span v-if="general[field.key]" class="fe-form__hint fe-page-picker__help">
-                        {{ $t('Add this shortcode to the page:') }}
-                        <code class="fe-page-picker__code">[{{ field.shortcode }}]</code>
-                        <el-button
-                            link
-                            class="fe-page-picker__copy"
-                            :aria-label="$t('Copy shortcode')"
-                            :title="$t('Copy shortcode')"
-                            @click="copyShortcode(field.shortcode)"
-                        >
-                            <el-icon><CopyDocument /></el-icon>
-                        </el-button>
-                        <a
-                            v-if="selectedPages[field.key]"
-                            class="fe-page-picker__preview"
-                            :href="selectedPages[field.key].link"
-                            target="_blank"
-                            rel="noopener"
-                        >{{ $t('Preview') }}</a>
-                    </span>
-
-                    <span
-                        v-if="selectedPages[field.key] && !selectedPages[field.key].has_shortcode"
-                        class="fe-form__hint fe-page-picker__warning"
-                        role="status"
-                    >
-                        <el-icon aria-hidden="true"><WarningFilled /></el-icon>
-                        {{ $t('This page doesn’t contain the shortcode or block yet.') }}
-                    </span>
-                </el-form-item>
-
-                <el-form-item :label="$t('Event Slug')">
-                    <div class="fe-page-picker">
-                        <el-input v-model="general.event_slug" :aria-label="$t('Event Slug')" />
-                    </div>
-
-                    <span class="fe-form__hint">
-                        {{ $t('Each event opens at /%s/event-name/.', general.event_slug || 'event') }}
-                    </span>
-                </el-form-item>
-
-                <div class="fe-form__actions">
-                    <el-button
-                        type="primary"
-                        native-type="submit"
-                        :loading="pagesSaving"
-                        :disabled="pagesSaving"
-                    >
-                        {{ $t('Save Settings') }}
-                    </el-button>
-                </div>
-            </el-form>
-
-            <el-dialog
-                v-model="addPageVisible"
-                :title="$t('Add Page')"
-                width="500px"
-                append-to-body
-                @opened="$refs.newPageTitle.focus()"
-                @closed="newPageTitle = ''"
+            <el-button
+                type="primary"
+                class="fe-settings__save"
+                :loading="saving"
+                :disabled="generalLoading || emailLoading || (!!generalError && !!emailError)"
+                @click="saveSettings"
             >
-                <el-form label-position="top" @submit.prevent="createPage">
-                    <el-form-item :label="$t('Page Title')">
-                        <el-input
-                            ref="newPageTitle"
-                            v-model="newPageTitle"
-                            :placeholder="$t('Enter Page Title')"
-                        />
-                    </el-form-item>
-                </el-form>
+                {{ $t('Save Settings') }}
+            </el-button>
+        </div>
 
-                <template #footer>
-                    <el-button :disabled="pageCreating" @click="addPageVisible = false">
-                        {{ $t('Cancel') }}
-                    </el-button>
+        <div class="fe-settings__content">
+            <section class="fe-settings-page">
+                <Skeleton v-if="generalLoading" type="general_settings" />
 
-                    <el-button
-                        type="primary"
-                        :loading="pageCreating"
-                        :disabled="pageCreating"
-                        @click="createPage"
-                    >
-                        {{ $t('Add') }}
-                    </el-button>
-                </template>
-            </el-dialog>
-        </section>
+                <ErrorState v-else-if="generalError" :message="generalError" @retry="fetchGeneral" />
 
-        <section class="fe-settings-page">
-            <div class="fe-settings-page__header">
-                <h2 class="fe-settings-page__title">{{ $t('Email') }}</h2>
-            </div>
+                <el-form v-else class="fe-form" label-position="top" @submit.prevent="saveSettings">
+                    <!-- Save is in the header; this keeps Enter in a field saving, as the form's own button did. -->
+                    <button type="submit" hidden />
 
-            <Skeleton v-if="emailLoading" type="general_settings" />
-
-            <ErrorState v-else-if="emailError" :message="emailError" @retry="fetchEmail" />
-
-            <el-form v-else class="fe-form" label-position="top" @submit.prevent="saveEmail">
-                <div class="fe-form__pair">
-                    <el-form-item :label="$t('From Name')" required>
-                        <el-input
-                            v-model="email.from_name"
-                            :placeholder="$t('e.g. your business name')"
-                        />
-                    </el-form-item>
-
-                    <el-form-item :label="$t('From Email Address')" required>
-                        <el-input
-                            v-model="email.from_email"
-                            type="email"
-                            placeholder="events@example.com"
-                        />
-                    </el-form-item>
-                </div>
-
-                <div class="fe-form__pair">
-                    <el-form-item :label="$t('Reply-To Name (Optional)')">
-                        <el-input v-model="email.reply_to_name" />
+                    <el-form-item :label="$t('Default Events List View')">
+                        <el-radio-group
+                            v-model="general.default_events_view"
+                            class="fe-view-picker"
+                        >
+                            <el-radio
+                                v-for="option in viewOptions"
+                                :key="option.value"
+                                :value="option.value"
+                                class="fe-view-picker__option"
+                            >
+                                <Icon :name="option.value" class="fe-view-picker__preview" />
+                                <span class="fe-view-picker__label">{{ option.label }}</span>
+                            </el-radio>
+                        </el-radio-group>
                     </el-form-item>
 
                     <el-form-item>
-                        <template #label>
-                            <span class="fe-form__label-row">
-                                {{ $t('Reply-To Email (Optional)') }}
+                        <el-checkbox
+                            v-model="general.disable_event_view_switch"
+                            true-value="yes"
+                            false-value="no"
+                        >
+                            {{ $t('Disable View Change Option') }}
+                        </el-checkbox>
 
-                                <el-tooltip
-                                    :content="$t('Replies to event emails go to this address instead of the from address.')"
-                                    placement="top"
-                                >
-                                    <button
-                                        type="button"
-                                        class="fe-form__label-info"
-                                        :aria-label="$t('What the reply-to email is for')"
+                        <span class="fe-form__hint">
+                            {{ general.disable_event_view_switch === 'yes'
+                                ? $t('The selected view is used for everyone. They cannot switch to a different view.')
+                                : $t('Users can switch to the view they prefer.') }}
+                        </span>
+                    </el-form-item>
+                </el-form>
+            </section>
+
+            <section class="fe-settings-page">
+                <div class="fe-settings-page__header">
+                    <h2 class="fe-settings-page__title">{{ $t('Public Pages') }}</h2>
+                </div>
+
+                <Skeleton v-if="generalLoading" type="general_settings" />
+
+                <ErrorState v-else-if="generalError" :message="generalError" @retry="fetchGeneral" />
+
+                <el-form v-else class="fe-form" label-position="top" @submit.prevent="saveSettings">
+                    <button type="submit" hidden />
+
+                    <el-form-item v-for="field in pageFields" :key="field.key" :label="field.label">
+                        <div class="fe-page-picker">
+                            <!-- An unset page is 0, which the select would print; null shows the placeholder. -->
+                            <el-select
+                                :model-value="general[field.key] || null"
+                                class="fe-page-picker__select"
+                                :placeholder="$t('Select a page')"
+                                :aria-label="field.label"
+                                filterable
+                                clearable
+                                remote
+                                :remote-method="search => searchPages(search, field.key)"
+                                :loading="pagesSearching"
+                                @update:model-value="value => pickPage(field.key, value)"
+                                @visible-change="visible => visible && searchPages('', field.key)"
+                            >
+                                <el-option
+                                    v-for="option in pageOptionsFor(field.key)"
+                                    :key="option.id"
+                                    :label="option.title"
+                                    :value="option.id"
+                                />
+                            </el-select>
+
+                            <el-button
+                                class="fe-page-picker__add"
+                                :aria-label="$t('Create a new page')"
+                                :title="$t('Create a new page')"
+                                @click="openAddPage(field.key)"
+                            >
+                                <el-icon><Plus /></el-icon>
+                            </el-button>
+                        </div>
+
+                        <span v-if="general[field.key]" class="fe-form__hint fe-page-picker__help">
+                            {{ $t('Add this shortcode to the page:') }}
+                            <code class="fe-page-picker__code">[{{ field.shortcode }}]</code>
+                            <el-button
+                                link
+                                class="fe-page-picker__copy"
+                                :aria-label="$t('Copy shortcode')"
+                                :title="$t('Copy shortcode')"
+                                @click="copyShortcode(field.shortcode)"
+                            >
+                                <el-icon><CopyDocument /></el-icon>
+                            </el-button>
+                            <a
+                                v-if="selectedPages[field.key]"
+                                class="fe-page-picker__preview"
+                                :href="selectedPages[field.key].link"
+                                target="_blank"
+                                rel="noopener"
+                            >{{ $t('Preview') }}</a>
+                        </span>
+
+                        <span
+                            v-if="selectedPages[field.key] && !selectedPages[field.key].has_shortcode"
+                            class="fe-form__hint fe-page-picker__warning"
+                            role="status"
+                        >
+                            <el-icon aria-hidden="true"><WarningFilled /></el-icon>
+                            {{ $t('This page doesn’t contain the shortcode or block yet.') }}
+                        </span>
+                    </el-form-item>
+
+                    <el-form-item :label="$t('Event Slug')">
+                        <div class="fe-page-picker">
+                            <el-input v-model="general.event_slug" :aria-label="$t('Event Slug')" />
+                        </div>
+
+                        <span class="fe-form__hint">
+                            {{ $t('Each event opens at /%s/event-name/.', general.event_slug || 'event') }}
+                        </span>
+                    </el-form-item>
+                </el-form>
+
+                <el-dialog
+                    v-model="addPageVisible"
+                    :title="$t('Add Page')"
+                    width="500px"
+                    append-to-body
+                    @opened="$refs.newPageTitle.focus()"
+                    @closed="newPageTitle = ''"
+                >
+                    <el-form label-position="top" @submit.prevent="createPage">
+                        <el-form-item :label="$t('Page Title')">
+                            <el-input
+                                ref="newPageTitle"
+                                v-model="newPageTitle"
+                                :placeholder="$t('Enter Page Title')"
+                            />
+                        </el-form-item>
+                    </el-form>
+
+                    <template #footer>
+                        <el-button :disabled="pageCreating" @click="addPageVisible = false">
+                            {{ $t('Cancel') }}
+                        </el-button>
+
+                        <el-button
+                            type="primary"
+                            :loading="pageCreating"
+                            :disabled="pageCreating"
+                            @click="createPage"
+                        >
+                            {{ $t('Add') }}
+                        </el-button>
+                    </template>
+                </el-dialog>
+            </section>
+
+            <section class="fe-settings-page">
+                <div class="fe-settings-page__header">
+                    <h2 class="fe-settings-page__title">{{ $t('Email') }}</h2>
+                </div>
+
+                <Skeleton v-if="emailLoading" type="general_settings" />
+
+                <ErrorState v-else-if="emailError" :message="emailError" @retry="fetchEmail" />
+
+                <el-form v-else class="fe-form" label-position="top" @submit.prevent="saveSettings">
+                    <button type="submit" hidden />
+
+                    <div class="fe-form__pair">
+                        <el-form-item :label="$t('From Name')" required>
+                            <el-input
+                                v-model="email.from_name"
+                                :placeholder="$t('e.g. your business name')"
+                            />
+                        </el-form-item>
+
+                        <el-form-item :label="$t('From Email Address')" required>
+                            <el-input
+                                v-model="email.from_email"
+                                type="email"
+                                placeholder="events@example.com"
+                            />
+                        </el-form-item>
+                    </div>
+
+                    <div class="fe-form__pair">
+                        <el-form-item :label="$t('Reply-To Name (Optional)')">
+                            <el-input v-model="email.reply_to_name" />
+                        </el-form-item>
+
+                        <el-form-item>
+                            <template #label>
+                                <span class="fe-form__label-row">
+                                    {{ $t('Reply-To Email (Optional)') }}
+
+                                    <el-tooltip
+                                        :content="$t('Replies to event emails go to this address instead of the from address.')"
+                                        placement="top"
                                     >
-                                        <el-icon><InfoFilled /></el-icon>
-                                    </button>
-                                </el-tooltip>
-                            </span>
+                                        <button
+                                            type="button"
+                                            class="fe-form__label-info"
+                                            :aria-label="$t('What the reply-to email is for')"
+                                        >
+                                            <el-icon><InfoFilled /></el-icon>
+                                        </button>
+                                    </el-tooltip>
+                                </span>
+                            </template>
+
+                            <el-input
+                                v-model="email.reply_to_email"
+                                type="email"
+                            />
+                        </el-form-item>
+                    </div>
+
+                    <el-form-item>
+                        <template #label>
+                            <span id="fe-email-footer-label">{{ $t('Email Footer for Event Related Emails') }}</span>
                         </template>
 
-                        <el-input
-                            v-model="email.reply_to_email"
-                            type="email"
+                        <WpEditor
+                            v-model="email.email_footer"
+                            media-buttons
+                            quick-tags
+                            aria-labelledby="fe-email-footer-label"
                         />
+
+                        <span class="fe-form__hint">
+                            {{ $t('Shown at the bottom of every event email. You may include your business name, address, or why the recipient got this email.') }}
+                        </span>
                     </el-form-item>
-                </div>
-
-                <el-form-item>
-                    <template #label>
-                        <span id="fe-email-footer-label">{{ $t('Email Footer for Event Related Emails') }}</span>
-                    </template>
-
-                    <WpEditor
-                        v-model="email.email_footer"
-                        media-buttons
-                        quick-tags
-                        aria-labelledby="fe-email-footer-label"
-                    />
-
-                    <span class="fe-form__hint">
-                        {{ $t('Shown at the bottom of every event email. You may include your business name, address, or why the recipient got this email.') }}
-                    </span>
-                </el-form-item>
-
-                <div class="fe-form__actions">
-                    <el-button
-                        type="primary"
-                        native-type="submit"
-                        :loading="emailSaving"
-                        :disabled="emailSaving"
-                    >
-                        {{ $t('Save Settings') }}
-                    </el-button>
-                </div>
-            </el-form>
-        </section>
+                </el-form>
+            </section>
+        </div>
     </div>
 </template>
 
@@ -302,8 +288,10 @@
             return {
                 generalLoading: true,
                 generalSaving: false,
-                pagesSaving: false,
                 generalError: '',
+                // The values as last loaded or saved, to tell which part the header's Save has to send.
+                savedGeneral: '',
+                savedEmail: '',
                 general: {
                     default_events_view: 'timeline',
                     disable_event_view_switch: 'no',
@@ -332,6 +320,9 @@
             };
         },
         computed: {
+            saving() {
+                return this.generalSaving || this.emailSaving;
+            },
             viewOptions() {
                 return [
                     { value: 'cards', label: this.$t('Cards') },
@@ -354,6 +345,7 @@
                     onSuccess: response => {
                         this.general = response.settings;
                         this.selectedPages = response.pages;
+                        this.savedGeneral = JSON.stringify(this.general);
                     },
                 });
             },
@@ -413,28 +405,42 @@
                     .then(() => this.$notifySuccess(this.$t('Shortcode copied.')))
                     .catch(() => this.$notifyError(this.$t('The shortcode could not be copied.')));
             },
-            saveGeneral() {
-                this.saveGeneralFields(['default_events_view', 'disable_event_view_switch'], 'generalSaving');
-            },
-            savePages() {
-                this.saveGeneralFields(['events_page_id', 'event_slug'], 'pagesSaving');
-            },
-            // Each box saves only its own fields and takes back only those, so the other box keeps unsaved edits.
-            saveGeneralFields(keys, loadingState) {
+            // The header's one Save sends only the parts edited since they loaded, as the boxes' own Saves
+            // did: an edit to the general fields never trips over email settings nobody touched. Unchanged,
+            // it saves the general fields. A part that failed to load is never sent, so its defaults can't
+            // overwrite what is saved. Both parts changed: general, then email, and one notice at the end.
+            saveSettings() {
+                if (this.saving) {
+                    return;
+                }
+
+                const emailChanged = !this.emailError && JSON.stringify(this.email) !== this.savedEmail;
+
+                if (this.generalError || (emailChanged && JSON.stringify(this.general) === this.savedGeneral)) {
+                    if (!this.emailError) {
+                        this.saveEmail();
+                    }
+
+                    return;
+                }
+
                 this.$requestServer({
                     method: 'post',
                     path: 'settings/general',
-                    payload: Object.fromEntries(keys.map(key => [key, this.general[key]])),
-                    loadingState,
+                    payload: { ...this.general },
+                    loadingState: 'generalSaving',
                     errorState: null,
-                    successNotify: true,
+                    successNotify: !emailChanged,
                     errorNotify: true,
                     onSuccess: response => {
-                        keys.forEach(key => {
-                            this.general[key] = response.settings[key];
-                        });
+                        this.general = { ...this.general, ...response.settings };
                         this.selectedPages = response.pages;
+                        this.savedGeneral = JSON.stringify(this.general);
                         window.fluentEventAdmin.general_settings = response.settings;
+
+                        if (emailChanged) {
+                            this.saveEmail();
+                        }
                     },
                 });
             },
@@ -445,6 +451,7 @@
                     errorState: 'emailError',
                     onSuccess: response => {
                         this.email = response.settings;
+                        this.savedEmail = JSON.stringify(this.email);
                     },
                 });
             },
@@ -459,6 +466,7 @@
                     errorNotify: true,
                     onSuccess: response => {
                         this.email = response.settings;
+                        this.savedEmail = JSON.stringify(this.email);
                     },
                 });
             },

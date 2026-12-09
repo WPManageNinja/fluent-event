@@ -145,11 +145,14 @@
                     item.action();
                 }
             },
+            // A choice menu opens on its current choice; any other menu on its first item.
             focusFirstItem() {
-                this.focusItem(0);
+                const checked = this.menuItems().findIndex(item => item.getAttribute('aria-checked') === 'true');
+
+                this.focusItem(Math.max(checked, 0));
             },
             menuItems() {
-                return [...(this.$refs.menuRef?.querySelectorAll('[role="menuitem"]') || [])];
+                return [...(this.$refs.menuRef?.querySelectorAll('[role="menuitem"], [role="menuitemradio"]') || [])];
             },
             focusItem(index) {
                 const items = this.menuItems();

@@ -2,6 +2,7 @@
 
 namespace FluentEvent\App\Http\Requests;
 
+use FluentEvent\App\Services\ReportService;
 use FluentEvent\App\Utils\DateTimeHelper;
 
 class ReportRequest extends BaseRequest
@@ -28,5 +29,13 @@ class ReportRequest extends BaseRequest
         }
 
         return [$start, $end];
+    }
+
+    // One known activity type, or all of them.
+    public static function activityTypes($request)
+    {
+        $type = (string) $request->getSafe('type', 'sanitize_key', '');
+
+        return in_array($type, ReportService::ACTIVITY_TYPES, true) ? [$type] : ReportService::ACTIVITY_TYPES;
     }
 }

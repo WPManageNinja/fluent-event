@@ -13,7 +13,11 @@
     overscroll-behavior: contain;
     z-index: 1;
     
+    // A full-height column, so the wp-admin footer start.js moves in sits at the bottom of a short page.
     &__body {
+        display: flex;
+        flex-direction: column;
+        min-height: 100%;
         padding-top: var(--fe-navbar-height, 64px);
         width: 100%;
         position: relative;
@@ -24,6 +28,7 @@
     }
 
     &__canvas {
+        flex: 1 0 auto;
         padding: var(--fe-space-5, 20px);
         padding-bottom: var(--fe-space-10, 40px);
     }
@@ -38,16 +43,22 @@
         width: var(--fe-page-width-sm, 980px);
     }
 
+    &.fe-page--compact {
+        width: var(--fe-page-width-xs, 1000px);
+    }
+
     &.fe-page--wide {
         width: var(--fe-page-width-lg, 100%);
     }
 
+    // FluentCRM's .fcrm_page_header: 24px above and below; the canvas gives 20px of the top.
     &__header {
         display: flex;
-        align-items: flex-start;
+        flex-wrap: wrap;
+        align-items: center;
         justify-content: space-between;
-        gap: var(--fe-space-4, 16px);
-        margin-bottom: var(--fe-space-5, 20px);
+        gap: 12px;
+        padding: 4px 0 24px;
 
         @media screen and (max-width: 782px) {
             flex-direction: column;
@@ -79,9 +90,10 @@
     &__title {
         margin: 0;
         padding: 0;
-        font-size: var(--fe-text-xl, 20px);
-        font-weight: 600;
-        line-height: 1.3;
+        font-size: 18px;
+        font-weight: 500;
+        line-height: 24px;
+        letter-spacing: -0.27px;
         color: var(--fe-primary-text, #19283a);
         overflow-wrap: anywhere;
     }
@@ -89,7 +101,8 @@
     &__subtitle {
         margin: var(--fe-space-1, 4px) 0 0;
         font-size: var(--fe-text-sm, 14px);
-        line-height: 1.5;
+        line-height: 20px;
+        letter-spacing: -0.084px;
         color: var(--fe-secondary-text, #525866);
     }
 

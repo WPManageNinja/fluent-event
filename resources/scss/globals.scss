@@ -21,6 +21,13 @@
         z-index: 1
     }
 
+    // Moved into the app body by start.js: in the page's flow, not on wp-admin's absolute bottom edge,
+    // and without the admin-menu offset the app body already starts after.
+    .fe-app__body #wpfooter {
+        position: static;
+        margin-left: 0;
+    }
+
     &,
     * {
         scrollbar-width: thin;
@@ -75,10 +82,32 @@
         text-transform: capitalize;
     }
 
+    // A list or chart already on screen while new data loads: it stays put and dims, rather than flashing a
+    // skeleton. The dim waits 150ms, so a quick answer never flickers; it lifts as smoothly as it fell.
+    // Clicks stop at once, so nothing is acted on twice mid-load.
+    .fe-loadable {
+        transition: opacity var(--fe-motion-fast, 150ms) var(--fe-ease, ease);
+    }
+
     .fe-is-loading {
-        transition: opacity 0.15s ease;
-        opacity: 0.5;
+        opacity: 0.55;
         pointer-events: none;
+        transition: opacity var(--fe-motion-base, 200ms) var(--fe-ease, ease) 150ms;
+    }
+
+    // Content fading in where it will stay, on one rule (an animation runs whenever its element appears):
+    // - a page's own blocks, on arrival and again when its content takes the skeleton's place;
+    // - a settings section, while the sidebar beside it stays still;
+    // - a tab's panel each time it is shown (a hidden panel replays the fade when shown again);
+    // - .fe-reveal, for content that replaces a skeleton deeper in a page.
+    // Opacity only: nothing shifts, a fixed-position child keeps its place, and the old page is already gone,
+    // so two pages never show at once and nothing goes blank between them.
+    .fe-page > *,
+    .fe-home > *,
+    .fe-settings__body > *,
+    .fe-tabs__panel,
+    .fe-reveal {
+        animation: fe-reveal var(--fe-motion-base, 200ms) var(--fe-ease-out, ease-out) backwards;
     }
 
     // Components
@@ -350,5 +379,11 @@
 
     @media screen and (max-width: 782px) {
         padding-left: 0;
+    }
+}
+
+@keyframes fe-reveal {
+    from {
+        opacity: 0;
     }
 }

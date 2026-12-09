@@ -1,34 +1,36 @@
 <template>
     <div class="fe-events-grid">
         <div class="fe-events-grid__toolbar">
-            <h2 class="fe-events-grid__month">{{ titleLabel }}</h2>
-
-            <SegmentedSwitch
-                v-model="mode"
-                class="fe-switch--compact"
-                :options="viewModes"
-                :label="$t('Switch between month, week and day view')"
-            />
-
-            <el-button-group>
+            <div class="fe-events-grid__nav">
                 <el-button
+                    class="fe-events-grid__step"
                     :aria-label="$t('Previous')"
                     :title="$t('Previous')"
                     @click="moveStep(-1)"
                 >
-                    <el-icon><ArrowLeft /></el-icon>
+                    <RiIcon name="arrow-left-s-line" class="fe-events-grid__step-icon" />
                 </el-button>
 
-                <el-button @click="moveToday">{{ $t('Today') }}</el-button>
-
                 <el-button
+                    class="fe-events-grid__step"
                     :aria-label="$t('Next')"
                     :title="$t('Next')"
                     @click="moveStep(1)"
                 >
-                    <el-icon><ArrowRight /></el-icon>
+                    <RiIcon name="arrow-right-s-line" class="fe-events-grid__step-icon" />
                 </el-button>
-            </el-button-group>
+
+                <h2 class="fe-events-grid__month">{{ titleLabel }}</h2>
+
+                <el-button class="fe-events-grid__today" @click="moveToday">{{ $t('Today') }}</el-button>
+            </div>
+
+            <SegmentedSwitch
+                v-model="mode"
+                class="fe-switch--soft"
+                :options="viewModes"
+                :label="$t('Switch between month, week and day view')"
+            />
         </div>
 
         <el-calendar v-if="isMonthView" v-model="selectedDate">
@@ -39,9 +41,12 @@
             <template #date-cell="{ data }">
                 <div
                     class="fe-events-grid__cell"
-                    :class="{ 'fe-events-grid__cell--outside': data.type !== 'current-month' }"
+                    :class="{
+                        'fe-events-grid__cell--outside': data.type !== 'current-month',
+                        'fe-events-grid__cell--today': isToday(dayjs(data.day)),
+                    }"
                 >
-                    <span class="fe-events-grid__day">{{ dayNumber(data.day) }}</span>
+                    <span class="fe-events-grid__day">{{ dayLabel(data.day) }}</span>
 
                     <div class="fe-events-grid__entries">
                         <button
@@ -49,6 +54,7 @@
                             :key="entry.event.id"
                             type="button"
                             class="fe-events-grid__event"
+                            :class="{ 'fe-events-grid__event--past': isPast(entry.event) }"
                             :style="{ '--fe-event-color': entryColor(entry) }"
                             :title="entry.event.title"
                             :aria-label="$t('View %s', entry.event.title)"
@@ -72,7 +78,7 @@
                         >
                             <template #reference>
                                 <button type="button" class="fe-events-grid__more">
-                                    {{ $t('%d more', hiddenEntries(data.day).length) }}
+                                    {{ $t('+%d more', hiddenEntries(data.day).length) }}
                                 </button>
                             </template>
 
@@ -87,6 +93,7 @@
                                         :key="entry.event.id"
                                         type="button"
                                         class="fe-events-grid__event"
+                                        :class="{ 'fe-events-grid__event--past': isPast(entry.event) }"
                                         :style="{ '--fe-event-color': entryColor(entry) }"
                                         :title="entry.event.title"
                                         :aria-label="$t('View %s', entry.event.title)"
@@ -216,9 +223,9 @@
 
 <script type="text/javascript">
     import dayjs from 'dayjs';
-    import { ArrowLeft, ArrowRight } from '@element-plus/icons-vue';
+    import RiIcon from '@/components/RiIcon.vue';
     import SegmentedSwitch from '@/components/SegmentedSwitch.vue';
-    import { DAY_MS, lastDay, toDayKey, toUtcDay } from '@/utils/date';
+    import { DAY_MS, lastDay, siteToday, toDayKey, toUtcDay } from '@/utils/date';
 
     const VISIBLE_PER_DAY = 3;
     const HOUR_PX = 48;
@@ -227,8 +234,7 @@
     export default {
         name: 'EventsGrid',
         components: {
-            ArrowLeft,
-            ArrowRight,
+            RiIcon,
             SegmentedSwitch,
         },
         props: {
@@ -361,11 +367,23 @@
             },
         },
         methods: {
+            dayjs,
             dayNumber(day) {
                 return this.$formatDate(day, 'D');
             },
+            // "Nov 1" on the first of a month, so the grid shows where one month gives way to the next.
+            dayLabel(day) {
+                return this.$formatDate(day, dayjs(day).date() === 1 ? 'MMM D' : 'D');
+            },
+            // Over: ended (or, without an end, started) before now. The API's times are UTC.
+            isPast(event) {
+                const at = event.end_at || event.start_at;
+
+                return !!at && Date.parse(`${at.replace(' ', 'T')}Z`) < Date.now();
+            },
             isToday(day) {
-                return day.isSame(dayjs(), 'day');
+                // The site's today, as event dates are: the browser's can be a day off.
+                return day.isSame(siteToday(), 'day');
             },
             entriesFor(day) {
                 return this.entriesByDay[day] || [];
@@ -376,9 +394,17 @@
             hiddenEntries(day) {
                 return this.entriesFor(day).slice(VISIBLE_PER_DAY);
             },
+            // "4p", "6:30p", "11a" on a 12-hour site; "16:00" on a 24-hour one.
             entryTime(entry) {
                 if (entry.dayIndex > 1) return this.$t('Day %d', entry.dayIndex);
-                return this.$formatTime(entry.event.start_at_site);
+
+                const start = dayjs(entry.event.start_at_site);
+
+                if (!/a/i.test(window.fluentEventAdmin?.time_format || 'h:mm a')) {
+                    return start.format('HH:mm');
+                }
+
+                return start.format(start.minute() ? 'h:mm' : 'h') + start.format('a').charAt(0);
             },
             entryColor(entry) {
                 return entry.event.calendar?.meta?.theme_color || null;

@@ -1,6 +1,6 @@
 <template>
     <!-- A mouse shortcut to the title link, which stays the keyboard and screen-reader route. -->
-    <li class="fe-calendars__row" @click="openCalendar">
+    <li class="fe-calendars__row" @click="openCalendarFromRow(calendar, $event)">
         <div class="fe-calendars__row-main">
             <div class="fe-calendars__row-name">
                 <span class="fe-calendars__swatch" :style="{ backgroundColor: $calendarColor(calendar) }" aria-hidden="true"></span>
@@ -17,7 +17,7 @@
 
         <div class="fe-calendars__row-stats" data-row-click="off">
             <span class="fe-calendars__row-status">
-                <el-dropdown trigger="click" placement="bottom-start" @command="changeStatus">
+                <el-dropdown trigger="click" placement="bottom-start" @command="status => changeCalendarStatus(calendar, status)">
                     <el-tag
                         class="fe-calendars__status-tag"
                         :type="$calendarStatusType(calendar.status)"
@@ -56,13 +56,13 @@
         </div>
 
         <div class="fe-calendars__row-actions" data-row-click="off">
-            <el-button size="small" @click="goToEventCreate">
+            <el-button size="small" @click="goToEventCreate(calendar)">
                 <el-icon><Plus /></el-icon>
                 <span>{{ $t('Add Event') }}</span>
             </el-button>
 
             <ActionPopover
-                :items="actions"
+                :items="calendarActions(calendar)"
                 :subject="calendar.title"
                 placement="bottom-end"
             />
@@ -73,7 +73,9 @@
 <script type="text/javascript">
     import { ArrowDown, Calendar, Plus, User } from '@element-plus/icons-vue';
     import ActionPopover from '@/components/ActionPopover.vue';
+    import calendarActions from '../calendarActions';
 
+    // A calendar as a card in the card view; the list view is CalendarsTable. Both act through calendarActions.
     export default {
         name: 'CalendarRow',
         components: {
@@ -83,6 +85,7 @@
             User,
             ActionPopover,
         },
+        mixins: [calendarActions],
         props: {
             calendar: {
                 type: Object,
@@ -90,69 +93,5 @@
             },
         },
         emits: ['updated'],
-        data() {
-            return {
-                saving: false,
-            };
-        },
-        computed: {
-            actions() {
-                const actions = [
-                    { label: this.$t('Edit'), action: () => this.goToEdit() },
-                ];
-
-                if (this.spaceHref) {
-                    actions.push({ label: this.$t('View in Community'), action: () => this.openSpace() });
-                }
-
-                return actions;
-            },
-            spaceHref() {
-                return /^https?:\/\//.test(this.calendar.space_url || '') ? this.calendar.space_url : '';
-            },
-        },
-        methods: {
-            // The title link navigates itself; the status, counts and buttons keep their own clicks.
-            openCalendar(event) {
-                if (event.target.closest('a, [data-row-click="off"]')) return;
-
-                this.$router.push({ name: 'calendar_detail', params: { id: this.calendar.id } });
-            },
-            // The update endpoint validates the whole calendar, so the unchanged fields go along.
-            changeStatus(status) {
-                if (status === this.calendar.status) return;
-
-                this.$requestServer({
-                    method: 'patch',
-                    path: `calendars/${this.calendar.id}`,
-                    payload: {
-                        title: this.calendar.title,
-                        slug: this.calendar.slug,
-                        status,
-                        theme_color: this.calendar.meta?.theme_color,
-                    },
-                    loadingState: 'saving',
-                    errorState: null,
-                    successNotify: true,
-                    errorNotify: true,
-                    onSuccess: () => this.$emit('updated'),
-                });
-            },
-            goToEventCreate() {
-                this.$router.push({
-                    name: 'event_create',
-                    query: { calendar_id: this.calendar.id },
-                });
-            },
-            goToEdit() {
-                this.$router.push({
-                    name: 'calendar_edit',
-                    params: { id: this.calendar.id },
-                });
-            },
-            openSpace() {
-                window.open(this.spaceHref, '_blank', 'noopener');
-            },
-        },
     };
 </script>

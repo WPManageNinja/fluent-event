@@ -122,7 +122,7 @@
     .el-input {
         input {
             border: initial;
-            transition: 0.2s;
+            transition: border-color var(--fe-motion-fast, 150ms) var(--fe-ease, ease);
             padding: inherit;
             line-height: inherit;
             min-height: inherit;
@@ -143,17 +143,24 @@
     .el-input__wrapper,
     .el-textarea__inner,
     .el-select__wrapper {
-        border: 1px solid var(--fe-primary-border, #eaecf0);
+        border: 1px solid var(--fe-primary-border, #e1e4ea);
         border-radius: var(--fe-radius, 8px);
-        box-shadow: none;
-        background-color: var(--fe-primary-bg, #ffffff);
+        box-shadow: var(--fe-control-shadow, 0 1px 2px rgba(10, 13, 20, 0.03));
+        background-color: var(--fe-raised-bg, #ffffff);
+    }
+
+    // FluentCRM's 10px sides (fluent-crm/resources/styles/element-plus/_inputs.scss).
+    .el-input__wrapper,
+    .el-select__wrapper {
+        padding-right: 10px;
+        padding-left: 10px;
     }
 
     .el-input__wrapper.is-focus,
     .el-textarea__inner:focus,
     .el-select__wrapper.is-focused {
-        border-color: var(--fe-primary-button, #2b2e33);
-        box-shadow: none;
+        border-color: var(--fe-primary-button, #222530);
+        box-shadow: var(--fe-control-shadow, 0 1px 2px rgba(10, 13, 20, 0.03));
     }
 
     .el-input__wrapper,
@@ -164,7 +171,7 @@
     .el-select__popper.el-popper,
     .el-picker__popper.el-popper,
     .el-dropdown__popper.el-popper {
-        --el-bg-color-overlay: var(--fe-primary-bg, #ffffff);
+        --el-bg-color-overlay: var(--fe-raised-bg, #ffffff);
         --el-border-color-light: var(--fe-primary-border, #eaecf0);
         --el-border-color-lighter: var(--fe-primary-border, #eaecf0);
         --el-fill-color-light: var(--fe-active-bg, #f0f0f1);
@@ -177,10 +184,10 @@
         }
     }
 
-    // Hover reads like the action popover: the text takes the primary colour, no fill.
+    // Hover as FluentCRM's menus: a grey fill, the text in the primary colour.
     .el-dropdown__popper.el-popper {
-        --el-dropdown-menuItem-hover-fill: transparent;
-        --el-dropdown-menuItem-hover-color: var(--fe-tag-primary, #2653C7);
+        --el-dropdown-menuItem-hover-fill: var(--fe-secondary-bg, #f5f7fa);
+        --el-dropdown-menuItem-hover-color: var(--fe-primary-text, #0e121b);
     }
 
     // The picker borders itself and its arrow with its own variable, not --el-border-color-light.
@@ -192,7 +199,7 @@
 
     .el-color-picker__panel {
         border-radius: var(--fe-radius, 8px) !important;
-        background-color: var(--fe-primary-bg, #ffffff);
+        background-color: var(--fe-raised-bg, #ffffff);
 
         .el-color-picker-panel {
             border-radius: var(--fe-radius, 8px) !important;
@@ -239,7 +246,7 @@
         border-radius: 0 var(--fe-radius, 8px) var(--fe-radius, 8px) 0;
         box-shadow: none;
         color: var(--fe-primary-text, #19283a);
-        background-color: var(--fe-primary-bg, #ffffff);
+        background-color: var(--fe-raised-bg, #ffffff);
 
         &:hover {
             background-color: var(--fe-hover-bg, #f9fafb);
@@ -271,9 +278,14 @@
 
     .el-button {
         height: var(--fe-control-height, 36px);
+        padding: 7px 10px;
         border-radius: var(--fe-radius, 8px);
+        font-size: 14px;
         font-weight: 500;
-        --el-button-bg-color: var(--fe-primary-bg, #ffffff);
+        line-height: 20px;
+        letter-spacing: -0.084px;
+        box-shadow: var(--fe-control-shadow, 0 1px 2px rgba(10, 13, 20, 0.03));
+        --el-button-bg-color: var(--fe-raised-bg, #ffffff);
         --el-button-border-color: var(--fe-primary-border, #eaecf0);
         --el-button-text-color: var(--fe-secondary-text, #525866);
         --el-button-hover-bg-color: var(--fe-active-bg, #f0f0f1);
@@ -285,20 +297,28 @@
     }
 
     .el-button--primary {
-        --el-button-text-color: var(--fe-primary-bg, #ffffff);
-        --el-button-bg-color: var(--fe-primary-button, #2b2e33);
-        --el-button-border-color: var(--fe-primary-button, #2b2e33);
-        --el-button-hover-text-color: var(--fe-primary-bg, #ffffff);
-        --el-button-hover-bg-color: var(--fe-primary-button, #2b2e33);
-        --el-button-hover-border-color: var(--fe-primary-button, #2b2e33);
-        --el-button-active-text-color: var(--fe-primary-bg, #ffffff);
-        --el-button-active-bg-color: var(--fe-primary-button, #2b2e33);
-        --el-button-active-border-color: var(--fe-primary-button, #2b2e33);
+        --el-button-text-color: var(--fe-button-primary-text, #ffffff);
+        --el-button-bg-color: var(--fe-button-primary-bg, #2b2e33);
+        --el-button-border-color: var(--fe-button-primary-bg, #2b2e33);
+        --el-button-hover-text-color: var(--fe-button-primary-text, #ffffff);
+        --el-button-active-text-color: var(--fe-button-primary-text, #ffffff);
+        --el-button-active-bg-color: var(--fe-button-primary-bg, #2b2e33);
+        --el-button-active-border-color: var(--fe-button-primary-bg, #2b2e33);
+        --el-button-hover-bg-color: var(--fe-button-primary-hover, #0e121b);
+        --el-button-hover-border-color: var(--fe-button-primary-hover, #0e121b);
 
-        &:hover,
-        &:focus {
-            opacity: 0.8;
-        }
+        box-shadow: none;
+    }
+
+    // FluentCRM's small: 5px 10px, 32px.
+    .el-button--small {
+        height: 32px;
+        padding: 5px 10px;
+    }
+
+    .el-button.is-link,
+    .el-button.is-text {
+        box-shadow: none;
     }
 
     .el-button--danger {
@@ -319,23 +339,27 @@
     }
 
     .el-switch {
-        --el-switch-on-color: var(--fe-primary-button, #2b2e33);
-        --el-switch-off-color: var(--fe-border-strong, #808b9c);
+        --el-switch-on-color: var(--fe-switch-on, #2b2e33);
+        --el-switch-off-color: var(--fe-switch-off, #808b9c);
+
+        .el-switch__action {
+            background-color: var(--fe-switch-knob-off, #ffffff);
+        }
 
         &.is-checked .el-switch__action {
-            background-color: var(--fe-primary-bg, #ffffff);
+            background-color: var(--fe-check-mark, #ffffff);
         }
     }
 
     .el-radio__input.is-checked {
         .el-radio__inner {
-            background-color: var(--fe-primary-button, #2b2e33);
-            border-color: var(--fe-primary-button, #2b2e33);
+            background-color: var(--fe-check-bg, #2b2e33);
+            border-color: var(--fe-check-bg, #2b2e33);
 
             &::after {
                 width: 6px;
                 height: 6px;
-                background-color: var(--fe-primary-bg, #ffffff);
+                background-color: var(--fe-check-mark, #ffffff);
             }
         }
 
@@ -367,7 +391,7 @@
         --el-checkbox-input-width: 18px;
         --el-checkbox-input-height: 18px;
         --el-checkbox-border-radius: var(--fe-radius-sm, 4px);
-        --el-checkbox-bg-color: var(--fe-primary-bg, #ffffff);
+        --el-checkbox-bg-color: var(--fe-raised-bg, #ffffff);
         --el-checkbox-input-border: 1px solid var(--fe-border-strong, #808b9c);
         --el-checkbox-text-color: var(--fe-primary-text, #19283a);
 
@@ -389,15 +413,15 @@
     .el-checkbox__input.is-checked,
     .el-checkbox__input.is-indeterminate {
         .el-checkbox__inner {
-            background-color: var(--fe-primary-button, #2b2e33);
-            border-color: var(--fe-primary-button, #2b2e33);
+            background-color: var(--fe-check-bg, #2b2e33);
+            border-color: var(--fe-check-bg, #2b2e33);
 
             &::after {
-                border-color: var(--fe-primary-bg, #ffffff);
+                border-color: var(--fe-check-mark, #ffffff);
             }
 
             &::before {
-                background-color: var(--fe-primary-bg, #ffffff);
+                background-color: var(--fe-check-mark, #ffffff);
             }
         }
     }
@@ -439,7 +463,7 @@
         --el-notification-close-color: var(--fe-secondary-text, #525866);
         --el-notification-close-hover-color: var(--fe-primary-text, #19283a);
 
-        background-color: var(--fe-primary-bg, #ffffff);
+        background-color: var(--fe-raised-bg, #ffffff);
     }
 
     .el-skeleton {
@@ -448,13 +472,14 @@
     }
 
     .el-drawer {
-        background-color: var(--fe-primary-bg, #ffffff);
+        background-color: var(--fe-raised-bg, #ffffff);
 
         &__header {
             margin-bottom: 0;
-            padding: var(--fe-space-5, 20px);
-            border-bottom: 1px solid var(--fe-primary-border, #eaecf0);
-            color: var(--fe-primary-text, #19283a);
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--fe-primary-border, #e1e4ea);
+            background-color: var(--fe-secondary-bg, #f5f7fa);
+            color: var(--fe-primary-text, #0e121b);
         }
 
         &__title {
@@ -468,30 +493,76 @@
         }
     }
 
+    // Every dialog, as FluentCRM's form dialogs (fluent-crm/resources/styles/modules/_custom-contact-fields.scss):
+    // a white header and footer ruled off from the body, a 16/24 medium title, a 24px close button in the header's
+    // row, 20px around the body, and the actions on the right, 8px apart. The global search keeps its own frame.
     .el-dialog {
-        --el-dialog-bg-color: var(--fe-primary-bg, #ffffff);
-        --el-dialog-border-radius: var(--fe-radius-lg, 12px);
-        --el-dialog-padding-primary: var(--fe-space-5, 20px);
-        --el-dialog-title-font-size: var(--fe-text-base, 16px);
+        --el-dialog-bg-color: var(--fe-raised-bg, #ffffff);
+        --el-dialog-border-radius: var(--fe-radius, 8px);
+        --el-dialog-padding-primary: 0;
+        --el-dialog-title-font-size: 16px;
 
-        border: 1px solid var(--fe-primary-border, #eaecf0);
+        overflow: hidden;
+        border: 1px solid var(--fe-primary-border, #e1e4ea);
 
-        &__header {
-            margin-right: 0;
-            padding-bottom: var(--fe-space-4, 16px);
-            border-bottom: 1px solid var(--fe-primary-border, #eaecf0);
+        // .show-close too: Element Plus' own .el-dialog__header.show-close (0,2,0, loads after ours) would cut the
+        // right padding.
+        &__header,
+        &__header.show-close {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 0;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--fe-primary-border, #e1e4ea);
+            background: var(--fe-raised-bg, #ffffff);
         }
 
         &__title {
-            font-weight: 600;
+            flex: 1;
+            min-width: 0;
+            margin: 0;
+            font-size: 16px;
+            font-weight: 500;
+            line-height: 24px;
+            letter-spacing: -0.176px;
             color: var(--fe-primary-text, #19283a);
         }
 
+        // The close button in the header's row: a 24px square, 6px corners, a grey fill on hover.
         &__headerbtn {
-            top: var(--fe-space-2, 8px);
+            position: relative;
+            top: 0;
+            right: 0;
+            display: flex;
+            flex: none;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            padding: 2px;
+            border-radius: 6px;
+            transition: background-color var(--fe-motion-fast, 150ms) var(--fe-ease, ease);
+
+            &:hover {
+                background-color: var(--fe-secondary-bg, #f5f7fa);
+            }
+
+            &:active {
+                background-color: var(--fe-primary-border, #e1e4ea);
+            }
+
+            &:focus-visible {
+                outline: 2px solid var(--fe-accent-blue, #2653c7);
+                outline-offset: 1px;
+            }
         }
 
         &__close {
+            width: 20px;
+            height: 20px;
+            font-size: 20px;
             color: var(--fe-secondary-text, #525866);
         }
 
@@ -500,14 +571,50 @@
         }
 
         &__body {
-            padding: var(--fe-space-4, 16px) 0;
+            padding: 20px;
             color: var(--fe-secondary-text, #525866);
+
+            // wp-admin gives a <p> its own top and bottom margin; the body's 20px is the only edge.
+            > :first-child {
+                margin-top: 0;
+            }
+
+            > :last-child {
+                margin-bottom: 0;
+            }
         }
 
         &__footer {
-            padding-top: var(--fe-space-5, 20px);
-            border-top: 1px solid var(--fe-primary-border, #eaecf0);
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+            padding: 16px 20px;
+            border-top: 1px solid var(--fe-primary-border, #e1e4ea);
+            background: var(--fe-raised-bg, #ffffff);
+
+            // Element Plus spaces a button after another with a margin of its own; the gap does it here.
+            .el-button + .el-button {
+                margin-left: 0;
+            }
+
+            // A destructive action in the danger zone's red, darker on hover, in every dialog alike.
+            .el-button--danger {
+                --el-button-bg-color: var(--fe-danger-action-bg, #d02533);
+                --el-button-border-color: var(--fe-danger-action-bg, #d02533);
+                --el-button-hover-bg-color: var(--fe-danger-action-hover, #b12a07);
+                --el-button-hover-border-color: var(--fe-danger-action-hover, #b12a07);
+                --el-button-active-bg-color: var(--fe-danger-action-hover, #b12a07);
+                --el-button-active-border-color: var(--fe-danger-action-hover, #b12a07);
+            }
         }
+    }
+
+    // FluentCRM's pager: every number 14px / 500, the current one by its colour and border, not bold.
+    .el-pager li,
+    .el-pager li.is-active {
+        font-size: 14px;
+        font-weight: 500;
     }
 
     .el-calendar {
@@ -588,5 +695,114 @@
         .fe-date-popper .el-picker-panel__content {
             margin-inline: 8px;
         }
+    }
+}
+
+// Dark mode, as FluentCart draws it. The tokens carry most of it; these are the states Element Plus
+// paints with --el-color-primary, which is FluentCart's dark primary-500 here and would vanish on a dark field.
+html.dark .toplevel_page_fluent-event {
+    // A raised field's hover, one step up from it.
+    .el-input-group__append:hover {
+        background-color: var(--fe-active-bg, #253241);
+    }
+
+    .el-dropdown__popper.el-popper {
+        --el-dropdown-menuItem-hover-fill: var(--fe-active-bg, #253241);
+    }
+
+    // Solid status fills under white text. One class deeper than the light-mode text colours above.
+    .el-tag.el-tag.el-tag {
+        &--success,
+        &--warning,
+        &--danger,
+        &--primary {
+            --el-tag-text-color: var(--fe-tag-on-fill, #ffffff);
+        }
+
+        &--success {
+            --el-tag-bg-color: var(--fe-tag-success-fill, #116A53);
+            --el-tag-border-color: var(--fe-tag-success-fill, #116A53);
+        }
+
+        &--warning {
+            --el-tag-bg-color: var(--fe-tag-warning-fill, #AC6305);
+            --el-tag-border-color: var(--fe-tag-warning-fill, #AC6305);
+        }
+
+        &--danger {
+            --el-tag-bg-color: var(--fe-tag-danger-fill, #9B2406);
+            --el-tag-border-color: var(--fe-tag-danger-fill, #9B2406);
+        }
+
+        &--primary {
+            --el-tag-bg-color: var(--fe-tag-primary-fill, #11171D);
+            --el-tag-border-color: var(--fe-tag-primary-fill, #11171D);
+        }
+
+        &--info {
+            --el-tag-text-color: var(--fe-primary-text, #F5F6F7);
+            --el-tag-bg-color: var(--fe-tag-info-fill, #253241);
+            --el-tag-border-color: var(--fe-primary-border, #2C3C4E);
+        }
+    }
+
+    // Date picker: today, hover and the header arrows take primary as a text colour.
+    .el-picker__popper.el-popper {
+        --el-datepicker-hover-text-color: var(--fe-primary-text, #F5F6F7);
+        --el-datepicker-icon-color: var(--fe-secondary-text, #C1C7D1);
+    }
+
+    .el-picker-panel__icon-btn:hover,
+    .el-date-picker__header-label:hover,
+    .el-date-table td.today .el-date-table-cell__text,
+    .el-month-table td.today .el-date-table-cell__text,
+    .el-year-table td.today .el-date-table-cell__text {
+        color: var(--fe-primary-text, #F5F6F7);
+    }
+
+    // Keyboard focus stays visible: Element Plus draws it in primary.
+    .el-checkbox__input.is-focus .el-checkbox__inner,
+    .el-radio__input.is-focus .el-radio__inner {
+        border-color: var(--fe-primary-button, #FFFFFF);
+    }
+
+    .el-switch__input:focus-visible ~ .el-switch__core {
+        outline-color: var(--fe-accent-blue, #4aa3ff);
+    }
+}
+
+// Days outside the report window can't be picked: no fill, so they don't read as part of the range.
+html.dark .toplevel_page_fluent-event .el-date-table td.disabled .el-date-table-cell {
+    background-color: transparent;
+}
+
+// Menus as FluentCRM draws them (fluent-crm/resources/styles/app/_layout.scss): an 8px-corner card with one 1px line
+// and a soft drop, items 7px 10px on 8px corners. Both themes: the colours come from tokens.
+.toplevel_page_fluent-event {
+    .el-select__popper.el-popper,
+    .el-dropdown__popper.el-popper {
+        border-color: var(--fe-primary-border, #e1e4ea);
+        border-radius: 8px;
+        box-shadow: var(--fe-shadow-dropdown, 0 16px 32px -12px rgba(14, 18, 27, 0.1));
+    }
+
+    .el-select-dropdown__list,
+    .el-dropdown-menu {
+        padding: 8px;
+    }
+
+    .el-select-dropdown__item,
+    .el-dropdown-menu__item {
+        height: auto;
+        padding: 7px 10px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 20px;
+    }
+
+    // FluentCRM sets tags in regular weight.
+    .el-tag {
+        font-weight: 400;
     }
 }

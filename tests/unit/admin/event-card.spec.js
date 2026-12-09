@@ -22,20 +22,26 @@ const card = (overrides = {}, meta = {}) => mount(EventCard, {
     }
 });
 
-// The list's "N guests": every guest of the event, at a glance, without opening it.
+// The guests line: every guest of the event, at a glance, without opening it.
+const guests = wrapper => wrapper.findAll('.fe-event-card__fact-text')[1].text();
+
 describe('EventCard', () => {
     // A view-only event still shows its count: guests from an earlier entry type, or added by an admin, stay its guests.
     it.each(['rsvp', 'open', 'none'])('shows how many guests an %s event has', (entryType) => {
         const wrapper = card({ guests_count: 12 }, { entry_type: entryType });
 
-        expect(wrapper.find('.fe-event-card__guests').text()).toBe('12 guests');
+        expect(guests(wrapper)).toBe('12 guests');
     });
 
     it('uses the singular for one guest', () => {
-        expect(card({ guests_count: 1 }).find('.fe-event-card__guests').text()).toBe('1 guest');
+        expect(guests(card({ guests_count: 1 }))).toBe('1 guest');
     });
 
-    it('shows 0 guests while an event has none yet', () => {
-        expect(card({ guests_count: 0 }).find('.fe-event-card__guests').text()).toBe('0 guests');
+    it('says No guests while an event has none yet', () => {
+        expect(guests(card({ guests_count: 0 }))).toBe('No guests');
+    });
+
+    it('names the venue of an in-person event', () => {
+        expect(card({ venue_type: 'offline' }, { venue: 'AuthLab' }).findAll('.fe-event-card__fact-text')[0].text()).toBe('AuthLab');
     });
 });

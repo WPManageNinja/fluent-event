@@ -12,12 +12,14 @@ vi.mock('@/utils/http/Rest.js', () => ({
     default: { get: vi.fn(() => new Promise(() => {})), post: vi.fn(), patch: vi.fn() }
 }));
 
-const form = ({ params = {}, query = {} } = {}) => {
+const form = ({ params = {}, query = {}, renderSlots = false } = {}) => {
     const requestServer = vi.fn();
     const router = { push: vi.fn(), back: vi.fn() };
     const wrapper = shallowMount(CreateOrUpdateEvent, {
         global: {
             mixins: [main, { methods: { $requestServer: requestServer, $changeTitle: vi.fn() } }],
+            // Renders inside the page's <transition>, for a spec that looks at the markup.
+            renderStubDefaultSlot: renderSlots,
             mocks: { $route: { params, query }, $router: router }
         }
     });
@@ -202,7 +204,7 @@ describe('CreateOrUpdateEvent', () => {
             expect(save.payload).toMatchObject({ title: 'Book club', calendar_id: 3, start_at: '2026-11-02 19:30:00' });
         });
 
-        it('opens the new copy after saving, even when opened from the source', () => {
+        it("moves to the new copy's edit page after creating it, even when opened from the source", () => {
             window.history.replaceState({ back: '/events/7' }, '');
             const { vm, request, requestServer, router } = form({ query: { clone: 'book-club' } });
             request('events/by-slug').onSuccess({ event: source });
@@ -211,7 +213,7 @@ describe('CreateOrUpdateEvent', () => {
             requestServer.mock.calls.at(-1)[0].onSuccess({ event: { id: 56 } });
             window.history.replaceState(null, '');
 
-            expect(router.push).toHaveBeenCalledWith({ name: 'event_detail', params: { id: 56 } });
+            expect(router.push).toHaveBeenCalledWith({ name: 'event_edit', params: { id: 56 } });
             expect(router.back).not.toHaveBeenCalled();
         });
     });
@@ -254,7 +256,7 @@ describe('CreateOrUpdateEvent', () => {
     });
 
     describe('saving', () => {
-        it('posts a new event with full timestamps and opens it', () => {
+        it('posts a new event with full timestamps, then moves to its edit page', () => {
             const { vm, router, request } = form();
             filled(vm);
 
@@ -268,7 +270,7 @@ describe('CreateOrUpdateEvent', () => {
             expect(save.payload).toHaveProperty('description_md', '');
 
             save.onSuccess({ event: { id: 55 } });
-            expect(router.push).toHaveBeenCalledWith({ name: 'event_detail', params: { id: 55 } });
+            expect(router.push).toHaveBeenCalledWith({ name: 'event_edit', params: { id: 55 } });
         });
 
         it('patches an existing event in place', () => {
@@ -280,21 +282,37 @@ describe('CreateOrUpdateEvent', () => {
 
             expect(save).toMatchObject({ method: 'patch', path: 'events/12' });
 
-            save.onSuccess({ event: { id: 12 } });
-            expect(router.push).toHaveBeenCalledWith({ name: 'event_detail', params: { id: '12' } });
+            save.onSuccess({ message: 'Event has been successfully updated', event: { id: 12 } });
+            expect(router.push).not.toHaveBeenCalled();
+            // FluentCart's toast: a success at the top right, gone after 2s.
+            expect(ElNotification).toHaveBeenLastCalledWith(expect.objectContaining({
+                type: 'success', message: 'Event has been successfully updated', position: 'top-right', duration: 2000,
+            }));
         });
 
-        it("opens the event's page after editing, even when opened from the events list", () => {
-            window.history.replaceState({ back: '/events' }, '');
+        it('saves from the bar\'s button as from the shortcut: the click is not taken for a destination', async () => {
+            const { vm, wrapper, requestServer, router } = form({ params: { id: '12' }, renderSlots: true });
+            filled(vm);
+
+            await wrapper.find('.fe-save-bar__save').trigger('click');
+            requestServer.mock.calls.filter(([req]) => req.method === 'patch').at(-1)[0].onSuccess({ event: { id: 12 } });
+
+            expect(router.push).not.toHaveBeenCalled();
+            expect(vm.savedPayload).toBe(JSON.stringify(vm.payload));
+            wrapper.unmount();
+        });
+
+        it('stays on the edit page after an update, what it shows now the saved values', () => {
             const { vm, router, requestServer } = form({ params: { id: '12' } });
             filled(vm);
 
             vm.saveEvent();
             requestServer.mock.calls.at(-1)[0].onSuccess({ event: { id: 12 } });
-            window.history.replaceState(null, '');
 
-            expect(router.push).toHaveBeenCalledWith({ name: 'event_detail', params: { id: '12' } });
+            expect(router.push).not.toHaveBeenCalled();
             expect(router.back).not.toHaveBeenCalled();
+            expect(vm.savedPayload).toBe(JSON.stringify(vm.payload));
+            expect(vm.savedEvent).toEqual(vm.event);
         });
 
         it('leaves every check to the server', () => {
@@ -360,6 +378,250 @@ describe('CreateOrUpdateEvent', () => {
 
                 expect(calls.at(-1)[0].message).toBe(responseJSON.message);
             });
+        });
+    });
+
+    // FluentCart's save bar: it shows once the form differs from how it loaded, and Ctrl/Cmd+S saves.
+    describe('save bar', () => {
+        const stored = {
+            calendar_id: 3, status: 'public', title: 'Book club', start_at_local: '2026-11-02 19:30:00',
+            end_at_local: '2026-11-02 21:00:00', timezone: 'Europe/Berlin', venue_type: 'online', meta: { entry_type: 'open' },
+        };
+        // The calendars and the event both in, and the baseline taken on the tick after.
+        const loaded = async (options, event) => {
+            const page = form(options);
+
+            page.request('calendars/options').onSuccess({ calendars: [{ id: 3, title: 'Main' }] });
+            if (event) {
+                page.request(options.params?.id ? `events/${options.params.id}` : 'events/by-slug').onSuccess({ event });
+            }
+            await page.vm.$nextTick();
+            await page.vm.$nextTick();
+
+            return page;
+        };
+        const pressSave = () => {
+            const press = new KeyboardEvent('keydown', { key: 's', metaKey: true, cancelable: true });
+            document.dispatchEvent(press);
+
+            return press;
+        };
+
+        it('stays hidden on a loaded event, shows once it changes, and hides again when the change is undone', async () => {
+            const { vm, wrapper } = await loaded({ params: { id: '12' }, renderSlots: true }, stored);
+
+            expect(vm.showSaveBar).toBe(false);
+            expect(wrapper.find('.fe-save-bar').attributes('inert')).toBe('');
+
+            vm.event.title = 'Book club, part 2';
+            await vm.$nextTick();
+            expect(vm.showSaveBar).toBe(true);
+            expect(wrapper.find('.fe-save-bar').classes()).toContain('fe-save-bar--active');
+            expect(wrapper.find('.fe-save-bar').attributes('inert')).toBeUndefined();
+
+            vm.event.title = 'Book club';
+            expect(vm.showSaveBar).toBe(false);
+            wrapper.unmount();
+        });
+
+        it('shows on a new event once something is entered, and from the start on a clone', async () => {
+            const blank = await loaded({});
+            expect(blank.vm.showSaveBar).toBe(false);
+            blank.vm.event.title = 'Meetup';
+            expect(blank.vm.showSaveBar).toBe(true);
+            blank.wrapper.unmount();
+
+            const clone = await loaded({ query: { clone: 'book-club' } }, { ...stored, id: 12 });
+            expect(clone.vm.showSaveBar).toBe(true);
+            clone.wrapper.unmount();
+        });
+
+        it('saves on Ctrl/Cmd+S when there are changes, and never opens the browser save', async () => {
+            const { vm, wrapper, requestServer } = await loaded({ params: { id: '12' } }, stored);
+            const saves = () => requestServer.mock.calls.filter(([req]) => req.method === 'patch').length;
+
+            expect(pressSave().defaultPrevented).toBe(true);
+            expect(saves()).toBe(0);
+
+            vm.event.title = 'Renamed';
+            pressSave();
+            expect(saves()).toBe(1);
+
+            wrapper.unmount();
+            pressSave();
+            expect(saves()).toBe(1);
+        });
+
+        it('puts the form back as it loaded on Discard, sending nothing, and the bar goes', async () => {
+            const { vm, wrapper, requestServer } = await loaded({ params: { id: '12' }, renderSlots: true }, stored);
+            const calls = requestServer.mock.calls.length;
+            const editor = vm.editorKey;
+
+            vm.event.title = 'Renamed';
+            vm.event.capacity = 99;
+            expect(vm.showSaveBar).toBe(true);
+
+            vm.discardChanges();
+
+            expect(vm.event.title).toBe('Book club');
+            expect(vm.event.capacity).not.toBe(99);
+            expect(vm.showSaveBar).toBe(false);
+            expect(vm.editorKey).toBe(editor + 1);
+            expect(requestServer.mock.calls.length).toBe(calls);
+            wrapper.unmount();
+        });
+
+        it('takes a clone back to the copy it began as, and then counts it unchanged', async () => {
+            const { vm, wrapper } = await loaded({ query: { clone: 'book-club' } }, { ...stored, id: 12 });
+
+            vm.event.title = 'Book club, again';
+            vm.discardChanges();
+
+            expect(vm.event.title).toBe('Book club');
+            expect(vm.showSaveBar).toBe(false);
+            wrapper.unmount();
+        });
+
+        it('leaves a save on its way alone', async () => {
+            const { vm, wrapper } = await loaded({ params: { id: '12' } }, stored);
+
+            vm.event.title = 'Renamed';
+            vm.saving = true;
+            vm.discardChanges();
+
+            expect(vm.event.title).toBe('Renamed');
+            wrapper.unmount();
+        });
+
+        it('reloads the stored event after an update, as FluentCart does, unless something was typed since', async () => {
+            const { vm, wrapper, requestServer } = await loaded({ params: { id: '12' } }, stored);
+            const reloads = () => requestServer.mock.calls.filter(([req]) => req.path === 'events/12' && !req.method);
+            const before = reloads().length;
+
+            vm.event.title = '  Book club, renamed  ';
+            vm.saveEvent();
+            requestServer.mock.calls.filter(([req]) => req.method === 'patch').at(-1)[0].onSuccess({ event: { id: 12 } });
+
+            expect(reloads()).toHaveLength(before + 1);
+            reloads().at(-1)[0].onSuccess({ event: { ...stored, title: 'Book club, renamed' } });
+
+            expect(vm.event.title).toBe('Book club, renamed');
+            expect(vm.showSaveBar).toBe(false);
+
+            // Typed again before the reload answered: the new edit stays.
+            vm.event.title = 'Edited meanwhile';
+            vm.saveEvent();
+            requestServer.mock.calls.filter(([req]) => req.method === 'patch').at(-1)[0].onSuccess({ event: { id: 12 } });
+            vm.event.title = 'Typed after the save';
+            reloads().at(-1)[0].onSuccess({ event: { ...stored, title: 'Edited meanwhile' } });
+
+            expect(vm.event.title).toBe('Typed after the save');
+            wrapper.unmount();
+        });
+
+        it('sends one save at a time', async () => {
+            const { vm, wrapper, requestServer } = await loaded({ params: { id: '12' } }, stored);
+
+            vm.saving = true;
+            vm.saveEvent();
+
+            expect(requestServer.mock.calls.filter(([req]) => req.method === 'patch')).toHaveLength(0);
+            wrapper.unmount();
+        });
+    });
+
+    // Leaving with unsaved changes asks first: save and go, discard and go, or stay.
+    describe('leaving with unsaved changes', () => {
+        const stored = {
+            calendar_id: 3, status: 'public', title: 'Book club', start_at_local: '2026-11-02 19:30:00',
+            end_at_local: '2026-11-02 21:00:00', timezone: 'Europe/Berlin', venue_type: 'online', meta: { entry_type: 'open' },
+        };
+        const editing = async () => {
+            const page = form({ params: { id: '12' } });
+
+            page.request('calendars/options').onSuccess({ calendars: [{ id: 3, title: 'Main' }] });
+            page.request('events/12').onSuccess({ event: stored });
+            await page.vm.$nextTick();
+            await page.vm.$nextTick();
+            page.router.push.mockReturnValue(Promise.resolve());
+
+            return page;
+        };
+        const to = { fullPath: '/events', name: 'events' };
+        const saveCall = requestServer => requestServer.mock.calls.find(([req]) => req.method === 'patch')?.[0];
+
+        it('lets the admin go when nothing has changed', async () => {
+            const { vm, wrapper } = await editing();
+
+            expect(CreateOrUpdateEvent.beforeRouteLeave.call(vm, to)).toBe(true);
+            expect(vm.leaveDialog).toBe(false);
+            wrapper.unmount();
+        });
+
+        it('holds the way out and asks, with the destination kept, when the form has changes', async () => {
+            const { vm, wrapper } = await editing();
+
+            vm.event.title = 'Renamed';
+
+            expect(CreateOrUpdateEvent.beforeRouteLeave.call(vm, to)).toBe(false);
+            expect(CreateOrUpdateEvent.beforeRouteUpdate.call(vm, to)).toBe(false);
+            expect(vm.leaveDialog).toBe(true);
+            expect(vm.pendingRoute).toEqual(to);
+            wrapper.unmount();
+        });
+
+        it('saves, then goes where the admin was headed; a failed save stays, edits intact', async () => {
+            const { vm, wrapper, requestServer, router } = await editing();
+
+            vm.event.title = 'Renamed';
+            CreateOrUpdateEvent.beforeRouteLeave.call(vm, to);
+            vm.saveAndLeave();
+            saveCall(requestServer).onError(new Error('nope'));
+
+            expect(router.push).not.toHaveBeenCalled();
+            expect(vm.leaveDialog).toBe(false);
+            expect(vm.event.title).toBe('Renamed');
+
+            CreateOrUpdateEvent.beforeRouteLeave.call(vm, to);
+            vm.saveAndLeave();
+            requestServer.mock.calls.filter(([req]) => req.method === 'patch').at(-1)[0].onSuccess({ event: { id: 12 } });
+
+            expect(router.push).toHaveBeenCalledWith('/events');
+            expect(vm.leaveApproved).toBe(true);
+            wrapper.unmount();
+        });
+
+        it('discards, then goes, sending nothing', async () => {
+            const { vm, wrapper, requestServer, router } = await editing();
+
+            vm.event.title = 'Renamed';
+            CreateOrUpdateEvent.beforeRouteLeave.call(vm, to);
+            vm.discardAndLeave();
+
+            expect(vm.event.title).toBe('Book club');
+            expect(saveCall(requestServer)).toBeUndefined();
+            expect(router.push).toHaveBeenCalledWith('/events');
+            wrapper.unmount();
+        });
+
+        it('has the browser warn on a reload or a closed tab only while there are changes', async () => {
+            const { vm, wrapper } = await editing();
+            const remove = vi.spyOn(window, 'removeEventListener');
+            // This form's own handler, as other forms in this file are still mounted on the same window.
+            const unload = () => {
+                const event = new Event('beforeunload', { cancelable: true });
+                vm.onBeforeUnload(event);
+
+                return event.defaultPrevented;
+            };
+
+            expect(unload()).toBe(false);
+            vm.event.title = 'Renamed';
+            expect(unload()).toBe(true);
+
+            wrapper.unmount();
+            expect(remove).toHaveBeenCalledWith('beforeunload', vm.onBeforeUnload);
+            remove.mockRestore();
         });
     });
 });

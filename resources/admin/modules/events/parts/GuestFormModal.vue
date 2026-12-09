@@ -2,22 +2,51 @@
     <el-dialog
         :model-value="modelValue"
         :title="title"
-        width="460px"
+        width="640px"
+        class="fe-guest-modal"
+        modal-class="fe-guest-modal-overlay"
         append-to-body
         @update:model-value="$emit('update:modelValue', $event)"
         @open="resetForm"
+        @opened="moveIndicator"
     >
-        <el-form class="fe-form" label-position="top" require-asterisk-position="right" @submit.prevent="save">
-            <el-form-item>
-                <SegmentedSwitch
-                    v-model="mode"
-                    :options="modes"
-                    :label="$t('Choose how to identify the guest')"
-                    @change="onModeChange"
-                />
-            </el-form-item>
+        <!-- How the guest is identified: line tabs, the picked one underlined by a bar that slides between them. -->
+        <div ref="tabs" class="fe-guest-modal__tabs" role="tablist" :aria-label="$t('Choose how to identify the guest')">
+            <button
+                v-for="(option, index) in modes"
+                :id="`fe-guest-mode-${option.value}`"
+                :key="option.value"
+                :ref="`tab-${option.value}`"
+                type="button"
+                role="tab"
+                class="fe-guest-modal__tab"
+                :class="{ 'fe-guest-modal__tab--active': option.value === mode }"
+                :aria-selected="option.value === mode"
+                aria-controls="fe-guest-mode-panel"
+                :tabindex="option.value === mode ? 0 : -1"
+                @click="selectMode(option.value)"
+                @keydown="onTabKeydown($event, index)"
+            >
+                {{ option.label }}
+            </button>
 
-            <el-form-item v-if="mode === 'wp_user'" :label="$t('WordPress User')" required>
+            <span
+                class="fe-guest-modal__indicator"
+                :style="indicatorStyle"
+                aria-hidden="true"
+            ></span>
+        </div>
+
+        <el-form
+            id="fe-guest-mode-panel"
+            class="fe-form fe-guest-modal__form"
+            role="tabpanel"
+            :aria-labelledby="`fe-guest-mode-${mode}`"
+            label-position="top"
+            require-asterisk-position="right"
+            @submit.prevent="save"
+        >
+            <el-form-item v-if="mode === 'wp_user'" class="fe-reveal" :label="$t('WordPress User')" required>
                 <el-select
                     v-model="selectedUserId"
                     filterable
@@ -67,25 +96,22 @@
         </el-form>
 
         <template #footer>
-            <el-button :disabled="saving" @click="close">
-                {{ $t('Cancel') }}
-            </el-button>
+            <div class="fe-guest-modal__footer">
+                <el-button :disabled="saving" @click="close">
+                    {{ $t('Cancel') }}
+                </el-button>
 
-            <el-button type="primary" :loading="saving" :disabled="saving" @click="save">
-                {{ submitLabel }}
-            </el-button>
+                <el-button type="primary" :loading="saving" :disabled="saving" @click="save">
+                    {{ submitLabel }}
+                </el-button>
+            </div>
         </template>
     </el-dialog>
 </template>
 
 <script type="text/javascript">
-    import SegmentedSwitch from '@/components/SegmentedSwitch.vue';
-
     export default {
         name: 'GuestFormModal',
-        components: {
-            SegmentedSwitch,
-        },
         props: {
             modelValue: {
                 type: Boolean,
@@ -112,6 +138,8 @@
                 users: [],
                 selectedUserId: null,
                 loadingUsers: false,
+                // Where the bar under the picked tab sits; it moves (and only then animates) once it has been placed.
+                indicator: { left: 0, width: 0, placed: false },
                 form: {
                     name: '',
                     email: '',
@@ -129,6 +157,13 @@
                     { value: 'manual', label: this.$t('Enter Manually') },
                     { value: 'wp_user', label: this.$t('WordPress User') },
                 ];
+            },
+            indicatorStyle() {
+                return {
+                    width: `${this.indicator.width}px`,
+                    transform: `translateX(${this.indicator.left}px)`,
+                    transition: this.indicator.placed ? null : 'none',
+                };
             },
             title() {
                 return this.isEditing ? this.$t('Edit Guest') : this.$t('Add Guest');
@@ -169,6 +204,9 @@
             resetForm() {
                 this.selectedUserId = this.guest?.user_id || null;
                 this.mode = this.selectedUserId ? 'wp_user' : 'manual';
+                this.indicator.placed = false;
+                // Under the opening tab before the dialog shows; @opened measures again once its animation is done.
+                this.$nextTick(this.moveIndicator);
                 this.form = {
                     name: this.guest?.name || '',
                     email: this.guest?.email || '',
@@ -198,6 +236,52 @@
 
                 this.form.name = user.name;
                 this.form.email = user.email;
+            },
+            selectMode(value) {
+                if (value === this.mode) {
+                    return;
+                }
+
+                this.mode = value;
+                this.onModeChange();
+                this.$nextTick(this.moveIndicator);
+            },
+            // The tab pattern's keys: the arrows move between the two (wrapping), Home and End go to the ends.
+            onTabKeydown(event, index) {
+                const last = this.modes.length - 1;
+                const next = {
+                    ArrowRight: index === last ? 0 : index + 1,
+                    ArrowLeft: index === 0 ? last : index - 1,
+                    Home: 0,
+                    End: last,
+                }[event.key];
+
+                if (next === undefined) {
+                    return;
+                }
+
+                event.preventDefault();
+                this.selectMode(this.modes[next].value);
+                this.$nextTick(() => this.tabEl(this.modes[next].value)?.focus());
+            },
+            tabEl(value) {
+                const ref = this.$refs[`tab-${value}`];
+
+                return Array.isArray(ref) ? ref[0] : ref;
+            },
+            moveIndicator() {
+                const tab = this.tabEl(this.mode);
+
+                if (!tab) {
+                    return;
+                }
+
+                this.indicator.left = tab.offsetLeft;
+                this.indicator.width = tab.offsetWidth;
+                // Placed without a slide the first time; from then on it glides to the picked tab.
+                requestAnimationFrame(() => {
+                    this.indicator.placed = true;
+                });
             },
             onModeChange() {
                 if (this.mode === 'wp_user' && !this.users.length) {

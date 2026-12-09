@@ -13,7 +13,8 @@
             :title="option.icon && !showLabels ? option.label : null"
             @click="select(option.value)"
         >
-            <el-icon v-if="option.icon" aria-hidden="true">
+            <RiIcon v-if="typeof option.icon === 'string'" :name="option.icon" class="fe-switch__icon" />
+            <el-icon v-else-if="option.icon" aria-hidden="true">
                 <component :is="option.icon" />
             </el-icon>
 
@@ -23,8 +24,12 @@
 </template>
 
 <script type="text/babel">
+import RiIcon from '@/components/RiIcon.vue';
+
+// An option's icon is an Element Plus icon component, or a Remix icon's name.
 export default {
     name: 'SegmentedSwitch',
+    components: { RiIcon },
     props: {
         modelValue: {
             required: true,

@@ -3,15 +3,18 @@
         <router-view v-slot="{ Component, route }">
             <component
                 :is="Component"
-                :key="route.path"
+                :key="pageKey(route)"
                 v-on="{ 'update:application': updateApplication }"
             />
         </router-view>
+
+        <GlobalSearch />
     </el-config-provider>
 </template>
 
 <script>
 import Rest from '@/utils/http/Rest';
+import GlobalSearch from '@/components/GlobalSearch.vue';
 import en from 'element-plus/dist/locale/en.mjs';
 
 // Element Plus locale map — uncomment locales as you add language support.
@@ -83,6 +86,7 @@ const elLocaleMap = {
 
 export default {
     name: "Application",
+    components: { GlobalSearch },
     props: {
         logoUrl: {
             type: String,
@@ -106,6 +110,11 @@ export default {
         };
     },
     methods: {
+        // A page remounts when its path changes. A nested page (Settings) keys by its parent, so moving between
+        // its sections swaps only the section, while the sidebar stays put instead of flashing.
+        pageKey(route) {
+            return route.matched.length > 1 ? route.matched[0].path : route.path;
+        },
         /**
          * Register a Rest-client middleware that stamps every outbound REST
          * request with the `X-Fluent` identifier header. Customize or append

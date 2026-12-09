@@ -6,7 +6,11 @@
         :clearable="clearable"
         @clear="commit"
         @keyup.enter="onEnter"
-    />
+    >
+        <template v-if="$slots.prefix" #prefix>
+            <slot name="prefix" />
+        </template>
+    </el-input>
 </template>
 
 <script type="text/babel">

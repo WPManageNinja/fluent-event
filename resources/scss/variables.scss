@@ -1,11 +1,23 @@
 body {
-    --fe-navbar-height: 64px;
+    --fe-navbar-height: 57px;
     --fe-page-width-lg: 100%;
     --fe-page-width: 1260px;
     --fe-page-width-sm: 980px;
+    // The Events list and an event's own page: one reading column.
+    --fe-page-width-xs: 1000px;
     --fe-control-height: 36px;
     --fe-admin-menu-width: 160px;
     --fe-gutter: 30px;
+
+    // Motion: three durations and one curve, so every hover, popover and panel moves alike.
+    // fast: colour and fill changes on hover / focus. base: shadows, indicators, content fading in.
+    // slow: drawers and panels that slide. Reduced motion sets all three to 0 (below).
+    --fe-motion-fast: 150ms;
+    --fe-motion-base: 200ms;
+    --fe-motion-slow: 300ms;
+    --fe-ease: cubic-bezier(0.4, 0, 0.2, 1);
+    // For things arriving: starts quick, settles gently.
+    --fe-ease-out: cubic-bezier(0, 0, 0.2, 1);
 
     // Spacing
     --fe-space-1: 4px;
@@ -35,30 +47,120 @@ body {
     --fe-text-display: 64px;
 
     // Colors
-    --fe-primary-text: #19283a;
+    --fe-primary-text: #0E121B;
     --fe-secondary-text: #525866;
-    --fe-tertiary-text: #6B7280;
-    --fe-text-mid: #565865;
-    --fe-primary-button: #2B2E33;
-    --fe-primary-border: #eaecf0;
-    --fe-border-medium: #D0D5DD;
-    --fe-secondary-border: #9CA3AF;
+    --fe-tertiary-text: #99A0AE;
+    --fe-text-mid: #525866;
+    --fe-primary-button: #222530;
+    // The filled primary button. --fe-primary-button stays the checked / selected / today mark.
+    --fe-button-primary-bg: #222530;
+    --fe-button-primary-text: #ffffff;
+    --fe-button-primary-hover: #0E121B;
+    // The Cards view's event tile: badges on the cover photo are opaque, so they read on any image.
+    // An event without a cover photo: FluentCRM's light fill, a step darker than the page behind the card.
+    --fe-tile-cover-bg: #E1E4EA;
+    --fe-tile-cover-icon: #99A0AE;
+    // The card's Manage Event button: a soft fill, one step darker on hover.
+    --fe-tile-action-bg: #F5F7FA;
+    --fe-tile-action-hover-bg: #E1E4EA;
+    // The Calendar's weekday strip and neighbouring-month days: a step off the card, never the page colour.
+    // Light: halfway between FluentCRM's #F5F7FA (the page) and #E1E4EA, so it reads against both.
+    --fe-calendar-soft-bg: #EBEEF2;
+    // The month grid's lines: FluentCRM's stronger neutral border, so rows and columns read.
+    --fe-calendar-line: #CACFD8;
+    // The event page: quiet secondary lines, the delete action, and Attendance's stages.
+    --fe-muted-text: #717784;
+    --fe-danger-action: #FB3748;
+    --fe-happening-dot: #1FC16B;
+    --fe-attend-checked: #2BA491;
+    --fe-attend-going: #335CFF;
+    --fe-attend-not-going: #CACFD8;
+    --fe-attend-cancelled: #C45522;
+    // The Timeline rail's dot.
+    --fe-timeline-dot: #CACFD8;
+    --fe-tile-badge-bg: #FFFFFF;
+    --fe-tile-badge-text: #0E121B;
+    --fe-tile-live-bg: #FFEBEC;
+    --fe-tile-live-text: #FB3748;
+    --fe-tile-live-ring: rgba(251, 55, 72, 0.16);
+    --fe-tile-warning-bg: #FFF3EB;
+    --fe-tile-warning-text: #B75310;
+    --fe-tile-primary-bg: #EBF1FF;
+    --fe-tile-primary-text: #1D3AA9;
+    --fe-badge-success-bg: #C2F5DA;
+    --fe-badge-success-text: #0B4627;
+    // A guest's status badge in the guest list (Figma state/*/lighter fills, state/*/dark text), and the table's header band.
+    --fe-guest-going-bg: #EBF1FF;
+    --fe-guest-going-text: #122368;
+    --fe-guest-checked-bg: #E0FAEC;
+    --fe-guest-checked-text: #0B4627;
+    --fe-guest-not-going-bg: #F2F5F8;
+    --fe-guest-not-going-text: #525866;
+    --fe-guest-not-going-dot: #717784;
+    --fe-guest-waitlisted-bg: #FFF3EB;
+    --fe-guest-waitlisted-text: #71330A;
+    --fe-guest-cancelled-bg: #FFEBEC;
+    --fe-guest-cancelled-text: #681219;
+    --fe-table-head-bg: #F9FAFB;
+    // The danger zone: its red outline, and its Delete button while the title is not yet typed.
+    --fe-danger-zone-border: #FB3748;
+    --fe-cover-action-bg: #ffffff;
+    --fe-cover-action-hover-bg: #F5F7FA;
+    --fe-cover-action-border: #E1E4EA;
+    --fe-cover-action-text: #0E121B;
+    --fe-danger-action-bg: #D02533;
+    --fe-danger-action-hover: #B12A07;
+    --fe-danger-action-disabled-bg: #FDAFB6;
+    --fe-danger-action-disabled-text: #FFFFFF;
+    // The edit page's save bar, as FluentCart's (resources/styles/tailwind/save-bar.scss): white, its divider, the mid grey
+    // text, and its dark primary.
+    --fe-save-bar-bg: #FFFFFF;
+    --fe-save-bar-border: #EAECF0;
+    --fe-save-bar-text: #565865;
+    --fe-save-bar-shadow: 0 4px 16px -2px rgba(27, 37, 51, 0.06);
+    --fe-save-bar-button: #253241;
+    --fe-save-bar-button-hover: #1C2732;
+    --fe-save-bar-discard-bg: #F5F6F7;
+    --fe-save-bar-discard-hover: #EAECF0;
+    --fe-save-bar-discard-text: #2F3448;
+    --fe-save-bar-shortcut: #ADB5C2;
+    --fe-tile-info-bg: #FFFFFF;
+    --fe-tile-info-text: #525866;
+    // The active option of a plain segmented control (Figma's bg/fluent).
+    --fe-seg-active-bg: #F3F5FA;
+    // The settings header's Save, as Fluent Support's: it keeps its colour on hover.
+    --fe-save-bg: #0E121B;
+    --fe-save-text: #FFFFFF;
+    --fe-save-hover-bg: #0E121B;
+    --fe-save-disabled-bg: #F5F7FA;
+    --fe-save-disabled-text: #CACFD8;
+    // Checked checkbox / radio, and the switch.
+    --fe-check-bg: #222530;
+    --fe-check-mark: #ffffff;
+    --fe-switch-on: #222530;
+    --fe-switch-off: #CACFD8;
+    --fe-switch-knob-off: #ffffff;
+    --fe-primary-border: #E1E4EA;
+    --fe-border-medium: #CACFD8;
+    --fe-secondary-border: #CACFD8;
     --fe-border-strong: #808B9C;
     --fe-primary-bg: #ffffff;
-    --fe-secondary-bg: #f3f5fa;
-    --fe-active-bg: #f0f0f1;
-    --fe-hover-bg: #f9fafb;
-    --fe-disabled-bg: #f3f5fa;
+    // Fields, dialogs, drawers and dropdowns. One step above a card in dark mode, as in FluentCart.
+    --fe-raised-bg: #ffffff;
+    --fe-secondary-bg: #F5F7FA;
+    --fe-active-bg: #F5F7FA;
+    --fe-hover-bg: #F5F7FA;
+    --fe-disabled-bg: #F5F7FA;
 
-    --fe-shadow-dropdown: 0 4px 16px rgba(0, 0, 0, 0.12);
+    --fe-shadow-dropdown: 0 16px 32px -12px rgba(14, 18, 27, 0.1);
     --fe-shadow-card-hover: 0 2px 8px rgba(28, 39, 50, 0.09);
-    --fe-shadow-navbar: 0 0 20px rgba(28, 39, 50, 0.08);
+    --fe-shadow-navbar: none;
     --fe-cover-tint: 0.36;
     --fe-card-hover-bg: #ffffff;
     --fe-card-line: transparent;
 
     --fe-on-hue-light: #ffffff;
-    --fe-on-hue-dark: #19283a;
+    --fe-on-hue-dark: #0E121B;
 
     --fe-badge-color: #E1E4EA;
     --fe-wp-link: #2271b1;
@@ -69,13 +171,13 @@ body {
     // Element Plus tag text, dark enough on its pale fills (4.5:1 or more).
     --fe-tag-success: #116A53;
     --fe-tag-warning: #9A5904;
-    --fe-tag-primary: #2653C7;
+    --fe-tag-primary: #0E121B;
     --fe-tag-info: #525866;
     --fe-tag-danger: #B12A07;
     --fe-chart-going: #0099ff;
     --fe-chart-checked-in: #1a7f37;
     --fe-chart-cancelled: #e06c75;
-    --fe-accent: #253241;
+    --fe-accent: #0E121B;
     --fe-accent-blue: #2653C7;
     --fe-accent-green: #1a7f37;
     --fe-accent-rose: #e06c75;
@@ -83,28 +185,130 @@ body {
     --fe-accent-purple: #6e56cf;
     --fe-accent-slate: #64748b;
 
-    // Element Plus
-    --el-color-primary: rgba(64, 158, 255, 1);
-    --el-color-success: rgba(103, 194, 58, 1);
-    --el-color-warning: rgba(230, 162, 60, 1);
-    --el-color-danger: rgba(245, 108, 108, 1);
+    // Dashboard and top bar: the FluentCRM dashboard design's values (Figma "Dashboard": text/strong-950, sub-600,
+    // soft-400; stroke/soft-200, sub-300; bg/weak-50, soft-100).
+    --fe-font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --fe-font-display: "Inter Display", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --fe-fg-strong: #090B0C;
+    --fe-fg-sub: #4B585B;
+    --fe-fg-soft: #9CA8AB;
+    --fe-stroke-soft: #E3E7E8;
+    --fe-stroke-sub: #D0D6D8;
+    --fe-fill-press: #F5F7FA;
+    --fe-fill-hover: #F5F7FA;
+    --fe-fill-weak: #F9FBFB;
+    --fe-fill-soft: #F1F3F3;
+    --fe-check-done-bg: #2B303B;
+    --fe-check-done-fg: #FFFFFF;
+    --fe-control-shadow-xs: 0 1px 2px rgba(10, 13, 20, 0.03);
+    --fe-tooltip-shadow: 0 12px 24px rgba(14, 18, 27, 0.06), 0 1px 2px rgba(14, 18, 27, 0.03);
+    --fe-surface: #FFFFFF;
+    --fe-control-bg: #FFFFFF;
+    --fe-seg-on-bg: #FFFFFF;
+    --fe-ink: #222530;
+    --fe-ink-hover: #0E121B;
+    --fe-on-ink: #FFFFFF;
+    --fe-live: #FB3748;
+    --fe-on-live: #FFFFFF;
+    --fe-avatar-bg: #F5F7FA;
+    --fe-avatar-fg: #525866;
+    --fe-card-shadow: 0 1px 2px rgba(10, 13, 20, 0.03);
+    --fe-card-shadow-hover: 0 1px 2px rgba(10, 13, 20, 0.03);
+    --fe-control-shadow: 0 1px 2px rgba(10, 13, 20, 0.03);
+    --fe-seg-shadow: 0 1px 2px rgba(10, 13, 20, 0.03);
+    --fe-ink-shadow: none;
+    --fe-menu-shadow: 0 0 0 1px #E1E4EA, 0 16px 32px -12px rgba(14, 18, 27, 0.1);
+    --fe-tint-blue-bg: #EBF1FF;
+    --fe-tint-blue-fg: #1D3AA9;
+    --fe-tint-purple-bg: #EFEBFF;
+    --fe-tint-purple-fg: #5B2CC9;
+    --fe-tint-red-bg: #FFEBEC;
+    --fe-tint-red-fg: #D02533;
+    --fe-tint-green-bg: #E3F7EC;
+    --fe-tint-green-fg: #1A7544;
+    --fe-tint-teal-bg: #E4FBF8;
+    --fe-tint-teal-fg: #1A7569;
+    --fe-tint-orange-bg: #FFF3EB;
+    --fe-tint-orange-fg: #B75310;
+    --fe-tint-yellow-bg: #FFFAEB;
+    --fe-tint-yellow-fg: #86661D;
+    --fe-tint-slate-bg: #F2F5F8;
+    --fe-tint-slate-fg: #2B303B;
+    --fe-series-1: #8762F0;
+    --fe-series-2: #FA7319;
+    --fe-series-3: #22D3BB;
+    --fe-series-4: #F6B51E;
+    --fe-series-5: #335CFF;
+    --fe-trend-total: #7D52F4;
+    --fe-trend-check: #22D3BB;
+    --fe-trend-cancel: #FA7319;
+    // Top bar, from its Figma design ("Topbar Navigation").
+    --fe-nav-bg: #FFFFFF;
+    --fe-nav-border: #E3E7E8;
+    --fe-nav-text: #4B585B;
+    --fe-nav-text-active: #0E121B;
+    --fe-nav-active-bg: #F5F7FA;
+    --fe-nav-chevron: #9CA8AB;
+    --fe-nav-icon: #4B585B;
+    --fe-nav-theme-icon: #525866;
+    --fe-nav-search-bg: #F5F7FA;
+    --fe-nav-kbd-bg: #FFFFFF;
+    --fe-nav-kbd-text: #9CA8AB;
+    --fe-nav-kbd-shadow: 0 1px 2px rgba(10, 13, 20, 0.03);
+    --fe-nav-pro-bg: #22292B;
+    --fe-nav-pro-text: #FFFFFF;
+    // Status badges: FluentCRM's .fcrm_badge — dark text on its pale status fills.
+    --fe-status-text: #0E121B;
+    --fe-status-success-bg: #E0FAEC;
+    --fe-status-warning-bg: #FFFAEB;
+    --fe-status-error-bg: #FFEBEC;
+    --fe-status-info-bg: #E1E4EA;
+    --fe-status-link-bg: #EBF1FF;
 
-    --el-bg-color: rgba(249, 249, 249, 1);
+    // Element Plus
+    --el-color-primary: #222530;
+    --el-color-success: #1FC16B;
+    --el-color-warning: #F6B51E;
+    --el-color-danger: #FB3748;
+
+    --el-bg-color: #FFFFFF;
     --el-mask-color: color-mix(in srgb, var(--el-bg-color) 30%, transparent);
     --el-bg-menu: rgba(255, 255, 255, 1);
     --el-bg-panel: rgba(255, 255, 255, 1);
 
-    --el-text-color-primary: rgba(48, 49, 51, 1);
-    --el-text-color-secondary: rgba(96, 98, 102, 1);
-    --el-text-color-placeholder: var(--fe-tertiary-text);
+    --el-text-color-primary: #0E121B;
+    --el-text-color-secondary: #99A0AE;
+    --el-text-color-placeholder: #99A0AE;
 
-    --el-border-color: rgba(220, 223, 230, 1);
-    --el-menu-text-color: rgba(48, 49, 51, 1);
+    --el-border-color: #E1E4EA;
+    // FluentCRM maps Element Plus onto its tokens: primary is deep-bg, its tints the neutral scale.
+    --el-color-primary-light-3: #525866;
+    --el-color-primary-light-5: #99A0AE;
+    --el-color-primary-light-7: #CACFD8;
+    --el-color-primary-light-8: #E1E4EA;
+    --el-color-primary-light-9: #F5F7FA;
+    --el-color-primary-dark-2: #0E121B;
+    --el-color-error: #FB3748;
+    --el-color-info: #99A0AE;
+    --el-text-color-regular: #525866;
+    --el-text-color-disabled: #CACFD8;
+    --el-border-color-light: #E1E4EA;
+    --el-border-color-lighter: #CACFD8;
+    --el-border-color-dark: #CACFD8;
+    --el-fill-color-light: #F5F7FA;
+    --el-fill-color-lighter: #F5F7FA;
+    --el-bg-color-page: #F5F7FA;
+    --el-menu-text-color: #525866;
     --el-menu-hover-text-color: var(--el-color-primary);
 
     // Dialog header
     --dialog-header-bg: rgba(245, 245, 245, 1);
     --dialog-header-border: rgba(221, 221, 221, 1);
+
+    // FluentCRM's .fcrm-layout-width: 1260px, 1600px on wide screens.
+    @media (min-width: 1920px) {
+        --fe-page-width: 1600px;
+    }
 
     @media (min-width: 783px) {
         &.folded {
@@ -125,6 +329,87 @@ body {
 }
 
 html.dark body {
+    // The light tints, blended over the dark card so they stay opaque on the photo.
+    --fe-tile-cover-bg: #253241;
+    --fe-tile-cover-icon: #8A91A0;
+    --fe-tile-action-bg: #253241;
+    --fe-tile-action-hover-bg: #2C3C4E;
+    --fe-timeline-dot: #5D6B7C;
+    --fe-muted-text: #8A91A0;
+    --fe-danger-action: #FF6875;
+    --fe-happening-dot: #3DD68C;
+    --fe-attend-checked: #3CC2AC;
+    --fe-attend-going: #6E8BFF;
+    --fe-attend-not-going: #5D6B7C;
+    --fe-attend-cancelled: #E5793F;
+    --fe-calendar-soft-bg: #1C2732;
+    --fe-calendar-line: #2C3C4E;
+    --fe-tile-badge-bg: #151D26;
+    --fe-tile-badge-text: #F5F6F7;
+    --fe-tile-live-bg: #3A212B;
+    --fe-tile-live-text: #FF97A0;
+    --fe-tile-live-ring: rgba(255, 151, 160, 0.2);
+    --fe-tile-warning-bg: #3A2B24;
+    --fe-tile-warning-text: #FFC197;
+    --fe-tile-primary-bg: #1D2A49;
+    --fe-tile-primary-text: #97B6FF;
+    --fe-badge-success-bg: rgba(31, 193, 107, 0.16);
+    --fe-badge-success-text: #84EBB4;
+    --fe-guest-going-bg: rgba(71, 108, 255, 0.16);
+    --fe-guest-going-text: #97B6FF;
+    --fe-guest-checked-bg: rgba(31, 193, 107, 0.16);
+    --fe-guest-checked-text: #84EBB4;
+    --fe-guest-not-going-bg: #253241;
+    --fe-guest-not-going-text: #C1C7D1;
+    --fe-guest-not-going-dot: #8A91A0;
+    --fe-guest-waitlisted-bg: rgba(250, 115, 25, 0.16);
+    --fe-guest-waitlisted-text: #FFC197;
+    --fe-guest-cancelled-bg: rgba(251, 55, 72, 0.16);
+    --fe-guest-cancelled-text: #FF97A0;
+    --fe-table-head-bg: #1C2732;
+    --fe-danger-zone-border: rgba(251, 55, 72, 0.56);
+    --fe-cover-action-bg: #181B25;
+    --fe-cover-action-hover-bg: #222530;
+    --fe-cover-action-border: #2B303B;
+    --fe-cover-action-text: #FFFFFF;
+    --fe-danger-action-bg: #D02533;
+    --fe-danger-action-hover: #E5414F;
+    --fe-danger-action-disabled-bg: rgba(251, 55, 72, 0.24);
+    --fe-danger-action-disabled-text: rgba(255, 255, 255, 0.6);
+    --fe-save-bar-bg: #1C2732;
+    --fe-save-bar-border: #2C3C4E;
+    --fe-save-bar-text: #C1C7D1;
+    --fe-save-bar-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.4);
+    --fe-save-bar-button: #253241;
+    --fe-save-bar-button-hover: #2C3C4E;
+    --fe-save-bar-discard-bg: transparent;
+    --fe-save-bar-discard-hover: #2C3C4E;
+    --fe-save-bar-discard-text: #FFFFFF;
+    --fe-save-bar-shortcut: #C1C7D1;
+    --fe-tile-info-bg: #151D26;
+    --fe-tile-info-text: #C1C7D1;
+    --fe-seg-active-bg: #2C3C4E;
+    // Fluent Support's dark Save: a light button with dark ink.
+    --fe-save-bg: #D9DADC;
+    --fe-save-text: #11171D;
+    --fe-save-hover-bg: #C0C2C4;
+    --fe-save-disabled-bg: #1C2732;
+    --fe-save-disabled-text: #808B9C;
+    // Element Plus tints on FluentCart's dark scale; the light block sets them to FluentCRM's neutrals.
+    --el-color-primary-light-3: #C1C7D1;
+    --el-color-primary-light-5: #98A2B3;
+    --el-color-primary-light-7: #5A5F66;
+    --el-color-primary-light-8: #2C3C4E;
+    --el-color-primary-light-9: #1C2732;
+    --el-color-primary-dark-2: #F5F6F7;
+    --el-text-color-regular: #C1C7D1;
+    --el-text-color-disabled: #5A5F66;
+    --el-border-color-light: #2C3C4E;
+    --el-border-color-lighter: #253241;
+    --el-border-color-dark: #2C3C4E;
+    --el-fill-color-light: #253241;
+    --el-fill-color-lighter: #1C2732;
+    --el-bg-color-page: #11171D;
     --fe-primary-text: #F0F3F5;
     --fe-secondary-text: #99A0AE;
     --fe-tertiary-text: #8A91A0;
@@ -135,6 +420,10 @@ html.dark body {
     --fe-secondary-border: #2C3C4E;
     --fe-border-strong: #5E7490;
     --fe-primary-bg: #1C2732;
+    --fe-raised-bg: #1C2732;
+    --fe-button-primary-bg: #FFFFFF;
+    --fe-button-primary-text: #1C2732;
+    --fe-button-primary-hover: #E1E4EA;
     --fe-secondary-bg: #11171D;
     --fe-active-bg: #253241;
     --fe-hover-bg: #151D26;
@@ -186,4 +475,148 @@ html.dark body {
     // Dialog header
     --dialog-header-bg: rgba(42, 43, 60, 1);
     --dialog-header-border: rgba(68, 68, 68, 1);
+}
+
+// wp-admin dark mode follows FluentCart's (resources/styles/tailwind/extends/color.js there):
+// page dark-800, cards dark-700, fields and overlays dark-600, raised fills dark-500, borders dark-400,
+// text gray-50 / gray-300 / gray-500. The portal keeps the block above: it sits inside the host theme's frame.
+html.dark body.toplevel_page_fluent-event {
+    --fe-primary-text: #F5F6F7;
+    --fe-secondary-text: #C1C7D1;
+    --fe-tertiary-text: #98A2B3;
+    --fe-primary-bg: #151D26;
+    --fe-raised-bg: #1C2732;
+    --fe-hover-bg: #1C2732;
+    --fe-card-hover-bg: #151D26;
+    --fe-button-primary-bg: #253241;
+    --fe-button-primary-text: #FFFFFF;
+    --fe-button-primary-hover: #2C3C4E;
+    --fe-tag-primary: #F5F6F7;
+    --fe-check-bg: #2C3C4E;
+    --fe-check-mark: #FFFFFF;
+    --fe-switch-on: #253241;
+    --fe-switch-off: #1C2732;
+    --fe-switch-knob-off: #8D9095;
+
+    // Status tags, dark mode only: FluentCart's solid 800 fills under white text.
+    --fe-tag-on-fill: #FFFFFF;
+    --fe-tag-success-fill: #116A53;
+    --fe-tag-warning-fill: #AC6305;
+    --fe-tag-danger-fill: #9B2406;
+    --fe-tag-primary-fill: #11171D;
+    --fe-tag-info-fill: #253241;
+
+    // Dashboard and top bar on FluentCart's scale; the accent tints and chart lines are the redesign's own dark set.
+    --fe-fg-strong: #F5F6F7;
+    --fe-fg-sub: #C1C7D1;
+    --fe-fg-soft: #98A2B3;
+    --fe-stroke-soft: #2C3C4E;
+    --fe-stroke-sub: #5A5F66;
+    --fe-fill-press: #253241;
+    --fe-fill-hover: #1C2732;
+    --fe-fill-weak: #1C2732;
+    --fe-fill-soft: #253241;
+    --fe-check-done-bg: #F5F6F7;
+    --fe-check-done-fg: #151D26;
+    --fe-control-shadow-xs: none;
+    --fe-tooltip-shadow: 0 12px 24px rgba(0, 0, 0, 0.4);
+    --fe-surface: #151D26;
+    --fe-control-bg: #1C2732;
+    --fe-seg-on-bg: #2C3C4E;
+    --fe-ink: #253241;
+    --fe-ink-hover: #2C3C4E;
+    --fe-on-ink: #FFFFFF;
+    --fe-avatar-bg: #253241;
+    --fe-avatar-fg: #C1C7D1;
+    --fe-card-shadow: none;
+    --fe-card-shadow-hover: 0 8px 20px -6px rgba(0, 0, 0, 0.45);
+    --fe-control-shadow: none;
+    --fe-seg-shadow: none;
+    --fe-ink-shadow: none;
+    --fe-menu-shadow: 0 0 0 1px #2C3C4E, 0 16px 40px -8px rgba(0, 0, 0, 0.5);
+    --fe-tint-blue-bg: rgba(71, 108, 255, 0.16);
+    --fe-tint-blue-fg: #97B6FF;
+    --fe-tint-purple-bg: rgba(125, 82, 244, 0.18);
+    --fe-tint-purple-fg: #CAC0FF;
+    --fe-tint-red-bg: rgba(251, 55, 72, 0.16);
+    --fe-tint-red-fg: #FF97A0;
+    --fe-tint-green-bg: rgba(31, 193, 107, 0.14);
+    --fe-tint-green-fg: #84EBB4;
+    --fe-tint-teal-bg: rgba(34, 211, 187, 0.14);
+    --fe-tint-teal-fg: #84EBDD;
+    --fe-tint-orange-bg: rgba(250, 115, 25, 0.16);
+    --fe-tint-orange-fg: #FFC197;
+    --fe-tint-yellow-bg: rgba(246, 181, 30, 0.14);
+    --fe-tint-yellow-fg: #FFE097;
+    --fe-tint-slate-bg: #253241;
+    --fe-tint-slate-fg: #C1C7D1;
+    --fe-series-1: #A28BFF;
+    --fe-series-2: #FFA468;
+    --fe-series-3: #3FDEC9;
+    --fe-series-4: #FFD268;
+    --fe-series-5: #6895FF;
+    --fe-trend-total: #A28BFF;
+    --fe-trend-check: #3FDEC9;
+    --fe-trend-cancel: #FFA468;
+    // Top bar on FluentCart's dark scale.
+    --fe-nav-bg: #151D26;
+    --fe-nav-border: #2C3C4E;
+    --fe-nav-text: #C1C7D1;
+    --fe-nav-text-active: #F5F6F7;
+    --fe-nav-active-bg: #253241;
+    --fe-nav-chevron: #98A2B3;
+    --fe-nav-icon: #C1C7D1;
+    --fe-nav-theme-icon: #C1C7D1;
+    --fe-nav-search-bg: #1C2732;
+    --fe-nav-kbd-bg: #253241;
+    --fe-nav-kbd-text: #98A2B3;
+    --fe-nav-kbd-shadow: none;
+    --fe-nav-pro-bg: #253241;
+    --fe-nav-pro-text: #FFFFFF;
+    // Status badges: FluentCart's solid 800 fills under white text.
+    --fe-status-text: #FFFFFF;
+    --fe-status-success-bg: #116A53;
+    --fe-status-warning-bg: #AC6305;
+    --fe-status-error-bg: #9B2406;
+    --fe-status-info-bg: #253241;
+    --fe-status-link-bg: #0158AA;
+
+    // Element Plus, onto the same scale. FluentCart's primary is primary-500 in both modes.
+    --el-color-primary: #253241;
+    --el-bg-color: #1C2732;
+    --el-bg-color-overlay: #1C2732;
+    --el-bg-color-page: #11171D;
+    --el-mask-color: rgba(17, 23, 29, 0.8);
+
+    --el-text-color-primary: #F5F6F7;
+    --el-text-color-regular: #C1C7D1;
+    --el-text-color-secondary: #98A2B3;
+    --el-text-color-placeholder: #98A2B3;
+    --el-text-color-disabled: #5A5F66;
+
+    --el-border-color: #2C3C4E;
+    --el-border-color-light: #2C3C4E;
+    --el-border-color-lighter: #253241;
+    --el-border-color-extra-light: #253241;
+
+    --el-fill-color: #253241;
+    --el-fill-color-light: #253241;
+    --el-fill-color-lighter: #1C2732;
+    --el-fill-color-extra-light: #1C2732;
+    --el-fill-color-blank: #1C2732;
+}
+
+// Reduced motion: every Fluent Events transition and animation reads the three durations, so zero turns them
+// all off at once. On our own screen Element Plus' dialogs, drawers and popovers follow too.
+@media (prefers-reduced-motion: reduce) {
+    body {
+        --fe-motion-fast: 0ms;
+        --fe-motion-base: 0ms;
+        --fe-motion-slow: 0ms;
+    }
+
+    body.toplevel_page_fluent-event {
+        --el-transition-duration: 0ms;
+        --el-transition-duration-fast: 0ms;
+    }
 }

@@ -162,4 +162,13 @@ describe('EventsView', () => {
             expect(view({ period: 'all' }).wrapper.vm.emptyState.title).toBe('No events yet');
         });
     });
+
+    // No drawer: an event opens its own page, from every view.
+    it('opens the event page when an event is picked', () => {
+        const push = vi.fn();
+
+        EventsView.methods.openEvent.call({ $router: { push } }, { id: 42, title: 'Meetup' });
+
+        expect(push).toHaveBeenCalledWith({ name: 'event_detail', params: { id: 42 } });
+    });
 });

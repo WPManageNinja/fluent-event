@@ -160,10 +160,10 @@ JS;
             'slug'           => $this->slug,
             'baseUrl'        => $this->baseUrl,
             'name'           => $this->config->get('app.name'),
-            'logo'           => Enqueue::getStaticFilePath('images/logo.svg'),
-            'darkLogo'       => Enqueue::getStaticFilePath('images/logo-dark.svg'),
+            'logoIcon'       => $this->getMenuIcon(),
             'menuItems'      => $this->getMenuItemsList(),
             'rightMenuItems' => $this->getRightMenuItemsList(),
+            'upgradeUrl'     => $this->getUpgradeUrl(),
         ]);
     }
 
@@ -181,14 +181,27 @@ JS;
                 'permalink' => $this->baseUrl,
             ],
             [
-                'key'       => 'calendars',
-                'label'     => __('Calendars', 'fluent-event'),
-                'permalink' => $this->baseUrl . 'calendars',
-            ],
-            [
                 'key'       => 'events',
                 'label'     => __('Events', 'fluent-event'),
                 'permalink' => $this->baseUrl . 'events',
+                // Child keys are route names: the open route's item is marked current.
+                'children'  => [
+                    [
+                        'key'       => 'events',
+                        'label'     => __('All Events', 'fluent-event'),
+                        'permalink' => $this->baseUrl . 'events',
+                    ],
+                    [
+                        'key'       => 'event_create',
+                        'label'     => __('Add New Event', 'fluent-event'),
+                        'permalink' => $this->baseUrl . 'events/new',
+                    ],
+                ],
+            ],
+            [
+                'key'       => 'calendars',
+                'label'     => __('Calendars', 'fluent-event'),
+                'permalink' => $this->baseUrl . 'calendars',
             ],
         ];
     }
@@ -200,27 +213,25 @@ JS;
      */
     protected function getRightMenuItemsList()
     {
-        $children = [
-            [
-                'key'       => 'settings_general',
-                'label'     => __('General', 'fluent-event'),
-                'permalink' => $this->baseUrl . 'settings/general',
-            ],
-            [
-                'key'       => 'settings_email_notifications',
-                'label'     => __('Email Notifications', 'fluent-event'),
-                'permalink' => $this->baseUrl . 'settings/email-notifications',
-            ],
-        ];
-
+        // One icon link: the Settings page lists its own sections.
         return [
             [
                 'key'       => 'settings',
                 'label'     => __('Settings', 'fluent-event'),
                 'permalink' => $this->baseUrl . 'settings',
-                'children'  => $children,
             ],
         ];
+    }
+
+    /**
+     * Where the top bar's Upgrade to Pro button points. There is no Pro plugin yet, so it is empty
+     * until one is set through the filter, and the button links nowhere.
+     *
+     * @return string
+     */
+    protected function getUpgradeUrl()
+    {
+        return (string) apply_filters('fluent_event/upgrade_url', '');
     }
 
     /**

@@ -1,13 +1,11 @@
 <template>
     <div class="fe-events-cards">
         <div class="fe-events-cards__grid">
-            <EventCard
+            <EventTile
                 v-for="event in events"
                 :key="event.id"
-                class="fe-event-card--tile"
                 :event="event"
                 :show-calendar="showCalendar"
-                show-date
                 @open="$emit('open', $event)"
             />
         </div>
@@ -22,13 +20,13 @@
 
 <script type="text/javascript">
     import Pagination from '@/components/Pagination.vue';
-    import EventCard from './EventCard.vue';
+    import EventTile from './EventTile.vue';
 
     export default {
         name: 'EventsCards',
         components: {
             Pagination,
-            EventCard,
+            EventTile,
         },
         props: {
             events: {

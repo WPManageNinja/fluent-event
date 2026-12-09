@@ -10,6 +10,7 @@ use FluentEvent\App\Http\Controllers\CalendarController;
 use FluentEvent\App\Http\Controllers\SettingsController;
 use FluentEvent\App\Http\Controllers\CommunityEventController;
 use FluentEvent\App\Http\Controllers\PortalEventController;
+use FluentEvent\App\Http\Controllers\SearchController;
 
 $router->withDefaultPolicy()->group(function ($router) {
     $router->get('/dashboard', 'DashboardController@get');
@@ -43,9 +44,15 @@ $router->prefix('calendars')->withDefaultPolicy()->group(function ($router) {
     $router->delete('/{id}', [CalendarController::class, 'deleteCalendar'])->int('id');
 });
 
+// The top bar's global search.
+$router->prefix('search')->withDefaultPolicy()->group(function ($router) {
+    $router->get('/', [SearchController::class, 'search']);
+});
+
 $router->prefix('reports')->withDefaultPolicy()->group(function ($router) {
     $router->get('/', [ReportController::class, 'getReports']);
     $router->get('/guest-trends', [ReportController::class, 'getGuestTrends']);
+    $router->get('/activities', [ReportController::class, 'getActivities']);
 });
 
 $router->prefix('events')->withDefaultPolicy()->group(function ($router) {

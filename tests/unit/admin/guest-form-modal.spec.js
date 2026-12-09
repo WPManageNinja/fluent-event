@@ -25,4 +25,43 @@ describe('GuestFormModal', () => {
             ['Status', false]
         ]);
     });
+
+    const modal = () => shallowMount(GuestFormModal, {
+        props: { modelValue: true, eventId: 1, statuses: [] },
+        global: { mixins: [main], renderStubDefaultSlot: true, mocks: { $requestServer: () => {} } },
+        attachTo: document.body,
+    });
+
+    it('shows the two ways to add a guest as line tabs, the picked one selected and labelling the form', async () => {
+        const wrapper = modal();
+        const tabs = () => wrapper.findAll('[role="tab"]');
+
+        expect(tabs().map(tab => [tab.text(), tab.attributes('aria-selected')])).toEqual([
+            ['Enter Manually', 'true'],
+            ['WordPress User', 'false'],
+        ]);
+
+        await tabs()[1].trigger('click');
+
+        expect(wrapper.vm.mode).toBe('wp_user');
+        expect(tabs()[1].attributes('aria-selected')).toBe('true');
+        expect(tabs()[1].attributes('tabindex')).toBe('0');
+        expect(wrapper.find('[role="tabpanel"]').attributes('aria-labelledby')).toBe('fe-guest-mode-wp_user');
+        wrapper.unmount();
+    });
+
+    it('moves between the tabs with the arrow keys, wrapping at the ends', async () => {
+        const wrapper = modal();
+        const tabs = () => wrapper.findAll('[role="tab"]');
+
+        await tabs()[0].trigger('keydown', { key: 'ArrowLeft' });
+        expect(wrapper.vm.mode).toBe('wp_user');
+
+        await tabs()[1].trigger('keydown', { key: 'ArrowRight' });
+        expect(wrapper.vm.mode).toBe('manual');
+
+        await tabs()[0].trigger('keydown', { key: 'End' });
+        expect(wrapper.vm.mode).toBe('wp_user');
+        wrapper.unmount();
+    });
 });

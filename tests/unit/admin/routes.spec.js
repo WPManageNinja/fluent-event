@@ -14,11 +14,14 @@ const menuEntries = (php) => [...php.matchAll(
     /'key'\s*=>\s*'(\w+)',\s*'label'\s*=>\s*__\([^)]*\),\s*'permalink'\s*=>\s*\$this->baseUrl(?:\s*\.\s*'([^']*)')?/g
 )].map(([, key, path]) => [key, path || '']);
 
-const centerItems = menuEntries(methodBody(menuHandler, 'getMenuItemsList'));
+// The centre items; one of them (Events) carries a dropdown whose links are keyed by route name.
+const centerBody = methodBody(menuHandler, 'getMenuItemsList');
+const childrenBlock = centerBody.match(/'children'\s*=>\s*\[([\s\S]*?)\n\s*\],\n\s*\],/)[1];
+const centerItems = menuEntries(centerBody.replace(childrenBlock, ''));
+const dropdownParent = centerBody.match(/'key'\s*=>\s*'(\w+)'[^\]]*?'children'\s*=>/)[1];
+const dropdownItems = menuEntries(childrenBlock);
 const rightItems = menuEntries(methodBody(menuHandler, 'getRightMenuItemsList'));
-const dropdownParent = methodBody(menuHandler, 'getRightMenuItemsList').match(/'key'\s*=>\s*'(\w+)'[^\]]*'children'\s*=>/)[1];
-const wrapperItems = [...centerItems, ...rightItems.filter(([key]) => key === dropdownParent)];
-const dropdownItems = rightItems.filter(([key]) => key !== dropdownParent);
+const wrapperItems = [...centerItems, ...rightItems];
 
 const flatten = (list, parent = '') => list.flatMap(route => {
     const path = route.path.startsWith('/') ? route.path : `${parent}/${route.path}`;
@@ -31,9 +34,10 @@ const router = createRouter({ history: createMemoryHistory(), routes });
 describe('admin routes', () => {
     it('finds the topbar entries in AdminMenuHandler', () => {
         // Guards the regexes: a refactor of the PHP must fail here, not pass every test below vacuously.
-        expect(centerItems.map(([key]) => key)).toEqual(['dashboard', 'calendars', 'events']);
-        expect(dropdownParent).toBe('settings');
-        expect(dropdownItems.map(([key]) => key)).toEqual(['settings_general', 'settings_email_notifications']);
+        expect(centerItems.map(([key]) => key)).toEqual(['dashboard', 'events', 'calendars']);
+        expect(rightItems.map(([key]) => key)).toEqual(['settings']);
+        expect(dropdownParent).toBe('events');
+        expect(dropdownItems.map(([key]) => key)).toEqual(['events', 'event_create']);
     });
 
     it('gives every page an active_menu', () => {
@@ -57,7 +61,7 @@ describe('admin routes', () => {
         });
     });
 
-    it('names each settings dropdown route after the link that highlights it', () => {
+    it('names each dropdown route after the link that highlights it', () => {
         // start.js matches the dropdown link's data-key against to.name.
         dropdownItems.forEach(([key, path]) => {
             expect(router.resolve(`/${path}`).name).toBe(key);

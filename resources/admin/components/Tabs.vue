@@ -15,7 +15,9 @@
                 @click="select(tab.value)"
                 @keydown="handleKeydown($event, index)"
             >
+                <RiIcon v-if="tab.icon" :name="tab.icon" class="fe-tabs__icon" />
                 {{ tab.label }}
+                <span v-if="tab.count !== undefined && tab.count !== null" class="fe-tabs__count">{{ tab.count }}</span>
             </button>
         </div>
 
@@ -35,8 +37,12 @@
 </template>
 
 <script type="text/babel">
+import RiIcon from '@/components/RiIcon.vue';
+
+// A tab is { value, label }, with an optional Remix `icon` name and a `count` shown after the label.
 export default {
     name: 'Tabs',
+    components: { RiIcon },
     props: {
         modelValue: {
             required: true,

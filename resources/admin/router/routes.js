@@ -6,6 +6,12 @@ export default [
         meta: { active_menu: 'dashboard' },
     },
     {
+        path: '/activities',
+        name: 'activities',
+        component: () => import('@/modules/activities/index.vue'),
+        meta: { active_menu: 'dashboard' },
+    },
+    {
         path: '/calendars',
         name: 'calendars',
         component: () => import('@/modules/calendars/index.vue'),

@@ -21,7 +21,7 @@ describe('CalendarRow status change', () => {
     it('saves the new status with the rest of the calendar and asks the list to reload', () => {
         const { wrapper, requestServer } = row();
 
-        wrapper.vm.changeStatus('draft');
+        wrapper.vm.changeCalendarStatus(wrapper.vm.calendar, 'draft');
         const request = requestServer.mock.calls[0][0];
         request.onSuccess({});
 
@@ -35,7 +35,7 @@ describe('CalendarRow status change', () => {
     it('sends nothing when the status is unchanged', () => {
         const { wrapper, requestServer } = row();
 
-        wrapper.vm.changeStatus('public');
+        wrapper.vm.changeCalendarStatus(wrapper.vm.calendar, 'public');
 
         expect(requestServer).not.toHaveBeenCalled();
     });
@@ -72,7 +72,7 @@ describe('CalendarRow click', () => {
 });
 
 describe('CalendarRow community link', () => {
-    const labels = (wrapper) => wrapper.vm.actions.map(item => item.label);
+    const labels = (wrapper) => wrapper.vm.calendarActions(wrapper.vm.calendar).map(item => item.label);
 
     it('offers the community space in a new tab when the calendar has one', () => {
         const open = vi.spyOn(window, 'open').mockImplementation(() => null);
@@ -80,7 +80,7 @@ describe('CalendarRow community link', () => {
 
         expect(labels(wrapper)).toEqual(['Edit', 'View in Community']);
 
-        wrapper.vm.actions[1].action();
+        wrapper.vm.calendarActions(wrapper.vm.calendar)[1].action();
         expect(open).toHaveBeenCalledWith('https://example.test/portal/space/meetups/home', '_blank', 'noopener');
         open.mockRestore();
     });

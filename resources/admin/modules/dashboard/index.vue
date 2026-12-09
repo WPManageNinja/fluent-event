@@ -1,140 +1,126 @@
 <template>
     <transition name="fade" mode="out-in" appear>
-        <div class="fe-page fe-dashboard">
+        <div class="fe-home">
             <Skeleton v-if="loading" type="dashboard" />
 
             <ErrorState v-else-if="error" :message="error" @retry="fetchStats" />
 
-            <el-row v-else :gutter="20">
-                <!-- Left side stats and charts. -->
-                <el-col :md="16" :sm="24">
-                    <header class="fe-dashboard__greeting">
-                        <img
-                            v-if="config.me.avatar"
-                            class="fe-dashboard__greeting-avatar"
-                            :src="config.me.avatar"
-                            :alt="config.me.full_name"
-                        />
+            <template v-else>
+                <header class="fe-home__greeting">
+                    <img v-if="config.me?.avatar" class="fe-home__greeting-avatar" :src="config.me.avatar" alt="" />
 
-                        <div class="fe-dashboard__greeting-text">
-                            <h1 class="fe-dashboard__greeting-name">{{ config.me.full_name }}</h1>
-                            <p class="fe-dashboard__greeting-note">
-                                {{ $t('Welcome to FluentEvent') }}
-                            </p>
+                    <div class="fe-home__greeting-text">
+                        <h1 class="fe-home__greeting-title">{{ greeting }}</h1>
+                        <p class="fe-home__greeting-note">{{ $t('Welcome back to FluentEvent') }}</p>
+                    </div>
+                </header>
+
+                <div class="fe-home__columns">
+                    <div class="fe-home__main">
+                        <div class="fe-home__stats">
+                            <router-link
+                                v-for="tile in tiles"
+                                :key="tile.key"
+                                :to="{ name: 'events' }"
+                                class="fe-home__card fe-home__stat"
+                            >
+                                <span class="fe-home__stat-icon" :class="`fe-home__stat-icon--${tile.tint}`" aria-hidden="true">
+                                    <RiIcon :name="tile.icon" />
+                                </span>
+                                <span class="fe-home__stat-text">
+                                    <span class="fe-home__stat-label">{{ tile.label }}</span>
+                                    <span class="fe-home__stat-value">{{ $formatNumber(tile.value) }}</span>
+                                </span>
+                            </router-link>
                         </div>
-                    </header>
 
-                    <StatGroups :stats="stats" />
+                        <GuestTrends />
 
-                    <GuestGrowth
-                        :section-title="$t('Guest Trends')"
-                        end-point="reports/guest-trends"
-                    />
-                </el-col>
+                        <UpcomingEvents :events="upcomingEvents" />
+                    </div>
 
-                <el-col :md="8" :sm="24">
-                    <section class="fe-dashboard__card">
-                        <h2 class="fe-dashboard__card-title">{{ $t('Ongoing Events') }}</h2>
-
-                        <template v-if="ongoingEvents.length">
-                            <EventListItem
-                                v-for="event in ongoingEvents"
-                                :key="`ongoing-${event.id}`"
-                                :event="event"
-                                :meta="$t('Ends %s', $formatDateTime(event.end_at_site))"
-                            />
-                        </template>
-                        <p v-else class="fe-dashboard__empty">
-                            {{ $t('No events are running right now.') }}
-                        </p>
-                    </section>
-
-                    <section class="fe-dashboard__card">
-                        <h2 class="fe-dashboard__card-title">{{ $t('Upcoming Events') }}</h2>
-
-                        <template v-if="upcomingEvents.length">
-                            <EventListItem
-                                v-for="event in upcomingEvents"
-                                :key="`upcoming-${event.id}`"
-                                :event="event"
-                                :meta="$t('Starts %s', $formatDateTime(event.start_at_site))"
-                            />
-                        </template>
-                        <p v-else class="fe-dashboard__empty">
-                            {{ $t('Upcoming events will be shown here.') }}
-                        </p>
-                    </section>
-
-                    <section class="fe-dashboard__card">
-                        <h2 class="fe-dashboard__card-title">{{ $t('Top Events') }}</h2>
-
-                        <template v-if="topEvents.length">
-                            <EventListItem
-                                v-for="event in topEvents"
-                                :key="`top-${event.id}`"
-                                :event="event"
-                                :meta="eventCalendarMeta(event)"
-                                :count="$_n('%d guest', '%d guests', event.guests_count)"
-                            />
-                        </template>
-                        <p v-else class="fe-dashboard__empty">
-                            {{ $t('No guests joined yet.') }}
-                        </p>
-                    </section>
-                </el-col>
-            </el-row>
+                    <aside class="fe-home__aside">
+                        <HappeningNow v-if="happeningNow" :event="happeningNow" />
+                        <GettingStarted :steps="gettingStarted" />
+                        <RecentActivities :items="recentActivities" />
+                    </aside>
+                </div>
+            </template>
         </div>
     </transition>
 </template>
 
 <script type="text/javascript">
-    import { Refresh } from '@element-plus/icons-vue';
     import Skeleton from '@/components/Skeleton.vue';
     import ErrorState from '@/components/ErrorState.vue';
-    import GuestGrowth from './parts/GuestGrowth.vue';
-    import StatGroups from './parts/StatGroups.vue';
-    import EventListItem from './parts/EventListItem.vue';
+    import RiIcon from '@/components/RiIcon.vue';
+    import GuestTrends from './parts/GuestTrends.vue';
+    import UpcomingEvents from './parts/UpcomingEvents.vue';
+    import HappeningNow from './parts/HappeningNow.vue';
+    import GettingStarted from './parts/GettingStarted.vue';
+    import RecentActivities from './parts/RecentActivities.vue';
 
     export default {
         name: 'Dashboard',
         components: {
-            Refresh,
             Skeleton,
             ErrorState,
-            GuestGrowth,
-            StatGroups,
-            EventListItem,
+            RiIcon,
+            GuestTrends,
+            UpcomingEvents,
+            HappeningNow,
+            GettingStarted,
+            RecentActivities,
         },
         data() {
             return {
                 loading: false,
                 error: '',
                 stats: {},
-                ongoingEvents: [],
                 upcomingEvents: [],
-                topEvents: [],
+                happeningNow: null,
+                gettingStarted: {},
+                recentActivities: [],
             };
+        },
+        computed: {
+            tiles() {
+                const value = key => this.stats[key]?.amount || 0;
+
+                return [
+                    { key: 'total', label: this.$t('Total Events'), value: value('total_events'), icon: 'calendar-event-line', tint: 'blue' },
+                    { key: 'upcoming', label: this.$t('Upcoming Events'), value: value('upcoming_events'), icon: 'calendar-schedule-line', tint: 'purple' },
+                    { key: 'ongoing', label: this.$t('Ongoing Events'), value: value('ongoing_events'), icon: 'live-line', tint: 'red' },
+                    { key: 'completed', label: this.$t('Completed Events'), value: value('completed_events'), icon: 'calendar-check-line', tint: 'green' },
+                ];
+            },
+            firstName() {
+                return (this.config.me?.full_name || '').trim().split(/\s+/)[0] || '';
+            },
+            greeting() {
+                const hour = new Date().getHours();
+
+                if (hour < 12) {
+                    return this.$t('Good morning, %s', this.firstName);
+                }
+
+                return hour < 17
+                    ? this.$t('Good afternoon, %s', this.firstName)
+                    : this.$t('Good evening, %s', this.firstName);
+            },
         },
         methods: {
             fetchStats() {
                 this.$requestServer({
                     path: 'reports',
                     onSuccess: response => {
-                        this.error = '';
-                        this.stats = response.stats;
-                        this.ongoingEvents = response.ongoing_events;
-                        this.upcomingEvents = response.upcoming_events;
-                        this.topEvents = response.top_events;
+                        this.stats = response.stats || {};
+                        this.upcomingEvents = response.upcoming_events || [];
+                        this.happeningNow = response.happening_now || null;
+                        this.gettingStarted = response.getting_started || {};
+                        this.recentActivities = response.recent_activities || [];
                     },
                 });
-            },
-            formatEventDate(date) {
-                return this.$formatDate(date, 'MMM D, hh:mm A');
-            },
-            eventCalendarMeta(event) {
-                return event.calendar?.title
-                    ? this.$t('Calendar: %s', event.calendar.title)
-                    : this.$formatDateTime(event.start_at_site);
             },
         },
         mounted() {

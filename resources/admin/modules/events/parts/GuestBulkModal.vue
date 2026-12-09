@@ -3,22 +3,34 @@
         :model-value="modelValue"
         :title="title"
         width="440px"
+        class="fe-guest-modal"
+        modal-class="fe-guest-modal-overlay"
         append-to-body
         @update:model-value="$emit('update:modelValue', $event)"
         @open="sendEmail = false"
     >
-        <p>{{ description }}</p>
+        <!-- The guest form's frame (FluentCRM's form dialog): white header and footer ruled off from the body. -->
+        <div class="fe-guest-modal__body">
+            <p class="fe-guest-modal__text">{{ description }}</p>
 
-        <el-checkbox v-if="emailLabel" v-model="sendEmail">{{ emailLabel }}</el-checkbox>
+            <el-checkbox v-if="emailLabel" v-model="sendEmail">{{ emailLabel }}</el-checkbox>
+        </div>
 
         <template #footer>
-            <el-button :disabled="saving" @click="close">
-                {{ $t('Cancel') }}
-            </el-button>
+            <div class="fe-guest-modal__footer">
+                <el-button :disabled="saving" @click="close">
+                    {{ $t('Cancel') }}
+                </el-button>
 
-            <el-button :type="isDelete ? 'danger' : 'primary'" :loading="saving" :disabled="saving" @click="apply">
-                {{ isDelete ? $t('Delete') : $t('Change status') }}
-            </el-button>
+                <el-button
+                    :type="isDelete ? 'danger' : 'primary'"
+                    :loading="saving"
+                    :disabled="saving"
+                    @click="apply"
+                >
+                    {{ isDelete ? $t('Delete') : $t('Change status') }}
+                </el-button>
+            </div>
         </template>
     </el-dialog>
 </template>

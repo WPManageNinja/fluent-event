@@ -7,14 +7,18 @@
                 :placeholder="$t('Search events')"
                 type="search_on_enter"
                 @search="refetch"
-            />
+            >
+                <template #prefix>
+                    <RiIcon name="search-2-line" class="fe-events-view__search-icon" />
+                </template>
+            </SearchInput>
 
             <slot name="toolbar" />
 
             <SegmentedSwitch
                 v-if="!viewLocked"
                 v-model="view"
-                class="fe-switch--compact"
+                class="fe-switch--plain fe-events-view__views"
                 :options="views"
                 :label="$t('Switch between card, timeline and calendar view')"
                 @change="rememberView"
@@ -22,8 +26,13 @@
 
             <ActionPopover :width="320" placement="bottom-end" @show="syncFilters">
                 <template #trigger="{ visible }">
-                    <el-button :aria-label="$t('Filter')" :title="$t('Filter')" :aria-expanded="visible">
-                        <el-icon><Filter /></el-icon>
+                    <el-button
+                        class="fe-events-view__filter-toggle"
+                        :aria-label="$t('Filter')"
+                        :title="$t('Filter')"
+                        :aria-expanded="visible"
+                    >
+                        <RiIcon name="filter-line" class="fe-events-view__filter-icon" />
                     </el-button>
                 </template>
 
@@ -100,7 +109,7 @@
             :message="emptyState.message"
         />
 
-        <div v-else :class="{ 'fe-is-loading': loading }" :aria-busy="loading">
+        <div v-else class="fe-loadable fe-reveal" :class="{ 'fe-is-loading': loading }" :aria-busy="loading">
             <EventsGrid
                 v-if="isCalendar"
                 v-model:view-mode="calendarViewMode"
@@ -128,14 +137,12 @@
                 @open="openEvent"
             />
         </div>
-
-        <EventDrawer v-model="drawerOpen" :event="activeEvent" @missing="refetch" />
     </div>
 </template>
 
 <script type="text/javascript">
     import dayjs from 'dayjs';
-    import { Calendar, Filter, Grid, Tickets } from '@element-plus/icons-vue';
+    import RiIcon from '@/components/RiIcon.vue';
     import ErrorState from '@/components/ErrorState.vue';
     import EmptyState from '@/components/EmptyState.vue';
     import SearchInput from '@/components/SearchInput.vue';
@@ -146,12 +153,11 @@
     import EventsCards from './EventsCards.vue';
     import EventsGrid from './EventsGrid.vue';
     import EventsTimeline from './EventsTimeline.vue';
-    import EventDrawer from './EventDrawer.vue';
 
     export default {
         name: 'EventsView',
         components: {
-            Filter,
+            RiIcon,
             ErrorState,
             EmptyState,
             SearchInput,
@@ -161,7 +167,6 @@
             EventsCards,
             EventsGrid,
             EventsTimeline,
-            EventDrawer,
         },
         props: {
             period: {
@@ -193,8 +198,6 @@
                 calendarViewMode: 'month',
                 events: [],
                 calendars: [],
-                activeEvent: null,
-                drawerOpen: false,
                 query: {
                     search: '',
                     status: '',
@@ -228,9 +231,9 @@
             },
             views() {
                 return [
-                    { value: 'cards', label: this.$t('Cards'), icon: Grid },
-                    { value: 'timeline', label: this.$t('Timeline'), icon: Tickets },
-                    { value: 'calendar', label: this.$t('Calendar'), icon: Calendar },
+                    { value: 'cards', label: this.$t('Cards'), icon: 'layout-grid-line' },
+                    { value: 'timeline', label: this.$t('Timeline'), icon: 'list-unordered' },
+                    { value: 'calendar', label: this.$t('Calendar'), icon: 'calendar-line' },
                 ];
             },
             statuses() {
@@ -302,6 +305,9 @@
         },
         watch: {
             view() {
+                // Each view asks for its own shape (a month, or a page). Until it arrives, show that view's skeleton
+                // rather than drawing the old view's events in the new layout.
+                this.fetched = false;
                 this.refetch();
             },
             period() {
@@ -409,9 +415,9 @@
                 this.query[key] = empty[key];
                 this.refetch();
             },
+            // An event opens its own page: the details, guests and settings all live there.
             openEvent(event) {
-                this.activeEvent = event;
-                this.drawerOpen = true;
+                this.$router.push({ name: 'event_detail', params: { id: event.id } });
             },
         },
         mounted() {

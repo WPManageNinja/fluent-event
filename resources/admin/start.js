@@ -28,7 +28,7 @@ appRouter.afterEach((to) => {
     }
     
     if (to.name) {
-        jQuery(`.fe-navbar__dropdown .fe-navbar__link[data-key="${to.name}"]`)
+        jQuery(`.fe-navbar__dropdown .fe-navbar__link[data-key="${to.name}"], .fe-navbar__submenu .fe-navbar__link[data-key="${to.name}"]`)
             .addClass('fe-navbar__link--active')
             .attr('aria-current', 'page');
     }
@@ -55,5 +55,14 @@ appRouter.afterEach((to) => {
             .addClass('current');
     }
 });
+
+// wp-admin pins its footer to the bottom of the window, over the app, which scrolls on its own.
+// At the end of the app body it follows the page instead, and shows only once you reach the end.
+const footer = document.getElementById('wpfooter');
+const appBody = document.querySelector('.fe-app__body');
+
+if (footer && appBody) {
+    appBody.appendChild(footer);
+}
 
 app.vue.mount(`#${config.slug}-router`);

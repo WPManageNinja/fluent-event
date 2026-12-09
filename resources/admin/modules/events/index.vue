@@ -1,12 +1,13 @@
 <template>
     <transition name="fade" mode="out-in" appear>
-        <div class="fe-page fe-events">
-            <div class="fe-page__header">
+        <div class="fe-page fe-page--compact fe-events">
+            <div class="fe-page__header fe-events__header">
                 <h1 class="fe-page__title">{{ $t('Events') }}</h1>
 
                 <div class="fe-page__actions">
                     <SegmentedSwitch
                         v-model="period"
+                        class="fe-switch--plain"
                         :options="periods"
                         :label="$t('Filter events by period')"
                         @change="rememberPeriod"
@@ -14,9 +15,11 @@
 
                     <el-button
                         type="primary"
+                        class="fe-events__add"
                         @click="goToCreate"
                     >
-                        {{ $t('Add Event') }}
+                        <RiIcon name="add-line" class="fe-events__add-icon" />
+                        <span class="fe-events__add-text">{{ $t('Add Event') }}</span>
                     </el-button>
                 </div>
             </div>
@@ -27,6 +30,7 @@
 </template>
 
 <script type="text/javascript">
+    import RiIcon from '@/components/RiIcon.vue';
     import SegmentedSwitch from '@/components/SegmentedSwitch.vue';
     import Storage from '@/utils/Storage';
     import EventsView from './parts/EventsView.vue';
@@ -34,6 +38,7 @@
     export default {
         name: 'Events',
         components: {
+            RiIcon,
             SegmentedSwitch,
             EventsView,
         },

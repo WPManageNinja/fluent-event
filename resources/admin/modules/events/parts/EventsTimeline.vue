@@ -9,9 +9,10 @@
                 <div class="fe-events-timeline__gutter">
                     <span class="fe-events-timeline__date">{{ row.date }}</span>
                     <span class="fe-events-timeline__weekday">{{ row.weekday }}</span>
+                    <span v-if="row.year" class="fe-events-timeline__weekday">{{ row.year }}</span>
                 </div>
 
-                <span class="fe-events-timeline__dot" aria-hidden="true"></span>
+                <span class="fe-events-timeline__rail" aria-hidden="true"></span>
 
                 <EventCard
                     :event="row.event"
@@ -30,6 +31,7 @@
 </template>
 
 <script type="text/javascript">
+    import dayjs from 'dayjs';
     import Pagination from '@/components/Pagination.vue';
     import EventCard from './EventCard.vue';
 
@@ -55,12 +57,20 @@
         },
         emits: ['open', 'fetch'],
         computed: {
+            // "Apr 10" over "Sunday", and the year beneath when it isn't this one.
             rows() {
-                return this.events.map(event => ({
-                    event,
-                    date: this.$formatDate(event.start_at_site),
-                    weekday: this.$formatDate(event.start_at_site, 'dddd'),
-                }));
+                const thisYear = dayjs().year();
+
+                return this.events.map(event => {
+                    const start = dayjs(event.start_at_site);
+
+                    return {
+                        event,
+                        date: start.format('MMM D'),
+                        weekday: start.format('dddd'),
+                        year: start.year() === thisYear ? '' : start.format('YYYY'),
+                    };
+                });
             },
         },
     };

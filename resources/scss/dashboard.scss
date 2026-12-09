@@ -1,0 +1,1045 @@
+// Dashboard — the FluentCRM dashboard design (Figma "Dashboard"): its widget header, stat card, lists, progress bars,
+// checklist, chart and activity feed, at its sizes and type. Colours are tokens, so dark mode keeps FluentCart's scale.
+
+.fe-home {
+    width: var(--fe-page-width, 1260px);
+    max-width: 100%;
+    margin: 0 auto;
+    color: var(--fe-primary-text, #0e121b);
+
+    h1,
+    h2,
+    p {
+        margin: 0;
+    }
+
+    a {
+        text-decoration: none;
+    }
+
+    // .fcrm_dashboard_user
+    &__greeting {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+
+    &__greeting-avatar {
+        display: block;
+        flex-shrink: 0;
+        width: 48px;
+        height: 48px;
+        border-radius: 999px;
+        object-fit: cover;
+    }
+
+    &__greeting-title {
+        margin: 0 0 4px;
+        font-size: 18px;
+        font-weight: 500;
+        line-height: 24px;
+        letter-spacing: -0.27px;
+        color: var(--fe-fg-strong, #090b0c);
+    }
+
+    &__greeting-note {
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 20px;
+        letter-spacing: -0.084px;
+        color: var(--fe-fg-sub, #4b585b);
+    }
+
+    // Main column and a 380px side column, 24px apart. :gutter="24", md 16 / 8.
+    &__columns {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 380px;
+        align-items: start;
+        gap: 24px;
+
+        @media (max-width: 991px) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    &__main,
+    &__aside {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        min-width: 0;
+    }
+
+    // .fcrm_card_widgets
+    &__stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 24px;
+    }
+
+    &__pair {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+        gap: 24px;
+    }
+
+    // .fcrm_integration_banner: header and body share the card's 8px corners.
+    &__card {
+        min-width: 0;
+        overflow: hidden;
+        border-radius: 8px;
+        background: var(--fe-primary-bg, #ffffff);
+        box-shadow: var(--fe-card-shadow, 0 1px 2px 0 rgba(10, 13, 20, 0.03));
+    }
+
+    // Widget Header: 56px, its 1px divider inside, as Figma draws a stroke: a 32px row, 12px above and 11px below.
+    &__card-head {
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 56px;
+        padding: 12px 20px 11px;
+        border-bottom: 1px solid var(--fe-stroke-soft, #e3e7e8);
+    }
+
+    &__card-title {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 500;
+        line-height: 24px;
+        letter-spacing: -0.176px;
+        color: var(--fe-fg-strong, #090b0c);
+    }
+
+    &__card-note {
+        font-size: 12px;
+        font-weight: 400;
+        line-height: 16px;
+        color: var(--fe-fg-sub, #4b585b);
+    }
+
+    &__body {
+        padding: 20px;
+
+        &.fe-home__body--stack {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+    }
+
+    &__empty {
+        padding: 24px 16px;
+        font-size: 14px;
+        line-height: 20px;
+        letter-spacing: -0.084px;
+        text-align: center;
+        color: var(--fe-fg-sub, #4b585b);
+    }
+
+    // Stat Card: icon tile, then label and number; 16px padding and gap.
+    &__stat {
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        width: 100%;
+        padding: 16px;
+        border-radius: 8px;
+        background: var(--fe-primary-bg, #ffffff);
+        color: inherit;
+        transition: color var(--fe-motion-fast, 150ms) var(--fe-ease, ease), box-shadow var(--fe-motion-fast, 150ms) var(--fe-ease, ease);
+
+        &:hover {
+            color: var(--fe-primary-text, #0e121b);
+        }
+
+        // wp-admin's `a:focus` rings a clicked link; the keyboard keeps the outline below.
+        &:focus {
+            box-shadow: var(--fe-control-shadow-xs, 0 1px 2px 0 rgba(10, 13, 20, 0.03));
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--fe-accent-blue, #2653c7);
+            outline-offset: 2px;
+        }
+    }
+
+    &__stat-text {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    &__stat-icon {
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        width: 32px;
+        height: 32px;
+        padding: 6px;
+        border-radius: 8px;
+        font-size: 20px;
+
+        &.fe-home__stat-icon--blue { background: var(--fe-tint-blue-bg); color: var(--fe-tint-blue-fg); }
+        &.fe-home__stat-icon--purple { background: var(--fe-tint-purple-bg); color: var(--fe-tint-purple-fg); }
+        &.fe-home__stat-icon--red { background: var(--fe-tint-red-bg); color: var(--fe-tint-red-fg); }
+        &.fe-home__stat-icon--green { background: var(--fe-tint-green-bg); color: var(--fe-tint-green-fg); }
+    }
+
+    &__stat-label {
+        margin: 0;
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 16px;
+        color: var(--fe-fg-sub, #4b585b);
+    }
+
+    &__stat-value {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 500;
+        line-height: 28px;
+        font-variant-numeric: tabular-nums;
+        color: var(--fe-fg-strong, #090b0c);
+    }
+
+    // The design's Buttons [1.1]: 36px, the header's 32px (.fe-home__btn--sm); 14/20 medium on a soft stroke.
+    &__btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        padding: 7px 10px;
+        border: 1px solid var(--fe-stroke-soft, #e3e7e8);
+        border-radius: 8px;
+        background: var(--fe-raised-bg, #ffffff);
+        box-shadow: var(--fe-control-shadow-xs, 0 1px 2px rgba(10, 13, 20, 0.03));
+        font: inherit;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 20px;
+        letter-spacing: -0.084px;
+        white-space: nowrap;
+        color: var(--fe-fg-sub, #4b585b);
+        cursor: pointer;
+
+        .fe-ri-icon {
+            width: 16px;
+            height: 16px;
+            color: var(--fe-primary-text, #0e121b);
+        }
+
+        &:hover {
+            background: var(--fe-active-bg, #f5f7fa);
+            color: var(--fe-primary-text, #0e121b);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--fe-accent-blue, #2653c7);
+            outline-offset: 2px;
+        }
+
+        &.fe-home__btn--sm {
+            padding: 5px 9px;
+        }
+
+        &.fe-home__btn--grow { flex: 1; }
+    }
+
+    // Lists: .fcrm_integration_banner_body at 12px, items 8px on 8px corners (.fcrm_recent_campaign).
+    &__list {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin: 0;
+        padding: 12px;
+        list-style: none;
+
+        li {
+            margin: 0;
+        }
+
+        // The design's contact rows sit 8px apart.
+        &.fe-home__list--roomy {
+            gap: 8px;
+        }
+    }
+
+    &__row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 8px;
+        border-radius: 8px;
+        color: inherit;
+
+        &:hover {
+            background: var(--fe-secondary-bg, #f5f7fa);
+            color: inherit;
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--fe-accent-blue, #2653c7);
+            outline-offset: -2px;
+        }
+
+        &.fe-home__row--static:hover {
+            background: transparent;
+        }
+    }
+
+    &__cover {
+        display: block;
+        flex: none;
+        object-fit: cover;
+        background: var(--fe-secondary-bg, #f5f7fa);
+
+        &.fe-home__cover--row {
+            width: 48px;
+            height: 36px;
+            border-radius: 6px;
+        }
+
+        &.fe-home__cover--now {
+            width: 48px;
+            height: 36px;
+            border-radius: 6px;
+        }
+    }
+
+    &__row-main {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+
+        &.fe-home__row-main--tight {
+            gap: 0;
+        }
+    }
+
+    &__row-title {
+        overflow: hidden;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 20px;
+        letter-spacing: -0.084px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: var(--fe-fg-strong, #090b0c);
+    }
+
+    // The design's campaign meta: 16px icons and 12px text, "∙" between items.
+    &__meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 6px;
+    }
+
+    &__meta-item {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        min-width: 0;
+        font-size: 12px;
+        line-height: 16px;
+        color: var(--fe-fg-sub, #4b585b);
+
+        .fe-ri-icon {
+            flex: none;
+            width: 16px;
+            height: 16px;
+            color: var(--fe-fg-soft, #9ca8ab);
+        }
+
+        & + &::before {
+            content: '∙';
+            margin-right: 2px;
+            font-size: 14px;
+            line-height: 20px;
+            color: var(--fe-fg-soft, #9ca8ab);
+        }
+    }
+
+    &__cal-dot {
+        display: inline-block;
+        flex: none;
+        width: 8px;
+        height: 8px;
+        border-radius: 3px;
+    }
+
+    &__row-side {
+        display: flex;
+        flex: none;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 2px;
+    }
+
+    // The design's Tag [1.0] text and contact status: 12/16 medium.
+    &__row-count,
+    &__row-status {
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 16px;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        color: var(--fe-fg-sub, #4b585b);
+    }
+
+    &__row-note {
+        font-size: 12px;
+        line-height: 16px;
+        color: var(--fe-fg-soft, #9ca8ab);
+    }
+
+    // Top events
+    &__rank {
+        width: 16px;
+        font-size: 12px;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+        color: var(--fe-fg-soft, #9ca8ab);
+    }
+
+    // The design's Progress Bar Label: 14/20 title and detail, 6px over the bar.
+    &__rank-main {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+    }
+
+    &__rank-line {
+        display: flex;
+        justify-content: space-between;
+        gap: 6px;
+    }
+
+    &__rank-title,
+    &__rank-count {
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 20px;
+        letter-spacing: -0.084px;
+        color: var(--fe-fg-strong, #090b0c);
+    }
+
+    &__rank-count {
+        color: var(--fe-fg-sub, #4b585b);
+    }
+
+    &__rank-title {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &__rank-count {
+        font-variant-numeric: tabular-nums;
+    }
+
+    // The design's Progress Bar [1.1]: 6px on the soft track, round ends.
+    &__bar {
+        display: block;
+        height: 6px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: var(--fe-fill-soft, #f1f3f3);
+    }
+
+    &__bar-fill {
+        display: block;
+        height: 100%;
+        border-radius: 999px;
+
+        &.fe-home__bar-fill--check { background: var(--fe-trend-check); }
+        &.fe-home__bar-fill--series-1 { background: var(--fe-series-1); }
+        &.fe-home__bar-fill--series-2 { background: var(--fe-series-2); }
+        &.fe-home__bar-fill--series-3 { background: var(--fe-series-3); }
+        &.fe-home__bar-fill--series-4 { background: var(--fe-series-4); }
+        &.fe-home__bar-fill--series-5 { background: var(--fe-series-5); }
+    }
+
+    // Latest registrations
+    &__avatar {
+        display: inline-grid;
+        flex: none;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 9999px;
+        background: var(--fe-avatar-bg, #f5f7fa);
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--fe-avatar-fg, #525866);
+    }
+
+    &__guest-name,
+    &__guest-event {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &__guest-name {
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 20px;
+        letter-spacing: -0.084px;
+        color: var(--fe-fg-strong, #090b0c);
+    }
+
+    &__guest-event {
+        font-size: 12px;
+        line-height: 16px;
+        color: var(--fe-fg-sub, #4b585b);
+    }
+
+    // FluentCRM's .fcrm_badge: 2px 8px, 6px corners, 12/16 medium, primary text on the status fill.
+    // The Live pill: round ends, a white dot in a soft white ring.
+    &__badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 2px 8px 2px 6px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 16px;
+        white-space: nowrap;
+        color: var(--fe-status-text, #0e121b);
+        background: var(--fe-status-info-bg, #e1e4ea);
+
+        // As the event card's Live badge: a soft red fill, red text, the dot in a 16px box with a pale red ring.
+        &.fe-home__badge--live {
+            box-sizing: border-box;
+            height: 20px;
+            gap: 0;
+            padding: 2px 8px 2px 2px;
+            border-radius: 6px;
+            background: var(--fe-tile-live-bg, #FFEBEC);
+            color: var(--fe-tile-live-text, #FB3748);
+
+            .fe-home__badge-dot {
+                margin: 5px;
+                box-shadow: 0 0 0 2px var(--fe-tile-live-ring, rgba(251, 55, 72, 0.16));
+            }
+        }
+    }
+
+    &__badge-dot {
+        flex: none;
+        width: 6px;
+        height: 6px;
+        margin: 3px;
+        border-radius: 9999px;
+        background: currentColor;
+        box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.4);
+    }
+
+    // Happening now
+    &__now {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    &__now-text {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+    }
+
+    &__now-title {
+        overflow: hidden;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 20px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: var(--fe-fg-strong, #090b0c);
+    }
+
+    // The design's Progress Bar Label: title strong, detail sub then soft, 6px over the bar.
+    &__progress {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    &__progress-line {
+        display: flex;
+        justify-content: space-between;
+        gap: 6px;
+        font-size: 14px;
+        line-height: 20px;
+        letter-spacing: -0.084px;
+    }
+
+    &__progress-label {
+        font-weight: 500;
+        color: var(--fe-fg-strong, #090b0c);
+    }
+
+    &__progress-value {
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+        color: var(--fe-fg-sub, #4b585b);
+    }
+
+    &__progress-of {
+        font-weight: 400;
+        color: var(--fe-fg-soft, #9ca8ab);
+    }
+
+    &__actions {
+        display: flex;
+        gap: 8px;
+    }
+
+    // The design's Checklist: 10px apart in a 20px body; a filled check when done, a dashed ring when not.
+    &__checklist {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin: 0;
+        padding: 20px;
+        list-style: none;
+    }
+
+    &__check {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 20px;
+        letter-spacing: -0.084px;
+        color: var(--fe-fg-sub, #4b585b);
+    }
+
+    // 16px in a 20px slot.
+    &__check-mark {
+        box-sizing: border-box;
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 16px;
+        height: 16px;
+        margin: 2px;
+        border: 1.5px dashed var(--fe-stroke-sub, #d0d6d8);
+        border-radius: 999px;
+
+        &.fe-home__check-mark--done {
+            border: 0;
+            background: var(--fe-check-done-bg, #2b303b);
+            color: var(--fe-check-done-fg, #ffffff);
+        }
+
+        .fe-ri-icon {
+            width: 14px;
+            height: 14px;
+        }
+    }
+
+    // `a.` out-weighs the block's own `a { text-decoration: none }`: this one must read as a link.
+    a.fe-home__check-link {
+        color: var(--fe-fg-sub, #4b585b);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+
+        &:hover {
+            color: var(--fe-fg-strong, #090b0c);
+        }
+    }
+
+    .fe-ri-icon {
+        display: inline-block;
+        flex: none;
+        width: 1em;
+        height: 1em;
+    }
+}
+
+// Guest trends — the design's chart widget: centred legend, lines on dashed hour and day dividers, 12px axis labels.
+.fe-trend {
+    &__controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    &__range {
+        position: relative;
+
+        &:focus-within .fe-trend__range-btn {
+            outline: 2px solid var(--fe-accent-blue, #2653c7);
+            outline-offset: 2px;
+        }
+
+        &:hover .fe-trend__range-btn {
+            background: var(--fe-secondary-bg, #f5f7fa);
+            color: var(--fe-primary-text, #0e121b);
+        }
+    }
+
+    // Invisible, over the button: it opens the picker and holds focus.
+    &__range-picker.el-date-editor.el-input__wrapper,
+    &__range-picker.el-date-editor {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        cursor: pointer;
+    }
+
+    // The date range: the design's Button Group item, 32px with a 20px calendar.
+    &__range-btn.fe-home__btn {
+        gap: 6px;
+        padding: 5px 13px;
+        border-color: var(--fe-primary-border, #e1e4ea);
+        color: var(--fe-secondary-text, #525866);
+
+        .fe-ri-icon {
+            width: 20px;
+            height: 20px;
+            color: var(--fe-secondary-text, #525866);
+        }
+    }
+
+    &__body {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        padding: 20px;
+    }
+
+    &__legend {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px 24px;
+    }
+
+    &__legend-item {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        height: 20px;
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 16px;
+    }
+
+    &__legend-label {
+        color: var(--fe-secondary-text, #525866);
+    }
+
+    &__legend-sum {
+        margin-left: 2px;
+        font-variant-numeric: tabular-nums;
+        color: var(--fe-fg-strong, #090b0c);
+    }
+
+    // The design's Indicator: 12px, 4px corners, a 1px white edge.
+    &__swatch {
+        box-sizing: border-box;
+        flex: none;
+        width: 12px;
+        height: 12px;
+        border: 1px solid var(--fe-primary-bg, #ffffff);
+        border-radius: 4px;
+        box-shadow: var(--fe-control-shadow-xs, 0 1px 2px rgba(10, 13, 20, 0.03));
+
+        &.fe-trend__swatch--total { background: var(--fe-trend-total); }
+        &.fe-trend__swatch--check { background: var(--fe-trend-check); }
+        &.fe-trend__swatch--cancel { background: var(--fe-trend-cancel); }
+    }
+
+    &__chart {
+        display: flex;
+        gap: 12px;
+    }
+
+    // Labels centred on their lines: the column runs 8px past the plot at each end.
+    &__y {
+        display: flex;
+        flex: none;
+        flex-direction: column;
+        justify-content: space-between;
+        width: 28px;
+        height: 256px;
+        margin: -8px 0;
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 16px;
+        font-variant-numeric: tabular-nums;
+        color: var(--fe-fg-soft, #9ca8ab);
+    }
+
+    &__plot-wrap {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 8px;
+        min-width: 0;
+    }
+
+    &__plot {
+        position: relative;
+        height: 240px;
+    }
+
+    &__grid {
+        position: absolute;
+        right: 0;
+        left: 0;
+        border-top: 1px dashed var(--fe-stroke-soft, #e3e7e8);
+
+        &.fe-trend__grid--day {
+            top: 0;
+            bottom: 0;
+            right: auto;
+            border-top: 0;
+            border-left: 1px dashed var(--fe-stroke-soft, #e3e7e8);
+        }
+    }
+
+    &__svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+    }
+
+    &__line {
+        fill: none;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+
+        &.fe-trend__line--total {
+            stroke: var(--fe-trend-total);
+        }
+
+        &.fe-trend__line--check { stroke: var(--fe-trend-check); }
+        &.fe-trend__line--cancel { stroke: var(--fe-trend-cancel); }
+    }
+
+    &__dot {
+        border-radius: 9999px;
+        box-shadow: 0 0 0 2px var(--fe-primary-bg, #ffffff);
+
+        &.fe-trend__dot--total { background: var(--fe-trend-total); }
+        &.fe-trend__dot--check { background: var(--fe-trend-check); }
+        &.fe-trend__dot--cancel { background: var(--fe-trend-cancel); }
+    }
+
+    &__dot {
+        position: absolute;
+        width: 8px;
+        height: 8px;
+        margin: -4px 0 0 -4px;
+        pointer-events: none;
+    }
+
+    &__cursor {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 0;
+        border-left: 1px dashed var(--fe-stroke-sub, #d0d6d8);
+        pointer-events: none;
+    }
+
+    // The design's Chart Tooltip: 12px 10px padding, 10px corners, 4px between lines.
+    &__tip {
+        box-sizing: border-box;
+        position: absolute;
+        top: 4px;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 130px;
+        padding: 10px 12px;
+        border: 1px solid var(--fe-stroke-soft, #e3e7e8);
+        border-radius: 10px;
+        background: var(--fe-raised-bg, #ffffff);
+        box-shadow: var(--fe-tooltip-shadow, 0 12px 24px rgba(14, 18, 27, 0.06), 0 1px 2px rgba(14, 18, 27, 0.03));
+        white-space: nowrap;
+        pointer-events: none;
+        transform: translateX(-50%);
+    }
+
+    &__tip-date {
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 16px;
+        color: var(--fe-fg-soft, #9ca8ab);
+    }
+
+    &__tip-row {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        height: 20px;
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 16px;
+    }
+
+    &__tip-label {
+        flex: 1;
+        padding-right: 12px;
+        color: var(--fe-secondary-text, #525866);
+    }
+
+    &__tip-value {
+        font-variant-numeric: tabular-nums;
+        color: var(--fe-fg-strong, #090b0c);
+    }
+
+    &__hits {
+        position: absolute;
+        inset: 0;
+        display: flex;
+    }
+
+    &__hit {
+        flex: 1;
+        height: 100%;
+    }
+
+    &__x {
+        position: relative;
+        height: 16px;
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 16px;
+        font-variant-numeric: tabular-nums;
+        color: var(--fe-fg-soft, #9ca8ab);
+    }
+
+    &__x-tick {
+        position: absolute;
+        white-space: nowrap;
+        transform: translateX(-50%);
+    }
+}
+
+// Activity feed — the dashboard's Recent Activities card and the Activities page share it. The design's Feed: a 10px
+// dot in a 20px ring on a line down the left, 13/20 text 12px right of it, entries 20px apart, a soft 12/16 time.
+.fe-activity {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin: 0;
+    padding: 20px;
+    list-style: none;
+
+    &__item {
+        position: relative;
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        margin: 0;
+
+        // The line to the next entry, through the 20px gap.
+        &:not(:last-child)::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            bottom: -20px;
+            left: 10px;
+            border-left: 1px solid var(--fe-stroke-soft, #e3e7e8);
+        }
+    }
+
+    &__marker {
+        box-sizing: border-box;
+        position: relative;
+        flex: none;
+        width: 20px;
+        height: 20px;
+        border: 5px solid var(--fe-primary-bg, #ffffff);
+        border-radius: 999px;
+        background: var(--fe-stroke-sub, #d0d6d8);
+    }
+
+    &__text {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+    }
+
+    &__line {
+        font-size: 14px;
+        line-height: 20px;
+        letter-spacing: -0.084px;
+        overflow-wrap: anywhere;
+        color: var(--fe-fg-sub, #4b585b);
+    }
+
+    &__guest {
+        font-weight: 500;
+        color: var(--fe-fg-strong, #090b0c);
+    }
+
+    // `a.` out-weighs wp-admin's link colour.
+    a.fe-activity__event {
+        font-weight: 500;
+        text-decoration: none;
+        color: var(--fe-fg-strong, #090b0c);
+
+        &:hover {
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            color: var(--fe-fg-strong, #090b0c);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--fe-accent-blue, #2653c7);
+            outline-offset: 2px;
+            box-shadow: none;
+        }
+    }
+
+    &__time {
+        font-size: 12px;
+        line-height: 16px;
+        color: var(--fe-fg-soft, #9ca8ab);
+    }
+}
+
+// The Activities page.
+.fe-activities {
+    &__toolbar {
+        margin-bottom: 16px;
+    }
+
+    &__card {
+        min-height: 120px;
+    }
+
+    &__pagination {
+        margin-top: 16px;
+    }
+}

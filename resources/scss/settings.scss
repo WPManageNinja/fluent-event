@@ -1,116 +1,416 @@
+// Fluent Support's settings shell: a 272px sidebar (sticky 57px top bar, 36px items) beside a sticky
+// 57px page header and a 944px column of cards. The sidebar collapses to a 64px icon rail that widens
+// back over the page on hover; at 1024px and below a Settings button opens the menu as a drawer.
 .fe-settings {
-    display: flex;
-    align-items: stretch;
-    min-height: calc(
-        100vh
-        - var(--wp-admin--admin-bar--height, 32px)
-        - var(--fe-navbar-height, 64px)
-    );
+    --fe-settings-top: calc(var(--wp-admin--admin-bar--height, 32px) + var(--fe-navbar-height, 57px));
+
+    min-height: calc(100vh - var(--fe-settings-top));
     margin: calc(-1 * var(--fe-space-5, 20px));
 
     &__sidebar {
         position: fixed;
-        top: calc(
-            var(--wp-admin--admin-bar--height, 32px)
-            + var(--fe-navbar-height, 64px)
-        );
+        top: var(--fe-settings-top);
         bottom: 0;
-        width: 280px;
+        z-index: 3;
+        display: flex;
+        flex-direction: column;
+        box-sizing: border-box;
+        width: 272px;
+        overflow-x: hidden;
         overflow-y: auto;
         overscroll-behavior: contain;
-        padding: var(--fe-space-4, 16px) var(--fe-space-3, 12px);
         background: var(--fe-primary-bg, #ffffff);
-        border-right: 1px solid var(--fe-primary-border, #eaecf0);
+        border-right: 1px solid var(--fe-primary-border, #E1E4EA);
+        transition: width var(--fe-motion-slow, 300ms) var(--fe-ease, ease), box-shadow var(--fe-motion-slow, 300ms) var(--fe-ease, ease);
+
+        &.fe-settings__sidebar--collapsed {
+            width: 64px;
+        }
+
+        // Hovered while collapsed: back to full width over the page, which keeps its 64px rail slot.
+        &.fe-settings__sidebar--flyout {
+            width: 272px;
+            box-shadow: var(--fe-shadow-dropdown, 0 16px 32px -12px rgba(14, 18, 27, 0.1));
+        }
+    }
+
+    // One height and padding in every state, so the toggle never moves and only the title fades.
+    &__topbar {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        display: flex;
+        flex-shrink: 0;
+        align-items: center;
+        gap: 4px;
+        box-sizing: border-box;
+        width: 100%;
+        height: 57px;
+        padding: 10px 18px;
+        background: var(--fe-primary-bg, #ffffff);
+        border-bottom: 1px solid var(--fe-primary-border, #E1E4EA);
+    }
+
+    &__toggle {
+        display: flex;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        width: 28px;
+        height: 28px;
+        padding: 4px;
+        border: none;
+        border-radius: var(--fe-radius, 8px);
+        background: transparent;
+        color: var(--fe-secondary-text, #525866);
+        cursor: pointer;
+        transition: background-color var(--fe-motion-fast, 150ms) var(--fe-ease, ease), color var(--fe-motion-fast, 150ms) var(--fe-ease, ease);
+
+        &:hover {
+            background: var(--fe-active-bg, #F5F7FA);
+            color: var(--fe-primary-text, #0E121B);
+        }
+
+        &:focus {
+            outline: none;
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--fe-primary-text, #0E121B);
+            outline-offset: -2px;
+        }
+    }
+
+    &__toggle-icon {
+        display: block;
+        width: 20px;
+        height: 20px;
+    }
+
+    &__topbar-title {
+        font-size: 18px;
+        font-weight: 500;
+        line-height: 24px;
+        letter-spacing: -0.27px;
+        color: var(--fe-primary-text, #0E121B);
+    }
+
+    // Labels and the title fade and give up their width as the rail closes, so the icons stay put.
+    &__label {
+        max-width: 240px;
+        overflow: hidden;
+        white-space: nowrap;
+        transition: opacity var(--fe-motion-slow, 300ms) var(--fe-ease, ease), visibility var(--fe-motion-slow, 300ms) var(--fe-ease, ease), max-width var(--fe-motion-slow, 300ms) var(--fe-ease, ease), margin-left var(--fe-motion-slow, 300ms) var(--fe-ease, ease);
     }
 
     &__nav {
         display: flex;
         flex-direction: column;
-        gap: 5px;
+        box-sizing: border-box;
+        width: 100%;
+        padding: 20px 20px 80px;
+        transition: padding var(--fe-motion-slow, 300ms) var(--fe-ease, ease);
     }
 
     &__nav-link {
-        position: relative;
         display: flex;
         align-items: center;
-        gap: var(--fe-space-2-5, 10px);
-        padding: 9px var(--fe-space-2-5, 10px);
+        gap: 8px;
+        padding: 8px 10px 8px 12px;
         border-radius: var(--fe-radius, 8px);
-        font-size: var(--fe-text-sm, 14px);
+        font-size: 14px;
         font-weight: 500;
         line-height: 20px;
-        color: var(--fe-text-mid, #565865);
+        letter-spacing: -0.084px;
+        color: var(--fe-secondary-text, #525866);
         text-decoration: none;
-        box-shadow: none;
+        transition: background-color var(--fe-motion-fast, 150ms) var(--fe-ease, ease), color var(--fe-motion-fast, 150ms) var(--fe-ease, ease), padding var(--fe-motion-slow, 300ms) var(--fe-ease, ease);
 
-        &:hover {
-            background: var(--fe-hover-bg, #f9fafb);
-            color: var(--fe-primary-text, #19283a);
+        &.router-link-active {
+            background: var(--fe-active-bg, #F5F7FA);
         }
 
-        &:focus-visible {
-            outline: 2px solid var(--fe-accent-blue, #2653C7);
-            outline-offset: 1px;
+        // Repeats the class to outrank wp-admin's `a:hover` / `a:focus` colours and focus ring,
+        // and globals.scss's focus colour: the item keeps its colour, as in Fluent Support.
+        &.fe-settings__nav-link:hover,
+        &.fe-settings__nav-link:focus {
+            color: var(--fe-secondary-text, #525866);
         }
 
-        &.fe-settings__nav-link--active {
-            background: var(--fe-active-bg, #f0f0f1);
-            color: var(--fe-text-mid, #565865);
+        &.fe-settings__nav-link:focus {
+            outline: none;
+            box-shadow: none;
+        }
 
-            &::before {
-                content: "";
-                position: absolute;
-                left: calc(-1 * var(--fe-space-3, 12px));
-                height: 24px;
-                width: 4px;
-                border-top-right-radius: var(--fe-radius, 8px);
-                border-bottom-right-radius: var(--fe-radius, 8px);
-                background: var(--fe-primary-text, #19283a);
-            }
+        &.fe-settings__nav-link:focus-visible {
+            outline: 2px solid var(--fe-primary-text, #0E121B);
+            outline-offset: -2px;
         }
     }
 
     &__nav-icon {
         flex-shrink: 0;
+        width: 20px;
+        height: 20px;
     }
 
-    &__body {
-        flex: 1 1 auto;
-        min-width: 0;
-        margin-left: 280px;
-    }
+    // The rail: 12 + 10 + 20 + 10 + 12 = 64, so the icon fills it without re-centring.
+    &__sidebar--collapsed {
+        .fe-settings__nav {
+            padding: 20px 12px 80px;
+        }
 
-    &__container {
-        max-width: var(--fe-page-width-sm, 980px);
-        margin: 0 auto;
-        padding: 30px;
+        .fe-settings__nav-link {
+            padding: 8px 10px;
+        }
 
-        @media screen and (max-width: 782px) {
-            padding: var(--fe-space-5, 20px) var(--fe-space-4, 16px);
+        .fe-settings__label {
+            text-overflow: ellipsis;
+        }
+
+        &:not(.fe-settings__sidebar--flyout) .fe-settings__label {
+            max-width: 0;
+            margin-left: -8px;
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        &:not(.fe-settings__sidebar--flyout) .fe-settings__topbar-title {
+            margin-left: -4px;
         }
     }
 
-    @media screen and (max-width: 782px) {
-        flex-direction: column;
+    &__sidebar--flyout {
+        .fe-settings__nav {
+            padding: 20px 20px 80px;
+        }
 
+        .fe-settings__nav-link {
+            padding: 8px 10px 8px 12px;
+        }
+    }
+
+    &__body {
+        min-width: 0;
+        margin-left: 272px;
+        transition: margin-left var(--fe-motion-slow, 300ms) var(--fe-ease, ease);
+    }
+
+    &.fe-settings--collapsed .fe-settings__body {
+        margin-left: 64px;
+    }
+
+    // Sits under the top nav while the page scrolls; its bottom border meets the sidebar top bar's.
+    &__header {
+        position: sticky;
+        top: var(--fe-navbar-height, 57px);
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--fe-space-3, 12px);
+        box-sizing: border-box;
+        height: 57px;
+        padding: 10px 32px;
+        background: var(--fe-primary-bg, #ffffff);
+        border-bottom: 1px solid var(--fe-primary-border, #E1E4EA);
+        backdrop-filter: blur(12px);
+    }
+
+    &__title {
+        margin: 0;
+        padding: 0;
+        font-size: 16px;
+        font-weight: 500;
+        line-height: 24px;
+        letter-spacing: -0.27px;
+        color: var(--fe-primary-text, #0E121B);
+    }
+
+    // Fluent Support's Save Settings: 32px, no border, the same colour on hover and press.
+    // Under the header so it outranks vendor.scss's `.el-button--primary` colours.
+    &__header .fe-settings__save.el-button {
+        --el-button-text-color: var(--fe-save-text, #FFFFFF);
+        --el-button-bg-color: var(--fe-save-bg, #0E121B);
+        --el-button-border-color: transparent;
+        --el-button-hover-text-color: var(--fe-save-text, #FFFFFF);
+        --el-button-hover-bg-color: var(--fe-save-hover-bg, #0E121B);
+        --el-button-hover-border-color: transparent;
+        --el-button-active-text-color: var(--fe-save-text, #FFFFFF);
+        --el-button-active-bg-color: var(--fe-save-hover-bg, #0E121B);
+        --el-button-active-border-color: transparent;
+        --el-button-disabled-text-color: var(--fe-save-disabled-text, #CACFD8);
+        --el-button-disabled-bg-color: var(--fe-save-disabled-bg, #F5F7FA);
+        --el-button-disabled-border-color: transparent;
+
+        height: 32px;
+        padding: 8px 15px;
+        border: none;
+        line-height: 14px;
+
+        // Saving: the spinner takes the label's place, in the label's colour, so the button keeps its size.
+        &.is-loading {
+            position: relative;
+
+            > span {
+                visibility: hidden;
+                margin-left: 0;
+            }
+
+            > .el-icon {
+                position: absolute;
+                inset: 0;
+                width: 14px;
+                height: 14px;
+                margin: auto;
+            }
+        }
+    }
+
+    &__content {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        box-sizing: border-box;
+        width: calc(100% - 40px);
+        max-width: 944px;
+        margin: 28px auto;
+    }
+
+    &__menu-toggle-icon {
+        width: 20px;
+        height: 20px;
+    }
+
+    &__overlay,
+    &__menu-toggle.el-button,
+    &__drawer {
+        display: none;
+    }
+
+    @media screen and (max-width: 1024px) {
         &__sidebar {
             display: none;
         }
 
-        &__body {
+        &__body,
+        &.fe-settings--collapsed .fe-settings__body {
             margin-left: 0;
+        }
+
+        &__content {
+            width: calc(100% - 32px);
+        }
+
+        // On <body>, outside .fe-settings, so these spell out the top offset.
+        &__overlay {
+            position: fixed;
+            top: calc(var(--wp-admin--admin-bar--height, 32px) + var(--fe-navbar-height, 57px));
+            right: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 20;
+            display: block;
+            background: rgba(0, 0, 0, 0.5);
+            cursor: pointer;
+        }
+
+        &__menu-toggle.el-button {
+            position: fixed;
+            right: 12px;
+            bottom: 12px;
+            z-index: 10;
+            display: inline-flex;
+            height: 32px;
+            padding: 8px 15px;
+            font-size: 13px;
+            background-color: var(--fe-primary-bg, #ffffff);
+            box-shadow: 0 0 20px rgba(28, 39, 50, 0.08);
+            // Back to visible at once, so it can take focus as the drawer closes; it still fades in.
+            transition: opacity var(--fe-motion-slow, 300ms) var(--fe-ease, ease), visibility 0s;
+
+            // Element Plus wraps the icon and label in one span.
+            > span {
+                gap: 4px;
+            }
+
+            &.fe-settings__menu-toggle--hidden {
+                opacity: 0;
+                visibility: hidden;
+                transition: opacity var(--fe-motion-slow, 300ms) var(--fe-ease, ease), visibility var(--fe-motion-slow, 300ms) var(--fe-ease, ease);
+            }
+        }
+
+        &__drawer {
+            position: fixed;
+            top: calc(var(--wp-admin--admin-bar--height, 32px) + var(--fe-navbar-height, 57px));
+            right: -250px;
+            bottom: 0;
+            z-index: 21;
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+            width: 100%;
+            max-width: 250px;
+            padding: 20px 20px 80px;
+            overflow-x: hidden;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            background: var(--fe-primary-bg, #ffffff);
+            box-shadow: 0 0 20px rgba(28, 39, 50, 0.08);
+            opacity: 0;
+            visibility: hidden;
+            transition: right var(--fe-motion-slow, 300ms) var(--fe-ease, ease), opacity var(--fe-motion-slow, 300ms) var(--fe-ease, ease), visibility var(--fe-motion-slow, 300ms) var(--fe-ease, ease);
+
+            // Visible from the first frame, so the open menu can take focus at once; it still fades out.
+            &.fe-settings__drawer--open {
+                right: 0;
+                opacity: 1;
+                visibility: visible;
+                transition: right var(--fe-motion-slow, 300ms) var(--fe-ease, ease), opacity var(--fe-motion-slow, 300ms) var(--fe-ease, ease), visibility 0s;
+            }
+        }
+    }
+
+    @media screen and (max-width: 768px) {
+        &__content {
+            width: calc(100% - 24px);
+            margin: 16px auto;
         }
     }
 }
 
+// The wp-admin footer follows the page (start.js); here it starts after the fixed sidebar, as the page does.
+.fe-app__body:has(.fe-settings) #wpfooter {
+    margin-left: 272px;
+    transition: margin-left var(--fe-motion-slow, 300ms) var(--fe-ease, ease);
+
+    @media screen and (max-width: 1024px) {
+        margin-left: 0;
+    }
+}
+
+.fe-app__body:has(.fe-settings--collapsed) #wpfooter {
+    margin-left: 64px;
+
+    @media screen and (max-width: 1024px) {
+        margin-left: 0;
+    }
+}
+
+// A card in the settings column, as Fluent Support's .fs_box_body.
 .fe-settings-page {
-    padding: var(--fe-space-6, 24px);
+    padding: 20px;
     background: var(--fe-primary-bg, #ffffff);
-    border: 1px solid var(--fe-primary-border, #eaecf0);
     border-radius: var(--fe-radius, 8px);
 
-    & + & {
-        margin-top: var(--fe-space-5, 20px);
+    @media screen and (max-width: 1024px) {
+        padding: 16px;
+    }
+
+    @media screen and (max-width: 768px) {
+        padding: 12px;
     }
 
     &__header {
@@ -119,31 +419,44 @@
         justify-content: space-between;
         flex-wrap: wrap;
         gap: var(--fe-space-3, 12px) var(--fe-space-4, 16px);
-        margin-bottom: var(--fe-space-5, 20px);
-        padding-bottom: var(--fe-space-4, 16px);
-        border-bottom: 1px solid var(--fe-primary-border, #eaecf0);
+        margin-bottom: 20px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--fe-primary-border, #E1E4EA);
     }
 
     &__title {
         margin: 0;
         padding: 0;
-        font-size: var(--fe-text-base, 16px);
+        font-size: 16px;
         font-weight: 500;
-        line-height: 1.5;
-        color: var(--fe-primary-text, #19283a);
+        line-height: 24px;
+        letter-spacing: -0.27px;
+        color: var(--fe-primary-text, #0E121B);
     }
 
-    // The page already pads its content; drop the sections' side padding so dividers align with the header's.
+    // Fluent Support's field label: 14/20 medium, 4px above its control. Element Plus's
+    // `.el-form--label-top .el-form-item .el-form-item__label` loads after ours, so this outranks it.
+    .fe-form.el-form--label-top .el-form-item .el-form-item__label {
+        margin-bottom: 4px;
+        padding: 0;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 20px;
+        letter-spacing: -0.084px;
+        color: var(--fe-primary-text, #0E121B);
+    }
+
+    // The card already pads its content; drop the sections' side padding so dividers run edge to edge.
     .fe-form__section {
         padding: var(--fe-space-6, 24px) 0;
 
         &:first-child {
             padding-top: 0;
         }
-    }
 
-    .fe-form__section + .fe-form__actions {
-        margin-top: 0;
+        &:last-child {
+            padding-bottom: 0;
+        }
     }
 }
 
@@ -197,7 +510,7 @@
     }
 
     &__frame {
-        transition: stroke 0.15s ease;
+        transition: stroke var(--fe-motion-fast, 150ms) var(--fe-ease, ease);
     }
 
     &__label {
@@ -282,7 +595,7 @@
     &__label {
         margin-right: var(--fe-space-2, 8px);
         font-size: var(--fe-text-xs, 12px);
-        font-weight: 600;
+        font-weight: 500;
         text-transform: uppercase;
         letter-spacing: 0.02em;
         color: var(--fe-secondary-text, #525866);

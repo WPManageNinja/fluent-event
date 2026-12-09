@@ -43,10 +43,26 @@ return [
 
     'translations' => [
         'admin' => [
+            /* translators: 1: guest name, 2: event name */
+            '%1$s checked in to %2$s' => __('%1$s checked in to %2$s', 'fluent-event'),
+            /* translators: 1: the event's date and time on the site clock, 2: the site timezone, e.g. "Asia/Dhaka" */
+            '%1$s in your site timezone (%2$s)' => __('%1$s in your site timezone (%2$s)', 'fluent-event'),
+            /* translators: 1: steps done, 2: all steps */
+            '%1$s out of %2$s done!' => __('%1$s out of %2$s done!', 'fluent-event'),
+            /* translators: 1: guest name, 2: event name */
+            '%1$s\'s registration for %2$s was cancelled' => __('%1$s\'s registration for %2$s was cancelled', 'fluent-event'),
+            /* translators: 1: guest name, 2: event name */
+            '%1$s registered for %2$s' => __('%1$s registered for %2$s', 'fluent-event'),
             /* translators: %d is the number of rows shown per page */
             '%d / page' => __('%d / page', 'fluent-event'),
+            /* translators: %d is 1, the number of days */
+            '%d day' => __('%d day', 'fluent-event'),
+            /* translators: %d is a number of days before the event starts */
+            '%d day before' => __('%d day before', 'fluent-event'),
             /* translators: %d is a number of days */
             '%d days' => __('%d days', 'fluent-event'),
+            /* translators: %d is a number of days before the event starts */
+            '%d days before' => __('%d days before', 'fluent-event'),
             /* translators: %d is 1, the number of events */
             '%d event' => __('%d event', 'fluent-event'),
             /* translators: %d is a number of events */
@@ -55,23 +71,46 @@ return [
             '%d guest' => __('%d guest', 'fluent-event'),
             /* translators: %d is a number of guests */
             '%d guests' => __('%d guests', 'fluent-event'),
+            /* translators: %d is a number of hours before the event starts */
+            '%d hour before' => __('%d hour before', 'fluent-event'),
+            /* translators: %d is a number of hours before the event starts */
+            '%d hours before' => __('%d hours before', 'fluent-event'),
+            /* translators: %d is a number of minutes before the event starts */
+            '%d minute before' => __('%d minute before', 'fluent-event'),
+            /* translators: %d is a number of minutes before the event starts */
+            '%d minutes before' => __('%d minutes before', 'fluent-event'),
+            /* translators: %s is the share of guests who checked in, e.g. "78%" */
+            '%s arrived' => __('%s arrived', 'fluent-event'),
             /* translators: %d: the number of further events on that day */
-            '%d more' => __('%d more', 'fluent-event'),
+            /* translators: %d is how many more events the calendar day holds */
+            '+%d more' => __('+%d more', 'fluent-event'),
             /* translators: 1: number of reminders set, 2: most reminders allowed */
             '%d of %d' => __('%1$d of %2$d', 'fluent-event'),
             /* translators: 1: tab or filter label, 2: number of items */
             '%s (%d)' => __('%1$s (%2$d)', 'fluent-event'),
+            /* translators: %s is a number of guests */
+            '%s going' => __('%s going', 'fluent-event'),
+            /* translators: %s: event name */
+            '%s has ended' => __('%s has ended', 'fluent-event'),
+            /* translators: %s: event name */
+            '%s was created' => __('%s was created', 'fluent-event'),
+            /* translators: %s: event name */
+            '%s was updated' => __('%s was updated', 'fluent-event'),
             /* translators: %s is the guest's name */
             '%s will be removed from this event. This cannot be undone.' => __('%s will be removed from this event. This cannot be undone.', 'fluent-event'),
             /* translators: 1: filter name, 2: selected filter value */
             '%s: %s' => __('%1$s: %2$s', 'fluent-event'),
             'A calendar holds your events. Give it a title and you can start adding events to it.' => __('A calendar holds your events. Give it a title and you can start adding events to it.', 'fluent-event'),
             'A calendar holds your events. You need one before you can add an event.' => __('A calendar holds your events. You need one before you can add an event.', 'fluent-event'),
+            'A draft has no public page until it is published.' => __('A draft has no public page until it is published.', 'fluent-event'),
+            'A private event has no public page.' => __('A private event has no public page.', 'fluent-event'),
             /* translators: the hint under the "Time Left" choice; keep the example in quotes */
             'A short line, like "Starts in 3 days".' => __('A short line, like "Starts in 3 days".', 'fluent-event'),
             'A venue for in-person events, a link for online ones.' => __('A venue for in-person events, a link for online ones.', 'fluent-event'),
             /* translators: %s is the name of the item the actions apply to */
             'Actions for %s' => __('Actions for %s', 'fluent-event'),
+            'Activities' => __('Activities', 'fluent-event'),
+            'Activity across your events will show here.' => __('Activity across your events will show here.', 'fluent-event'),
             'Add' => __('Add', 'fluent-event'),
             'Add a cover image' => __('Add a cover image', 'fluent-event'),
             'Add a custom color' => __('Add a custom color', 'fluent-event'),
@@ -82,7 +121,86 @@ return [
             'Add Guest' => __('Add Guest', 'fluent-event'),
             'Add this shortcode to any page or post to show this event.' => __('Add this shortcode to any page or post to show this event.', 'fluent-event'),
             'Add to Block' => __('Add to Block', 'fluent-event'),
+            'arrived' => __('arrived', 'fluent-event'),
+            'Attendance' => __('Attendance', 'fluent-event'),
+            'Before the event starts' => __('Before the event starts', 'fluent-event'),
+            'Cancellation' => __('Cancellation', 'fluent-event'),
+            'Cancellations' => __('Cancellations', 'fluent-event'),
+            'Check in guests' => __('Check in guests', 'fluent-event'),
+            'Check-ins' => __('Check-ins', 'fluent-event'),
+            'Checked in' => __('Checked in', 'fluent-event'),
+            'Completed Events' => __('Completed Events', 'fluent-event'),
+            'Confirmation' => __('Confirmation', 'fluent-event'),
+            'Copy link' => __('Copy link', 'fluent-event'),
+            'Create a calendar' => __('Create a calendar', 'fluent-event'),
+            'Create your first event' => __('Create your first event', 'fluent-event'),
+            'Created' => __('Created', 'fluent-event'),
+            'Date range' => __('Date range', 'fluent-event'),
+            'Done:' => __('Done:', 'fluent-event'),
+            'Ended' => __('Ended', 'fluent-event'),
+            /* translators: %s is the day the event ended, e.g. "Tue, Nov 24, 2026" */
+            'Ended %s.' => __('Ended %s.', 'fluent-event'),
+            /* translators: %s is the time the event ends, e.g. "3:30 PM GMT+6" */
+            'Ends at %s.' => __('Ends at %s.', 'fluent-event'),
+            'Event' => __('Event', 'fluent-event'),
+            'Every guest going has checked in.' => __('Every guest going has checked in.', 'fluent-event'),
+            'Everyone who can see the event can see it.' => __('Everyone who can see the event can see it.', 'fluent-event'),
+            'Filter activities by type' => __('Filter activities by type', 'fluent-event'),
+            'Filter by' => __('Filter by', 'fluent-event'),
+            'Getting Started' => __('Getting Started', 'fluent-event'),
+            /* translators: Follows "14 of 18" (guests checked in of those going); %d is how many going guests have not arrived yet */
+            'going guests checked in. %d still expected.' => __('going guests checked in. %d still expected.', 'fluent-event'),
+            'Going, not yet arrived' => __('Going, not yet arrived', 'fluent-event'),
+            /* translators: %s is the user's first name */
+            'Good afternoon, %s' => __('Good afternoon, %s', 'fluent-event'),
+            /* translators: %s is the user's first name */
+            'Good evening, %s' => __('Good evening, %s', 'fluent-event'),
+            /* translators: %s is the user's first name */
+            'Good morning, %s' => __('Good morning, %s', 'fluent-event'),
+            'Guest' => __('Guest', 'fluent-event'),
+            'Guest emails' => __('Guest emails', 'fluent-event'),
+            /* translators: 1: start date, 2: end date, 3–5: guest counts */
+            'Guests per day from %1$s to %2$s: %3$s total, %4$s checked in, %5$s cancelled.' => __('Guests per day from %1$s to %2$s: %3$s total, %4$s checked in, %5$s cancelled.', 'fluent-event'),
+            'Happening Now' => __('Happening Now', 'fluent-event'),
             'In the block editor, add the FluentEvent Single Event block, then pick this event in its settings.' => __('In the block editor, add the FluentEvent Single Event block, then pick this event in its settings.', 'fluent-event'),
+            'Its calendar isn’t public, so the event has no page of its own.' => __('Its calendar isn’t public, so the event has no page of its own.', 'fluent-event'),
+            'Latest Registrations' => __('Latest Registrations', 'fluent-event'),
+            'Live' => __('Live', 'fluent-event'),
+            'Manage' => __('Manage', 'fluent-event'),
+            'Navigate' => __('Navigate', 'fluent-event'),
+            'No activity yet.' => __('No activity yet.', 'fluent-event'),
+            'No guests are going yet.' => __('No guests are going yet.', 'fluent-event'),
+            'No link yet' => __('No link yet', 'fluent-event'),
+            'No matches found' => __('No matches found', 'fluent-event'),
+            'No matching filters' => __('No matching filters', 'fluent-event'),
+            'No registration' => __('No registration', 'fluent-event'),
+            'Not going' => __('Not going', 'fluent-event'),
+            /* translators: %s is the number of guests going */
+            'of %s going' => __('of %s going', 'fluent-event'),
+            'Only guests who are going can see it.' => __('Only guests who are going can see it.', 'fluent-event'),
+            'Open registration' => __('Open registration', 'fluent-event'),
+            'Open the event page in a new tab' => __('Open the event page in a new tab', 'fluent-event'),
+            'Press "/" anywhere to open search' => __('Press "/" anywhere to open search', 'fluent-event'),
+            'Public event in a public calendar, so it has its own page.' => __('Public event in a public calendar, so it has its own page.', 'fluent-event'),
+            'Public page' => __('Public page', 'fluent-event'),
+            'Recent Activities' => __('Recent Activities', 'fluent-event'),
+            'Registrations' => __('Registrations', 'fluent-event'),
+            'Reminder' => __('Reminder', 'fluent-event'),
+            'Search' => __('Search', 'fluent-event'),
+            'Search events, guests and calendars' => __('Search events, guests and calendars', 'fluent-event'),
+            'Search everything' => __('Search everything', 'fluent-event'),
+            'Search guests by name or email' => __('Search guests by name or email', 'fluent-event'),
+            /* translators: %s is the section being searched, e.g. Events */
+            'Search in %s' => __('Search in %s', 'fluent-event'),
+            'Search results' => __('Search results', 'fluent-event'),
+            'Searching for' => __('Searching for', 'fluent-event'),
+            'Searching…' => __('Searching…', 'fluent-event'),
+            'Select' => __('Select', 'fluent-event'),
+            'Set up your public events page' => __('Set up your public events page', 'fluent-event'),
+            /* translators: %s is when the event starts, e.g. "Tue, Nov 24, 2026 · 2:00 PM GMT+6" */
+            'Starts %s.' => __('Starts %s.', 'fluent-event'),
+            /* translators: 1: the guest's current status, e.g. "Going"; 2: the guest's name. Read aloud for the status button. */
+            'Status: %1$s. Change status of %2$s' => __('Status: %1$s. Change status of %2$s', 'fluent-event'),
             'The block inserter with the FluentEvent Single Event block selected' => __('The block inserter with the FluentEvent Single Event block selected', 'fluent-event'),
             'Anyone with this link can open the event page.' => __('Anyone with this link can open the event page.', 'fluent-event'),
             'Share' => __('Share', 'fluent-event'),
@@ -112,17 +230,31 @@ return [
             'Cancelled' => __('Cancelled', 'fluent-event'),
             'Cards' => __('Cards', 'fluent-event'),
             'Change' => __('Change', 'fluent-event'),
-            'Change Cover Image' => __('Change Cover Image', 'fluent-event'),
+            'Change cover' => __('Change cover', 'fluent-event'),
             'Change Slug' => __('Change Slug', 'fluent-event'),
             /* translators: %s is the guest's name */
             'Change status of %s' => __('Change status of %s', 'fluent-event'),
             'Checked In' => __('Checked In', 'fluent-event'),
+            'Tip' => __('Tip', 'fluent-event'),
+            'To do:' => __('To do:', 'fluent-event'),
+            'Total Events' => __('Total Events', 'fluent-event'),
+            'Total guests' => __('Total guests', 'fluent-event'),
+            'Try again' => __('Try again', 'fluent-event'),
+            'Try another name, email or title.' => __('Try another name, email or title.', 'fluent-event'),
+            'Turn on events in FluentCommunity' => __('Turn on events in FluentCommunity', 'fluent-event'),
+            'Type "/" to search only events, guests or calendars' => __('Type "/" to search only events, guests or calendars', 'fluent-event'),
+            'Type to search or / to filter' => __('Type to search or / to filter', 'fluent-event'),
+            'Unlisted: it opens by its link and stays off the events list.' => __('Unlisted: it opens by its link and stays off the events list.', 'fluent-event'),
+            'Updated' => __('Updated', 'fluent-event'),
+            'Use ↑ and ↓ to move through results, Enter to open one' => __('Use ↑ and ↓ to move through results, Enter to open one', 'fluent-event'),
+            'Venue' => __('Venue', 'fluent-event'),
+            'View All' => __('View All', 'fluent-event'),
             'Waitlisted' => __('Waitlisted', 'fluent-event'),
+            'Move to waitlist' => __('Move to waitlist', 'fluent-event'),
             'Choose a calendar' => __('Choose a calendar', 'fluent-event'),
             'Choose how to identify the guest' => __('Choose how to identify the guest', 'fluent-event'),
             'Choose image' => __('Choose image', 'fluent-event'),
             'Choose who can find this calendar.' => __('Choose who can find this calendar.', 'fluent-event'),
-            'Choose who can find this event.' => __('Choose who can find this event.', 'fluent-event'),
             'Click to add a cover image' => __('Click to add a cover image', 'fluent-event'),
             'Clone Event' => __('Clone Event', 'fluent-event'),
             'Close' => __('Close', 'fluent-event'),
@@ -130,7 +262,6 @@ return [
             'Color' => __('Color', 'fluent-event'),
             'Copy Link' => __('Copy Link', 'fluent-event'),
             'Copy shortcode' => __('Copy shortcode', 'fluent-event'),
-            'Could not load this event. Please try again.' => __('Could not load this event. Please try again.', 'fluent-event'),
             'Countdown' => __('Countdown', 'fluent-event'),
             'Cover Image' => __('Cover Image', 'fluent-event'),
             /* translators: %s is the event title */
@@ -182,6 +313,10 @@ return [
             /* translators: %s is the event URL slug setting, e.g. event */
             'Each event opens at /%s/event-name/.' => __('Each event opens at /%s/event-name/.', 'fluent-event'),
             'Edit' => __('Edit', 'fluent-event'),
+            'Event Page' => __('Event Page', 'fluent-event'),
+            'How registration and the event page behave.' => __('How registration and the event page behave.', 'fluent-event'),
+            /* translators: %s is the event title */
+            'Edit %s' => __('Edit %s', 'fluent-event'),
             'Edit Calendar' => __('Edit Calendar', 'fluent-event'),
             'Edit Event' => __('Edit Event', 'fluent-event'),
             'Edit Guest' => __('Edit Guest', 'fluent-event'),
@@ -234,7 +369,6 @@ return [
             /* translators: %d is a number of selected guests */
             '%d guests selected' => __('%d guests selected', 'fluent-event'),
             'Change status' => __('Change status', 'fluent-event'),
-            'Clear selection' => __('Clear selection', 'fluent-event'),
             'Select all guests on this page' => __('Select all guests on this page', 'fluent-event'),
             /* translators: %s is a guest's name */
             'Select %s' => __('Select %s', 'fluent-event'),
@@ -281,20 +415,16 @@ return [
             'Guests register with their name and email, no login needed.' => __('Guests register with their name and email, no login needed.', 'fluent-event'),
             'Nobody registers. Anyone who can see the event sees all of it, meeting link included.' => __('Nobody registers. Anyone who can see the event sees all of it, meeting link included.', 'fluent-event'),
             'Emerald Green' => __('Emerald Green', 'fluent-event'),
-            'End' => __('End', 'fluent-event'),
             'End date' => __('End date', 'fluent-event'),
             'End time' => __('End time', 'fluent-event'),
             /* translators: %s is the formatted end date and time */
-            'Ends %s' => __('Ends %s', 'fluent-event'),
             'Enter Page Title' => __('Enter Page Title', 'fluent-event'),
             'Enter Manually' => __('Enter Manually', 'fluent-event'),
             'Entry Type' => __('Entry Type', 'fluent-event'),
             'Error' => __('Error', 'fluent-event'),
             'Event cover image' => __('Event cover image', 'fluent-event'),
-            'Event Details' => __('Event Details', 'fluent-event'),
             'Event Name' => __('Event Name', 'fluent-event'),
             'Events' => __('Events', 'fluent-event'),
-            'Events live inside a calendar. Pick one, say when it happens, and publish.' => __('Events live inside a calendar. Pick one, say when it happens, and publish.', 'fluent-event'),
             'Events show up here once they end.' => __('Events show up here once they end.', 'fluent-event'),
             'Filter' => __('Filter', 'fluent-event'),
             'Filter calendars by status' => __('Filter calendars by status', 'fluent-event'),
@@ -317,7 +447,6 @@ return [
             'Identifies this calendar in links. Changing it later breaks existing ones.' => __('Identifies this calendar in links. Changing it later breaks existing ones.', 'fluent-event'),
             'Identity' => __('Identity', 'fluent-event'),
             'In Person' => __('In Person', 'fluent-event'),
-            'It has been removed from the events list.' => __('It has been removed from the events list.', 'fluent-event'),
             'Items per page' => __('Items per page', 'fluent-event'),
             'Last Updated' => __('Last Updated', 'fluent-event'),
             'Lime Green' => __('Lime Green', 'fluent-event'),
@@ -343,6 +472,7 @@ return [
             'No events yet' => __('No events yet', 'fluent-event'),
             'No guest activity in this period.' => __('No guest activity in this period.', 'fluent-event'),
             'No guest will get a reminder before an event starts.' => __('No guest will get a reminder before an event starts.', 'fluent-event'),
+            'No guests' => __('No guests', 'fluent-event'),
             'No guests joined yet.' => __('No guests joined yet.', 'fluent-event'),
             'No guests match your search or filter.' => __('No guests match your search or filter.', 'fluent-event'),
             'No guests yet.' => __('No guests yet.', 'fluent-event'),
@@ -354,7 +484,6 @@ return [
             'Notification' => __('Notification', 'fluent-event'),
             'Ongoing Events' => __('Ongoing Events', 'fluent-event'),
             'Online' => __('Online', 'fluent-event'),
-            'Online Event' => __('Online Event', 'fluent-event'),
             'Only http and https links are accepted.' => __('Only http and https links are accepted.', 'fluent-event'),
             /* translators: %s is the calendar title */
             'Open %s' => __('Open %s', 'fluent-event'),
@@ -362,6 +491,13 @@ return [
             'Open your community space in a new tab' => __('Open your community space in a new tab', 'fluent-event'),
             'Optional. Shown on the event page.' => __('Optional. Shown on the event page.', 'fluent-event'),
             'Overview' => __('Overview', 'fluent-event'),
+            'Insights' => __('Insights', 'fluent-event'),
+            'Event Visibility' => __('Event Visibility', 'fluent-event'),
+            'Change Visibility' => __('Change Visibility', 'fluent-event'),
+            /* translators: Under an event's guest count, on an event that takes registrations. */
+            'Registered so far' => __('Registered so far', 'fluent-event'),
+            /* translators: Under an event's guest count, on a view-only event: its guests were added by an admin. */
+            'Added by admins' => __('Added by admins', 'fluent-event'),
             'Page Not Found' => __('Page Not Found', 'fluent-event'),
             'Page not found' => __('Page not found', 'fluent-event'),
             'Page Title' => __('Page Title', 'fluent-event'),
@@ -405,13 +541,14 @@ return [
             'Sent right after a guest registers, joins a waitlist or cancels.' => __('Sent right after a guest registers, joins a waitlist or cancels.', 'fluent-event'),
             'Sent to registered guests before the event starts.' => __('Sent to registered guests before the event starts.', 'fluent-event'),
             'Settings' => __('Settings', 'fluent-event'),
+            'Collapse Sidebar' => __('Collapse Sidebar', 'fluent-event'),
+            'Expand Sidebar' => __('Expand Sidebar', 'fluent-event'),
             'Shown at the bottom of every event email. You may include your business name, address, or why the recipient got this email.' => __('Shown at the bottom of every event email. You may include your business name, address, or why the recipient got this email.', 'fluent-event'),
             'Shown at the top of the event page and on event cards.' => __('Shown at the top of the event page and on event cards.', 'fluent-event'),
             'Own calendars' => __('Own calendars', 'fluent-event'),
             'Slug' => __('Slug', 'fluent-event'),
             'Something went wrong' => __('Something went wrong', 'fluent-event'),
             'Source' => __('Source', 'fluent-event'),
-            'Start' => __('Start', 'fluent-event'),
             'Start date' => __('Start date', 'fluent-event'),
             'Start time' => __('Start time', 'fluent-event'),
             'Start Time Display' => __('Start Time Display', 'fluent-event'),
@@ -436,8 +573,30 @@ return [
             'Theme color must be a hex value like #0099ff.' => __('Theme color must be a hex value like #0099ff.', 'fluent-event'),
             'This calendar belongs to a FluentCommunity space.' => __('This calendar belongs to a FluentCommunity space.', 'fluent-event'),
             'This calendar holds community-wide events.' => __('This calendar holds community-wide events.', 'fluent-event'),
-            'This event and all of its data will be permanently deleted.' => __('This event and all of its data will be permanently deleted.', 'fluent-event'),
-            'This event no longer exists' => __('This event no longer exists', 'fluent-event'),
+            'The event and all of its data — guests and settings — are removed for good and cannot be undone.' => __('The event and all of its data — guests and settings — are removed for good and cannot be undone.', 'fluent-event'),
+            /* translators: %s is the event's title */
+            'Delete %s?' => __('Delete %s?', 'fluent-event'),
+            'Unsaved Changes' => __('Unsaved Changes', 'fluent-event'),
+            'Discard' => __('Discard', 'fluent-event'),
+            'Location' => __('Location', 'fluent-event'),
+            'Where guests show up.' => __('Where guests show up.', 'fluent-event'),
+            'More Actions' => __('More Actions', 'fluent-event'),
+            'This event has no public page yet. Save it as Public or Unlisted, in a public calendar, to preview it.' => __('This event has no public page yet. Save it as Public or Unlisted, in a public calendar, to preview it.', 'fluent-event'),
+            'A public page needs a Public or Unlisted event in a public calendar.' => __('A public page needs a Public or Unlisted event in a public calendar.', 'fluent-event'),
+            /* translators: %s: a short description, shown in brackets after a choice's name */
+            '(%s)' => __('(%s)', 'fluent-event'),
+            'How people sign up. You can change this later.' => __('How people sign up. You can change this later.', 'fluent-event'),
+            'Guests see a count like "86 going".' => __('Guests see a count like "86 going".', 'fluent-event'),
+            'Seats, spots left and the waitlist.' => __('Seats, spots left and the waitlist.', 'fluent-event'),
+            'A venue and address' => __('A venue and address', 'fluent-event'),
+            'A meeting link for guests' => __('A meeting link for guests', 'fluent-event'),
+            'Discard Changes' => __('Discard Changes', 'fluent-event'),
+            'Save & Update' => __('Save & Update', 'fluent-event'),
+            'This event has changes that are not saved yet. Save them before you leave, or discard them.' => __('This event has changes that are not saved yet. Save them before you leave, or discard them.', 'fluent-event'),
+            'Update' => __('Update', 'fluent-event'),
+            'Create' => __('Create', 'fluent-event'),
+            'Updating' => __('Updating', 'fluent-event'),
+            'Creating' => __('Creating', 'fluent-event'),
             'This page doesn’t contain the shortcode or block yet.' => __('This page doesn’t contain the shortcode or block yet.', 'fluent-event'),
             'Time Left' => __('Time Left', 'fluent-event'),
             'A short line with the time left, worked out when the page opens. It reads in the largest unit, like "Starts in 2 days" or "Starts in 5 hours".' => __('A short line with the time left, worked out when the page opens. It reads in the largest unit, like "Starts in 2 days" or "Starts in 5 hours".', 'fluent-event'),
@@ -446,6 +605,8 @@ return [
             '%s on the event page' => __('%s on the event page', 'fluent-event'),
             'Timezone' => __('Timezone', 'fluent-event'),
             'Title' => __('Title', 'fluent-event'),
+            'Welcome back to FluentEvent' => __('Welcome back to FluentEvent', 'fluent-event'),
+            'What happened across your events, newest first.' => __('What happened across your events, newest first.', 'fluent-event'),
             'What the two choices look like' => __('What the two choices look like', 'fluent-event'),
             'To' => __('To', 'fluent-event'),
             'Today' => __('Today', 'fluent-event'),
@@ -453,6 +614,7 @@ return [
             'Try Again' => __('Try Again', 'fluent-event'),
             /* translators: %s is the calendar or event title the user must type */
             'Type "%s" to confirm (without quotes).' => __('Type "%s" to confirm (without quotes).', 'fluent-event'),
+            'Actions here are permanent and can\'t be undone.' => __('Actions here are permanent and can\'t be undone.', 'fluent-event'),
             'Unlisted' => __('Unlisted', 'fluent-event'),
             'Upcoming' => __('Upcoming', 'fluent-event'),
             'Upcoming Events' => __('Upcoming Events', 'fluent-event'),
@@ -461,7 +623,6 @@ return [
             'Update Event' => __('Update Event', 'fluent-event'),
             'Update Guest' => __('Update Guest', 'fluent-event'),
             'Update the calendar details. Events already in it are not affected.' => __('Update the calendar details. Events already in it are not affected.', 'fluent-event'),
-            'Update the event details. Guests already registered are not affected.' => __('Update the event details. Guests already registered are not affected.', 'fluent-event'),
             'Use this image' => __('Use this image', 'fluent-event'),
             'Use this media' => __('Use this media', 'fluent-event'),
             'Users can switch to the view they prefer.' => __('Users can switch to the view they prefer.', 'fluent-event'),
@@ -471,7 +632,6 @@ return [
             /* translators: %s: the event title */
             'View %s' => __('View %s', 'fluent-event'),
             'View actions' => __('View actions', 'fluent-event'),
-            'View Full Details' => __('View Full Details', 'fluent-event'),
             'View in Community' => __('View in Community', 'fluent-event'),
             'Visibility' => __('Visibility', 'fluent-event'),
             'Vivid Blue' => __('Vivid Blue', 'fluent-event'),
@@ -482,7 +642,23 @@ return [
             'Welcome to FluentEvent' => __('Welcome to FluentEvent', 'fluent-event'),
             'What the event is called and which calendar it belongs to.' => __('What the event is called and which calendar it belongs to.', 'fluent-event'),
             'What the reply-to email is for' => __('What the reply-to email is for', 'fluent-event'),
+            'When a guest becomes Going' => __('When a guest becomes Going', 'fluent-event'),
+            'When a guest joins the waitlist' => __('When a guest joins the waitlist', 'fluent-event'),
+            'When a guest leaves Going' => __('When a guest leaves Going', 'fluent-event'),
             'When the event starts and ends.' => __('When the event starts and ends.', 'fluent-event'),
+            'Reminder emails are scheduled from the start time.' => __('Reminder emails are scheduled from the start time.', 'fluent-event'),
+            'Starts' => __('Starts', 'fluent-event'),
+            'Ends' => __('Ends', 'fluent-event'),
+            /* translators: between a date and its time, as in "Starts Dec 3 at 6:30 PM" */
+            'at' => _x('at', 'date and time', 'fluent-event'),
+            /* translators: %s: a duration, like "2 h 30 min" */
+            'Lasts %s.' => __('Lasts %s.', 'fluent-event'),
+            /* translators: %d: hours */
+            '%d h' => __('%d h', 'fluent-event'),
+            /* translators: %d: minutes */
+            '%d min' => __('%d min', 'fluent-event'),
+            /* translators: 1: the event's dates and times on the site's clock, 2: the site's timezone */
+            'Differs from your site\'s timezone, so guests also see %1$s (%2$s).' => __('Differs from your site\'s timezone, so guests also see %1$s (%2$s).', 'fluent-event'),
             'WordPress Pages' => __('WordPress Pages', 'fluent-event'),
             'WordPress User' => __('WordPress User', 'fluent-event'),
             'WP User' => __('WP User', 'fluent-event'),

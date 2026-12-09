@@ -46,8 +46,31 @@ describe('EventsGrid', () => {
         const wrapper = grid();
         const meetup = event('2026-10-13 18:30:00', '2026-10-14 01:00:00');
 
-        expect(wrapper.vm.entryTime({ event: meetup, dayIndex: 1 })).toBe('6:30 pm');
+        expect(wrapper.vm.entryTime({ event: meetup, dayIndex: 1 })).toBe('6:30p');
         expect(wrapper.vm.entryTime({ event: meetup, dayIndex: 2 })).toBe('Day 2');
+    });
+
+    it('writes a compact time: "4p" on the hour, "16:00" on a 24-hour site', () => {
+        const wrapper = grid();
+        const friday = { event: event('2026-11-06 16:00:00', '2026-11-06 17:00:00'), dayIndex: 1 };
+        const morning = { event: event('2026-11-14 11:00:00', '2026-11-14 12:00:00'), dayIndex: 1 };
+
+        expect(wrapper.vm.entryTime(friday)).toBe('4p');
+        expect(wrapper.vm.entryTime(morning)).toBe('11a');
+
+        const previous = window.fluentEventAdmin;
+        window.fluentEventAdmin = { ...previous, time_format: 'H:i' };
+        expect(wrapper.vm.entryTime(friday)).toBe('16:00');
+        window.fluentEventAdmin = previous;
+    });
+
+    it('labels the first of a month with its month, and fades events already over', () => {
+        const wrapper = grid();
+
+        expect(wrapper.vm.dayLabel('2026-12-01')).toBe('Dec 1');
+        expect(wrapper.vm.dayLabel('2026-12-02')).toBe('2');
+        expect(wrapper.vm.isPast({ start_at: '2020-01-01 10:00:00', end_at: '2020-01-01 11:00:00' })).toBe(true);
+        expect(wrapper.vm.isPast({ start_at: '2999-01-01 10:00:00', end_at: '2999-01-01 11:00:00' })).toBe(false);
     });
 
     it('positions a block by its start and length in the hour grid', () => {

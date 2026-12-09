@@ -9,7 +9,7 @@ class GuestRequest extends BaseRequest
 {
     const ORDER_BY = 'id';
     const ORDER_TYPE = 'DESC';
-    const SORTABLE = ['id', 'name', 'email', 'status', 'created_at'];
+    const SORTABLE = ['id', 'name', 'email', 'status', 'source', 'created_at'];
     const COLUMNS = [
         'id',
         'event_id',

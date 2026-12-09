@@ -32,7 +32,7 @@ const page = () => {
     // The mocked request leaves the loading flag to its caller.
     wrapper.vm.generalLoading = false;
 
-    return { wrapper, respond };
+    return { wrapper, respond, requestServer };
 };
 
 // Picking a page doesn't save it, so the hints under the select must follow the pick, not the saved page.
@@ -66,5 +66,79 @@ describe('SettingsGeneral page picker', () => {
 
         expect(preview().exists()).toBe(false);
         expect(warning().exists()).toBe(false);
+    });
+});
+
+// One Save in the header: it sends only the parts edited since they loaded, so an untouched,
+// incomplete email setup never blocks saving the general fields.
+describe('SettingsGeneral header Save', () => {
+    const email = { from_name: '', from_email: '', reply_to_name: '', reply_to_email: '', email_footer: '' };
+    const posts = ({ requestServer }) => requestServer.mock.calls
+        .map(([options]) => options)
+        .filter(options => options.method === 'post');
+    const loaded = () => {
+        const loadedPage = page();
+        loadedPage.respond('settings/email', { settings: { ...email } });
+
+        return loadedPage;
+    };
+
+    it('saves the general fields when nothing changed, with a notice', () => {
+        const view = loaded();
+        const { wrapper } = view;
+
+        wrapper.vm.saveSettings();
+
+        expect(posts(view).map(options => [options.path, options.successNotify])).toEqual([['settings/general', true]]);
+    });
+
+    it('leaves the email settings out until they are edited', () => {
+        const view = loaded();
+        const { wrapper } = view;
+        wrapper.vm.general.event_slug = 'events';
+
+        wrapper.vm.saveSettings();
+
+        expect(posts(view).map(options => options.path)).toEqual(['settings/general']);
+    });
+
+    it('saves only the email settings when only they changed', () => {
+        const view = loaded();
+        const { wrapper } = view;
+        wrapper.vm.email.from_name = 'My Site';
+
+        wrapper.vm.saveSettings();
+
+        expect(posts(view).map(options => options.path)).toEqual(['settings/email']);
+    });
+
+    it('saves both in turn, with one notice at the end', () => {
+        const view = loaded();
+        const { wrapper } = view;
+        wrapper.vm.general.event_slug = 'events';
+        wrapper.vm.email.from_name = 'My Site';
+
+        wrapper.vm.saveSettings();
+        const [general] = posts(view);
+        expect(general.successNotify).toBe(false);
+        expect(posts(view)).toHaveLength(1);
+
+        general.onSuccess({ settings: { ...wrapper.vm.general }, pages: { events_page_id: saved } });
+
+        expect(posts(view).map(options => [options.path, options.successNotify])).toEqual([
+            ['settings/general', false],
+            ['settings/email', true],
+        ]);
+    });
+
+    it('never sends a part that failed to load', () => {
+        const view = page();
+        const { wrapper } = view;
+        wrapper.vm.emailError = 'Could not load.';
+        wrapper.vm.general.event_slug = 'events';
+
+        wrapper.vm.saveSettings();
+
+        expect(posts(view).map(options => options.path)).toEqual(['settings/general']);
     });
 });
