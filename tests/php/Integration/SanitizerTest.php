@@ -44,7 +44,9 @@ class SanitizerTest extends IntegrationTestCase
     {
         $this->assertSame('a@b', CustomSanitizer::sanitizeEmail('a@b'));
         $this->assertSame('not-an-email', CustomSanitizer::sanitizeEmail(' not-an-email '));
+        $this->assertSame('invalid', CustomSanitizer::sanitizeEmail('<abc>'));
         $this->assertSame('', CustomSanitizer::sanitizeEmail(''));
+        $this->assertSame('', CustomSanitizer::sanitizeEmail('   '));
     }
 
     public function test_an_event_request_is_sanitised_by_the_real_pipeline()

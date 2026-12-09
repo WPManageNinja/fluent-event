@@ -181,6 +181,14 @@ class SettingsAndCalendarEndpointsTest extends IntegrationTestCase
         $this->assertSame(['email' => 'The reply-to email must be a valid email address.'], $replyTo['data']['reply_to_email']);
     }
 
+    // Text cleaning empties "<abc>"; it must still read as an invalid address, not as no address.
+    public function test_a_tag_only_reply_to_address_is_rejected_as_invalid()
+    {
+        $response = $this->rest('POST', 'settings/email', ['from_name' => 'Events', 'from_email' => 'events@example.test', 'reply_to_email' => '<abc>']);
+
+        $this->assertSame(['email' => 'The reply-to email must be a valid email address.'], $response['data']['reply_to_email']);
+    }
+
     public function test_an_empty_from_address_gets_one_error()
     {
         $response = $this->rest('POST', 'settings/email', ['from_name' => 'Events', 'from_email' => '']);

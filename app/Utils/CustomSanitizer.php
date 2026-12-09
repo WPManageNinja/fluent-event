@@ -8,14 +8,20 @@ class CustomSanitizer extends Sanitizer
 {
     // sanitize_email() and the email rule's is_email() both throw on a list, a 500 that names the file
     // and line under WP_DEBUG; empty, it fails as a missing email.
-    // An invalid address comes back as plain text, not emptied, so the email rule says it's invalid instead of missing.
     public static function sanitizeEmail($arg)
     {
         if (!is_scalar($arg)) {
             return '';
         }
 
-        return sanitize_email($arg) ?: sanitize_text_field((string) $arg);
+        $email = sanitize_email($arg);
+
+        if ($email !== '' || trim((string) $arg) === '') {
+            return $email;
+        }
+
+        // Kept non-empty (text cleaning can empty "<abc>" too) so the email rule calls it invalid, not missing; never stored.
+        return sanitize_text_field((string) $arg) ?: 'invalid';
     }
 
     // Never printed as is: only the HTML rendered from it reaches a page, after kses.
