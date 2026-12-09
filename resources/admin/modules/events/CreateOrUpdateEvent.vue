@@ -499,8 +499,6 @@
     import StartDisplayPreview from '@/components/StartDisplayPreview.vue';
     import Skeleton from '@/components/Skeleton.vue';
 
-    const config = window.fluentEventAdmin;
-
     // Built once per page load: ~420 zones each need their own Intl formatter.
     let timezoneOptions = null;
 
@@ -620,9 +618,6 @@
                 }));
             },
             defaultTimezone() {
-                const timezone = config?.timezone || '';
-                if (this.isValidTimezone(timezone)) return timezone;
-
                 return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
             },
             calendarColor() {
@@ -722,16 +717,6 @@
             syncEndDate() {
                 if (dayjs(this.event.end_date).isBefore(this.event.start_date)) {
                     this.event.end_date = this.event.start_date;
-                }
-            },
-            isValidTimezone(timezone) {
-                if (!timezone) return false;
-
-                try {
-                    new Intl.DateTimeFormat('en-US', { timeZone: timezone });
-                    return true;
-                } catch {
-                    return false;
                 }
             },
             offsetOf(timezone) {
