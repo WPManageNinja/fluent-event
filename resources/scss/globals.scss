@@ -18,7 +18,12 @@
     }
 
     #wpfooter {
-        z-index: 1
+        z-index: 1;
+
+        // Core pins it to #wpwrap's bottom, which on phones sits right under the admin bar, over the app's header.
+        @media screen and (max-width: 782px) {
+            display: none;
+        }
     }
 
     &,
