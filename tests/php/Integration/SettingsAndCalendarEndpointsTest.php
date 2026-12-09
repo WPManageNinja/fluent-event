@@ -171,6 +171,16 @@ class SettingsAndCalendarEndpointsTest extends IntegrationTestCase
         $this->assertSame(422, $this->rest('POST', 'settings/email', ['from_name' => 'Events', 'from_email' => 'not-an-email'])['status']);
     }
 
+    // A kept "0" is falsy, which `nullable` and a truthy check would have read as no address at all.
+    public function test_a_zero_address_is_rejected_as_invalid()
+    {
+        $from = $this->rest('POST', 'settings/email', ['from_name' => 'Events', 'from_email' => '0']);
+        $replyTo = $this->rest('POST', 'settings/email', ['from_name' => 'Events', 'from_email' => 'events@example.test', 'reply_to_email' => '0']);
+
+        $this->assertSame(['email' => 'The from email must be a valid email address.'], $from['data']['from_email']);
+        $this->assertSame(['email' => 'The reply-to email must be a valid email address.'], $replyTo['data']['reply_to_email']);
+    }
+
     public function test_an_empty_from_address_gets_one_error()
     {
         $response = $this->rest('POST', 'settings/email', ['from_name' => 'Events', 'from_email' => '']);
