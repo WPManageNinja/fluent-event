@@ -1915,9 +1915,44 @@
         flex-wrap: wrap;
         gap: var(--fe-space-2, 8px);
         margin-bottom: var(--fe-space-4, 16px);
+
+        // Phones: search and filter on one row, period and view switches on the next.
+        @media screen and (max-width: 782px) {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto auto;
+            grid-template-areas:
+                "search search filter"
+                "period views views";
+
+            .fe-events-view__search {
+                grid-area: search;
+                margin-right: 0;
+            }
+
+            .fe-action-popover__trigger {
+                grid-area: filter;
+            }
+
+            .fe-switch {
+                grid-area: period;
+                justify-self: start;
+            }
+
+            .fe-switch.fe-switch--compact {
+                grid-area: views;
+                justify-self: end;
+            }
+        }
+
+        @media screen and (max-width: 480px) {
+            .fe-switch .fe-switch__option {
+                padding: 0 var(--fe-space-2, 8px);
+            }
+        }
     }
 
     &__search {
+        flex: 1 1 160px;
         max-width: 300px;
         margin-right: auto;
 
