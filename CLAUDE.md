@@ -134,3 +134,9 @@ Fixed. Don't reinvent them per file.
 - **Commit and push only when the current message says so.** Approval never carries over
   from an earlier turn. Workflow in
   [commit-push-pr](.claude/skills/commit-push-pr/SKILL.md).
+
+## 7. Code Comments
+
+- Do not add inline comments that restate what the code does or describe the edit history (e.g., "updated", "fixed", "now uses").
+- Only add a comment when explaining a non-obvious *why* or a constraint that isn't clear from the code, types, or tests.
+- Remove unused or leftover comments in lines you touch.
