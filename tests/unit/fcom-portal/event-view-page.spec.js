@@ -403,14 +403,15 @@ describe('EventViewPage', () => {
             expect(router.push).not.toHaveBeenCalled();
         });
 
-        it('only goes back, with no fixed page, on a direct visit too', async () => {
+        // Opened from an email or a new tab: history.back() would leave the portal.
+        it("goes to the space's Events tab on a direct visit", async () => {
             const { wrapper, router } = await page(meetup());
             window.history.replaceState(null, '');
 
             await wrapper.find('.fe-event-view__back').trigger('click');
 
-            expect(router.back).toHaveBeenCalled();
-            expect(router.push).not.toHaveBeenCalled();
+            expect(router.back).not.toHaveBeenCalled();
+            expect(router.push).toHaveBeenCalledWith({ name: 'fe_space_events', params: { space: 'design' } });
         });
     });
 
