@@ -10,7 +10,7 @@
                 :label="$t('Switch between month, week and day view')"
             />
 
-            <el-button-group>
+            <el-button-group class="fe-events-grid__nav">
                 <el-button
                     :aria-label="$t('Previous')"
                     :title="$t('Previous')"
@@ -19,7 +19,7 @@
                     <el-icon><ArrowLeft /></el-icon>
                 </el-button>
 
-                <el-button @click="moveToday">{{ $t('Today') }}</el-button>
+                <el-button class="fe-events-grid__today" @click="moveToday">{{ $t('Today') }}</el-button>
 
                 <el-button
                     :aria-label="$t('Next')"
