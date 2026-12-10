@@ -2,9 +2,9 @@
 Contributors: techjewel, wpmanageninja
 Tags: events, event calendar, rsvp, event registration, fluentcommunity
 Requires at least: 6.9
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -17,7 +17,7 @@ FluentEvent adds events to your WordPress site. You create events in the WordPre
 = Events =
 
 * **Calendars** — group your events in calendars.
-* **In person, online or hybrid** — add a venue and an address, an online meeting link, or both.
+* **In person, online or hybrid** — pick a saved venue or add a new one, an online meeting link, or both. Edit a venue once and every event using it shows the change.
 * **Cover image, date, time and time zone** for each event.
 * **Times in each visitor's time zone** — lists, calendars and event pages show times in the visitor's own time zone. When it differs from the event's, the event page also shows the event's local time.
 * **Clone an event** — start a new event from a copy of an existing one.
@@ -150,6 +150,27 @@ The event page and the registration confirmation show an "Add to Google Calendar
 The other "Add to calendar" option downloads an .ics file that the site creates. It sends no data to any service.
 
 == Changelog ==
+
+= 1.4.0 (Date: Dec 10, 2026) =
+- Introduced: Reusable Venues With a Venues Page in the Admin
+- Added: Venue Picker in the Admin Event Form and Community Portal
+- Added: Saved Venue Details on Public Event Pages
+- Improved: Community Events Follow FluentCommunity's Post Visibility
+- Improved: Admin Screens on Tablet and Mobile
+- Improved: RSVP Wording in the Hidden Meeting Link Note
+- Security: Sanitized Space Calendar Titles From FluentCommunity
+- Fixed: Event Times Ignoring the Site Language and Week Start
+- Fixed: Meeting Link Shown to Admins Who Have Not Registered
+- Fixed: New Events Defaulting to the Site Timezone
+- Fixed: Email Validation Messages in Guest Forms and Email Settings
+- Fixed: Escape Key and Status Radios in the Events Filter
+- Fixed: Admin Footer and Event Form Dates Cut Off on Mobile
+- Fixed: Guest Trends Chart Clipping Its Last Date
+- Fixed: Portal Back and Update Buttons Leaving the Portal
+- Fixed: Keyboard Focus in the Public Registration Form
+- Fixed: Registration Confirmation Date Layout
+- Fixed: Portal Assets Not Loading in FluentCommunity's Admin App
+- Fixed: Event Post Moves and Failed Deletes Skipping FluentCommunity Rules
 
 = 1.3.0 (Date: Dec 4, 2026) =
 - Added: Hybrid Events With Both a Venue and an Online URL
