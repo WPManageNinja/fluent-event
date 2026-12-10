@@ -2,10 +2,12 @@
 
 namespace FluentEvent\App\Services;
 
+use FluentEvent\App\CPT\EventPost;
 use FluentEvent\App\CPT\VenueTaxonomy;
+use FluentEvent\App\Models\Event;
+use FluentEvent\Facade\DB;
 use FluentEvent\Framework\Support\Arr;
 use FluentEvent\Framework\Foundation\Exceptions\HttpException;
-use FluentEvent\Facade\DB;
 
 /**
  * Venues are `fevent_venue` terms: the name is the term name, the rest is term meta.
@@ -44,6 +46,19 @@ class VenueService
             'per_page'     => $perPage,
             'current_page' => $page,
         ];
+    }
+
+    // Every venue, A to Z, for the event form's picker.
+    public static function options()
+    {
+        $terms = get_terms([
+            'taxonomy'   => VenueTaxonomy::TAXONOMY,
+            'hide_empty' => false,
+            'orderby'    => 'name',
+            'order'      => 'ASC',
+        ]);
+
+        return array_map([static::class, 'format'], is_wp_error($terms) ? [] : $terms);
     }
 
     public static function format(\WP_Term $term)
@@ -108,9 +123,129 @@ class VenueService
         });
     }
 
+    // A deleted venue's events keep its details as their own, so they don't go blank.
     public static function delete(\WP_Term $venue)
     {
-        wp_delete_term($venue->term_id, VenueTaxonomy::TAXONOMY);
+        $postIds = get_objects_in_term($venue->term_id, VenueTaxonomy::TAXONOMY);
+        $fields = self::eventFields($venue);
+
+        DB::transaction(function () use ($venue, $postIds, $fields) {
+            if (!is_wp_error($postIds) && $postIds) {
+                foreach (Event::query()->whereIn('post_id', $postIds)->get() as $event) {
+                    $event->meta = array_merge((array) $event->meta, $fields);
+                    $event->save();
+                }
+            }
+
+            wp_delete_term($venue->term_id, VenueTaxonomy::TAXONOMY);
+        });
+    }
+
+    // The venue as an event's place: the same keys a venue-less event keeps in its meta.
+    public static function eventFields(\WP_Term $venue)
+    {
+        $venue = self::format($venue);
+
+        return ['venue' => $venue['name']] + Arr::only($venue, self::FIELDS);
+    }
+
+    public static function createFromEvent(array $data)
+    {
+        return self::create(['name' => Arr::get($data, 'venue')] + Arr::only($data, self::FIELDS));
+    }
+
+    // Undoes a New Venue whose event failed to save, so a retry isn't refused as a duplicate name.
+    public static function discard($venue)
+    {
+        if ($venue) {
+            wp_delete_term($venue->term_id, VenueTaxonomy::TAXONOMY);
+        }
+    }
+
+    // Throws inside the caller's transaction, so the event's own details aren't cleared without a link.
+    public static function linkEvent($postId, $venueId)
+    {
+        $result = wp_set_object_terms($postId, $venueId ? [(int) $venueId] : [], VenueTaxonomy::TAXONOMY);
+
+        // A venue deleted since validation is skipped by WordPress, which then returns no term rather than an error.
+        if (is_wp_error($result) || ($venueId && !$result)) {
+            throw new HttpException(422, esc_html__('This venue no longer exists. Please choose another one.', 'fluent-event'), 'venue_link_failed');
+        }
+    }
+
+    // Reads the term cache, which primeEvents() fills for a list. Not get_the_terms(): it loads each post first.
+    public static function eventVenueId($postId)
+    {
+        $terms = get_object_term_cache($postId, VenueTaxonomy::TAXONOMY);
+
+        if ($terms === false) {
+            update_object_term_cache([$postId], EventPost::POST_TYPE);
+            $terms = get_object_term_cache($postId, VenueTaxonomy::TAXONOMY);
+        }
+
+        return is_array($terms) && $terms ? (int) $terms[0]->term_id : null;
+    }
+
+    // One query for the links and one for the venues' meta, instead of two per event.
+    public static function primeEvents($events)
+    {
+        $postIds = array_filter(array_map(function ($event) {
+            return (int) $event->post_id;
+        }, (array) $events));
+
+        if (!$postIds) {
+            return;
+        }
+
+        update_object_term_cache($postIds, EventPost::POST_TYPE);
+
+        $termIds = [];
+
+        foreach ($postIds as $postId) {
+            $venueId = self::eventVenueId($postId);
+
+            if ($venueId) {
+                $termIds[] = $venueId;
+            }
+        }
+
+        if ($termIds) {
+            update_termmeta_cache(array_unique($termIds));
+        }
+    }
+
+    /**
+     * Where an event happens, whatever stores it: a linked venue is read live; an event without one
+     * (from before venues, or whose venue was deleted) uses the details in its own meta.
+     *
+     * @param Event $event
+     * @return array{type: string, online_url: string, venue_id: int|null, venue: string, address: string,
+     *               city: string, zip_code: string, country: string, map_url: string, full_address: string}
+     */
+    public static function eventLocation($event)
+    {
+        $meta = array_merge(Event::defaultMeta(), (array) $event->meta);
+        $type = $event->venue_type;
+        $place = ['venue' => ''] + array_fill_keys(self::FIELDS, '');
+        $venueId = null;
+
+        if (in_array($type, Event::OFFLINE_VENUE_TYPES, true)) {
+            $venueId = empty($event->post_id) ? null : self::eventVenueId($event->post_id);
+            $venue = $venueId ? self::find($venueId) : null;
+
+            if ($venue) {
+                $place = self::eventFields($venue);
+            } else {
+                $venueId = null;
+                $place = Arr::only($meta, array_keys($place));
+            }
+        }
+
+        return [
+            'type'         => $type,
+            'online_url'   => in_array($type, Event::ONLINE_VENUE_TYPES, true) ? (string) $meta['online_meeting_url'] : '',
+            'venue_id'     => $venueId,
+        ] + $place + ['full_address' => self::fullAddress($place)];
     }
 
     protected static function saveFields($termId, $data)

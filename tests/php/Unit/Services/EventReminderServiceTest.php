@@ -104,6 +104,19 @@ class EventReminderServiceTest extends TestCase
         $this->assertStringNotContainsString('meet.example.com', $body);
     }
 
+    public function test_a_reminder_gives_the_full_address_and_the_map_link()
+    {
+        $event = $this->event([
+            'venue_type' => 'offline',
+            'meta'       => ['venue' => 'Hall A', 'address' => '12 Road', 'city' => 'Leeds', 'zip_code' => 'LS1', 'country' => 'UK', 'map_url' => 'https://maps.example.com/a'],
+        ]);
+
+        $body = $this->callProtected(EventReminderService::class, 'buildBody', [$event, (object) ['name' => 'Rafi'], '%1$s']);
+
+        $this->assertStringContainsString('<p>Attend in person: Hall A, 12 Road, Leeds LS1, UK</p>', $body);
+        $this->assertStringContainsString('<a href="https://maps.example.com/a">View map</a>', $body);
+    }
+
     public function test_a_reminder_for_a_hybrid_event_gives_both_the_link_and_the_venue()
     {
         $event = $this->event([
