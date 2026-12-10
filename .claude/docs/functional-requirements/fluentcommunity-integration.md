@@ -172,7 +172,7 @@ slug; `fluent_event/community/route_paths` can still move any single route:
 - **Ended:** the event page says Ended once, in its status; the RSVP slot is dropped on an ended
   event (any entry type), and the guest count stays.
 - **Meeting link:** an online `rsvp` or `open` event shows it to its registered guests (`going` or
-  `checked_in`) and to site administrators; an online `none` event
+  `checked_in`), admins included (no override); an online `none` event
   shows it to everyone who can see the post.
   An offline event never exposes one.
 - **Registration:**

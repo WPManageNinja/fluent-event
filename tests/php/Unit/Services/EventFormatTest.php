@@ -8,7 +8,7 @@ use FluentEvent\Tests\TestCase;
 /**
  * What the community portal and the public event page show a viewer about an event.
  * The meeting-link rule is the one that leaks if it slips: only a `none` event shows
- * it to every viewer; RSVP and open keep it for their guests and staff (CLAUDE.md, entry modes).
+ * it to every viewer; RSVP and open keep it for their guests, admins included (CLAUDE.md, entry modes).
  */
 class EventFormatTest extends TestCase
 {
@@ -35,9 +35,9 @@ class EventFormatTest extends TestCase
         ], $overrides);
     }
 
-    private function format($event, $seats = 0, $myStatus = null, $isStaff = false, $canEdit = false)
+    private function format($event, $seats = 0, $myStatus = null, $canEdit = false)
     {
-        return EventService::formatEvent($event, $seats, $myStatus, $isStaff, $canEdit);
+        return EventService::formatEvent($event, $seats, $myStatus, $canEdit);
     }
 
     public function test_an_rsvp_link_is_hidden_from_a_member_who_has_not_registered()
@@ -66,9 +66,10 @@ class EventFormatTest extends TestCase
         return ['going' => ['going'], 'checked in' => ['checked_in']];
     }
 
-    public function test_an_rsvp_link_is_shown_to_staff()
+    // An admin's link follows their own answer, as every member's does; the portal reply after an RSVP builds it that way too.
+    public function test_an_rsvp_link_is_hidden_from_an_admin_who_has_not_registered()
     {
-        $this->assertSame('https://meet.example.com/launch', $this->format($this->event(), 0, null, true)['online_meeting_url']);
+        $this->assertSame('', $this->format($this->event(), 0, null, true)['online_meeting_url']);
     }
 
     public function test_a_no_entry_event_shows_its_link_to_every_viewer()
@@ -79,13 +80,12 @@ class EventFormatTest extends TestCase
         $this->assertFalse($formatted['registration_open'], 'A no-entry event takes no registrations');
     }
 
-    public function test_an_open_event_keeps_its_link_for_guests_and_staff()
+    public function test_an_open_event_keeps_its_link_for_its_guests()
     {
         $open = $this->event([], ['entry_type' => 'open']);
 
         $this->assertSame('', $this->format($open)['online_meeting_url']);
         $this->assertSame('https://meet.example.com/launch', $this->format($open, 1, 'going')['online_meeting_url']);
-        $this->assertSame('https://meet.example.com/launch', $this->format($open, 0, null, true)['online_meeting_url']);
     }
 
     public function test_an_offline_event_never_exposes_a_stale_meeting_link()
@@ -108,8 +108,8 @@ class EventFormatTest extends TestCase
     public function test_staff_follow_the_events_guest_count_setting_too()
     {
         // The event's "Show guest count" switch decides for everyone; staff get no override.
-        $this->assertNull($this->format($this->event([], ['show_guest_count' => 'no']), 5, null, true, true)['guest_count']);
-        $this->assertSame(5, $this->format($this->event(), 5, null, true, true)['guest_count']);
+        $this->assertNull($this->format($this->event([], ['show_guest_count' => 'no']), 5, null, true)['guest_count']);
+        $this->assertSame(5, $this->format($this->event(), 5, null, true)['guest_count']);
     }
 
     public function test_registration_closes_once_the_event_has_ended()
@@ -127,7 +127,7 @@ class EventFormatTest extends TestCase
     public function test_only_an_editor_gets_the_edit_link()
     {
         $this->assertSame('', $this->format($this->event())['edit_url']);
-        $this->assertStringContainsString('#/events/12/edit', $this->format($this->event(), 0, null, false, true)['edit_url']);
+        $this->assertStringContainsString('#/events/12/edit', $this->format($this->event(), 0, null, true)['edit_url']);
     }
 
     public function test_missing_meta_keys_fall_back_to_defaults()

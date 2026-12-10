@@ -586,7 +586,7 @@ class FrontEndHandler
     {
         $calendar = $event->calendar;
         $seats = EventService::seatCounts([$event->id]);
-        $formatted = EventService::formatEvent($event, $seats[(int) $event->id] ?? 0, RegistrationService::memberStatus($event), false, false);
+        $formatted = EventService::formatEvent($event, $seats[(int) $event->id] ?? 0, RegistrationService::memberStatus($event), false);
         $isOnline = $event->venue_type === 'online';
 
         return [
