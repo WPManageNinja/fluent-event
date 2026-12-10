@@ -137,11 +137,12 @@
 
                     <p v-if="error" class="fe-event-view__error" role="alert">{{ error }}</p>
 
-                    <div v-if="event.venue || event.address" class="fe-event-view__place">
+                    <div v-if="event.venue || location" class="fe-event-view__place">
                         <el-icon class="fe-event-view__place-icon" aria-hidden="true"><MapLocation/></el-icon>
                         <div class="fe-event-view__place-text">
                             <span v-if="event.venue" class="fe-event-view__venue">{{ event.venue }}</span>
-                            <span v-if="event.address" class="fe-event-view__address">{{ event.address }}</span>
+                            <span v-if="location" class="fe-event-view__address">{{ location }}</span>
+                            <a v-if="mapLink" class="fe-event-view__map" :href="mapLink" target="_blank" rel="noopener noreferrer">{{ $t('Open map') }}</a>
                         </div>
                     </div>
 
@@ -317,12 +318,18 @@ export default {
         canAddToCalendar() {
             return this.phase !== 'ended' && (this.event.entry_type === 'none' || isSeated(this.event));
         },
+        location() {
+            return this.event.full_address || '';
+        },
+        mapLink() {
+            return /^https?:\/\//i.test(this.event.map_url || '') ? this.event.map_url : '';
+        },
         place() {
             if (this.isOnline) {
                 return this.meetingLink || window.location.href;
             }
 
-            return [this.event.venue, this.event.address, this.meetingLink].filter(Boolean).join(', ');
+            return [this.event.venue, this.location, this.meetingLink].filter(Boolean).join(', ');
         },
         // Plain text for calendar apps; block tags become line breaks so words don't run together.
         summary() {

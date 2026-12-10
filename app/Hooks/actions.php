@@ -33,7 +33,7 @@ if (class_exists(\FluentEvent\Database\Migrations\LegacyPrefixMigrator::class)) 
 }
 
 /**
- * Registers the fevent_event post type. Classification taxonomies come later.
+ * Registers the fevent_event post type and its fevent_venue taxonomy.
  */
 $app->addAction('init', 'CPTHandler@registerPostTypes');
 

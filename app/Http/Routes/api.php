@@ -7,6 +7,7 @@ use FluentEvent\App\Http\Controllers\GuestController;
 use FluentEvent\App\Http\Controllers\UserController;
 use FluentEvent\App\Http\Controllers\ReportController;
 use FluentEvent\App\Http\Controllers\CalendarController;
+use FluentEvent\App\Http\Controllers\VenueController;
 use FluentEvent\App\Http\Controllers\SettingsController;
 use FluentEvent\App\Http\Controllers\CommunityEventController;
 use FluentEvent\App\Http\Controllers\PortalEventController;
@@ -41,6 +42,14 @@ $router->prefix('calendars')->withDefaultPolicy()->group(function ($router) {
     $router->post('/', [CalendarController::class, 'createCalendar']);
     $router->patch('/{id}', [CalendarController::class, 'updateCalendar'])->int('id');
     $router->delete('/{id}', [CalendarController::class, 'deleteCalendar'])->int('id');
+});
+
+$router->prefix('venues')->withDefaultPolicy()->group(function ($router) {
+    $router->get('/', [VenueController::class, 'getVenues']);
+    $router->get('/options', [VenueController::class, 'getVenueOptions']);
+    $router->post('/', [VenueController::class, 'createVenue']);
+    $router->patch('/{id}', [VenueController::class, 'updateVenue'])->int('id');
+    $router->delete('/{id}', [VenueController::class, 'deleteVenue'])->int('id');
 });
 
 $router->prefix('reports')->withDefaultPolicy()->group(function ($router) {
