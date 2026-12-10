@@ -104,6 +104,7 @@ return [
             'Save a venue once, then pick it for any in-person event.' => __('Save a venue once, then pick it for any in-person event.', 'fluent-event'),
             'Saved Venue' => __('Saved Venue', 'fluent-event'),
             'Search venues' => __('Search venues', 'fluent-event'),
+            'Select Venue' => __('Select Venue', 'fluent-event'),
             'Street and number' => __('Street and number', 'fluent-event'),
             'The block inserter with the FluentEvent Single Event block selected' => __('The block inserter with the FluentEvent Single Event block selected', 'fluent-event'),
             'Anyone with this link can open the event page.' => __('Anyone with this link can open the event page.', 'fluent-event'),
