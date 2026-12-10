@@ -4,6 +4,7 @@ namespace FluentEvent\App\Services;
 
 use FluentEvent\App\CPT\EventPost;
 use FluentEvent\App\CPT\VenueTaxonomy;
+use FluentEvent\App\Http\Requests\EventRequest;
 use FluentEvent\App\Models\Event;
 use FluentEvent\Facade\DB;
 use FluentEvent\Framework\Support\Arr;
@@ -149,9 +150,17 @@ class VenueService
         return ['venue' => $venue['name']] + Arr::only($venue, self::FIELDS);
     }
 
-    public static function createFromEvent(array $data)
+    // "New Venue" creates a saved venue and links the event to it. Returns the venue, or null.
+    public static function createFromEvent(array &$data)
     {
-        return self::create(['name' => Arr::get($data, 'venue')] + Arr::only($data, self::FIELDS));
+        if (!EventRequest::wantsNewVenue($data)) {
+            return null;
+        }
+
+        $venue = self::create(['name' => Arr::get($data, 'venue')] + Arr::only($data, self::FIELDS));
+        $data['venue_id'] = $venue->term_id;
+
+        return $venue;
     }
 
     // Undoes a New Venue whose event failed to save, so a retry isn't refused as a duplicate name.

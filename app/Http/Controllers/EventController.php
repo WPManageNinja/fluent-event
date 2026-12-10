@@ -127,7 +127,7 @@ class EventController extends Controller
         $this->validate($data, EventRequest::rules($data), EventRequest::messages());
         EventRequest::validateDateWindow($data);
         EventRequest::validateVenue($data, $request->get('map_url', ''));
-        $venue = $this->saveNewVenue($data);
+        $venue = VenueService::createFromEvent($data);
 
         try {
             $event = EventService::createEvent(EventRequest::format($data));
@@ -172,7 +172,7 @@ class EventController extends Controller
         $this->validate($data, EventRequest::rules($data), EventRequest::messages());
         EventRequest::validateDateWindow($data);
         EventRequest::validateVenue($data, $request->get('map_url', ''));
-        $venue = $this->saveNewVenue($data);
+        $venue = VenueService::createFromEvent($data);
 
         $data     = EventRequest::format($data, $event->meta);
         $timezone = DateTimeHelper::getValidatedTimeZone(Arr::get($data, 'timezone'));
@@ -240,18 +240,5 @@ class EventController extends Controller
         return [
             'message' => __('Event has been successfully deleted', 'fluent-event')
         ];
-    }
-
-    // "New Venue" creates a saved venue and links the event to it. Returns the venue, or null.
-    protected function saveNewVenue(&$data)
-    {
-        if (!EventRequest::wantsNewVenue($data)) {
-            return null;
-        }
-
-        $venue = VenueService::createFromEvent($data);
-        $data['venue_id'] = $venue->term_id;
-
-        return $venue;
     }
 }
