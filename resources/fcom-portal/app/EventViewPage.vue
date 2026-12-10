@@ -174,7 +174,7 @@
 
 <script>
 import { ArrowLeft, Calendar, Clock, MapLocation, Ticket, VideoCamera } from '../element';
-import { communityApi, dayjs, eventsApi, dateFormat, eventPhase, googleCalendarLink, guestCountLabel, hasEventActions, hasSpotsLeft, isSeated, saveIcs, setPageTitle, spotsLeftLabel, timeFormat } from '../utils';
+import { communityApi, dayjs, eventsApi, dateFormat, hasPortalHistory, eventPhase, googleCalendarLink, guestCountLabel, hasEventActions, hasSpotsLeft, isSeated, saveIcs, setPageTitle, spotsLeftLabel, timeFormat } from '../utils';
 import { browserClock, browserZone, lastDay } from '@/utils/date';
 import { padPart, startCountdown } from '@/utils/countdown';
 import { APPLE, GOOGLE } from '../icons';
@@ -406,7 +406,12 @@ export default {
             }
         },
         goBack() {
-            this.router.back();
+            if (hasPortalHistory()) {
+                this.router.back();
+                return;
+            }
+
+            this.router.push(this.spaceSlug ? { name: 'fe_space_events', params: { space: this.spaceSlug } } : { name: 'fe_events' });
         },
     },
 };
