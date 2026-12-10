@@ -90,6 +90,7 @@ class PortalHandler
             'New Venue' => __('New Venue', 'fluent-event'),
             'Open map' => __('Open map', 'fluent-event'),
             'Saved Venue' => __('Saved Venue', 'fluent-event'),
+            'Select Venue' => __('Select Venue', 'fluent-event'),
             'Street and number' => __('Street and number', 'fluent-event'),
             'title'        => __('Events', 'fluent-event'),
             'is_system'    => 'yes',
