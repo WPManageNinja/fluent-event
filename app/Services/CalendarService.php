@@ -67,7 +67,7 @@ class CalendarService
     public static function createForSpace($spaceId, $title, $slug)
     {
         return Calendar::create([
-            'title'  => $title,
+            'title'  => sanitize_text_field((string) $title),
             'slug'   => self::uniqueSlug($slug ?: $title),
             'status' => 'private',
             'meta'   => array_merge(Calendar::defaultMeta(), [
