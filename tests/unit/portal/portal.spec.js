@@ -660,6 +660,12 @@ describe('localizeTimes', () => {
             .toBe('Oct 20 – Oct 22, 2026');
     });
 
+    it('splits the confirmation into its clock and its zone, dating each end of a multi-day span', () => {
+        const attrs = 'data-start="2026-10-20 21:00:00" data-end="2026-10-21 01:00:00"';
+        expect(render(`<span data-fe-time="clock-range" ${attrs}></span>`).textContent).toBe('Oct 20, 9:00 PM – Oct 21, 1:00 AM');
+        expect(render(`<span data-fe-time="zone" ${attrs}></span>`).textContent).toBe(`(${Intl.DateTimeFormat().resolvedOptions().timeZone})`);
+    });
+
     it("leads the side card with the viewer's clock and shows the event's own line only when it differs", () => {
         const chip = render('<span data-fe-time="day" data-start="2026-10-19 21:00:00" data-end="2026-10-19 22:00:00">20</span>');
         expect(chip.textContent).toBe('19');
