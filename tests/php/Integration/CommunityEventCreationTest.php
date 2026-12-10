@@ -470,6 +470,18 @@ class CommunityEventCreationTest extends IntegrationTestCase
         $this->assertSame((int) $event->id, CommunityEvents::eventIdOf($feed), 'The post let go of its event.');
     }
 
+    public function test_the_space_calendar_title_is_sanitized_like_every_other_calendar_write()
+    {
+        $spaceId = $this->createSpace();
+        $this->wpdb->update($this->table('fcom_spaces'), ['title' => '<b>Book</b> club<script>x()</script>'], ['id' => $spaceId]);
+        $request = $this->postRequest();
+
+        $feed = $this->savePost($this->validate(['space_id' => $spaceId], $request));
+        do_action('fluent_community/feed/just_created_type_event', $feed, $request);
+
+        $this->assertSame('Book club', CalendarService::findBySpace($spaceId)->title);
+    }
+
     public function test_moving_an_event_into_a_private_space_calendar_moves_its_post_like_fcom_does()
     {
         $request = $this->postRequest();
