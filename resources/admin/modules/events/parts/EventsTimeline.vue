@@ -32,6 +32,7 @@
 <script type="text/javascript">
     import Pagination from '@/components/Pagination.vue';
     import EventCard from './EventCard.vue';
+    import { browserClock } from '@/utils/date';
 
     export default {
         name: 'EventsTimeline',
@@ -58,8 +59,8 @@
             rows() {
                 return this.events.map(event => ({
                     event,
-                    date: this.$formatDate(event.start_at_site),
-                    weekday: this.$formatDate(event.start_at_site, 'dddd'),
+                    date: this.$formatDate(browserClock(event.start_at)),
+                    weekday: this.$formatDate(browserClock(event.start_at), 'dddd'),
                 }));
             },
         },

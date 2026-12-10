@@ -194,12 +194,11 @@
 import { Calendar, Grid, MapLocation, MoreFilled, Search, Tickets, UserFilled, VideoCamera } from '../element';
 import SegmentedSwitch from '@/components/SegmentedSwitch.vue';
 import Storage from '@/utils/Storage';
-import { eventsApi, errorMessage, eventMonth, eventDay, eventPhase, guestCountLabel, portalVars, hasEventActions, eventStart, setPageTitle } from '../utils';
+import { browserClock, browserZone } from '@/utils/date';
+import { dayjs, eventsApi, errorMessage, eventMonth, eventDay, eventPhase, guestCountLabel, portalVars, hasEventActions, eventStart, setPageTitle } from '../utils';
 import EventActions from '../EventActions';
 import EventMenu from '../EventMenu';
 import EventsCalendar from './EventsCalendar.vue';
-
-const dayjs = (value) => window.dayjs(value);
 
 export default {
     name: 'EventsPage',
@@ -311,10 +310,10 @@ export default {
         countLabel: guestCountLabel,
         startDate: eventStart,
         timelineDate(event) {
-            return dayjs(event.start_at_site).format('MMM D, YYYY');
+            return dayjs(browserClock(event.start_at)).format('MMM D, YYYY');
         },
         weekday(event) {
-            return dayjs(event.start_at_site).format('dddd');
+            return dayjs(browserClock(event.start_at)).format('dddd');
         },
         hasActions: hasEventActions,
         reload() {
@@ -340,10 +339,11 @@ export default {
                 per_page: 20,
             };
 
-            // The whole visible grid; the server reads these as site days, the clock the grid places by.
+            // The whole visible grid, in the viewer's days, the clock the grid places by.
             if (this.view === 'calendar') {
                 const month = dayjs(this.calendarDate);
 
+                params.timezone = browserZone();
                 params.from = month.startOf('month').startOf('week').format('YYYY-MM-DD');
                 params.to = month.endOf('month').endOf('week').format('YYYY-MM-DD');
                 params.paginate = false;

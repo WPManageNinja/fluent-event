@@ -26,6 +26,9 @@ class GuestController extends Controller
             ->orderBy($orderBy, $orderType)
             ->paginate(GuestRequest::perPage($request), GuestRequest::COLUMNS);
 
+        // One query for every member's user + meta, else each guest's `avatar` loads its own.
+        cache_users(array_filter($guests->getCollection()->pluck('user_id')->all()));
+
         return [
             'guests' => $guests,
             'counts' => $this->guestCounts($event->id, $search)
@@ -188,6 +191,8 @@ class GuestController extends Controller
                 }
             }
         }
+
+        cache_users(array_filter($changed->pluck('user_id')->all()));
 
         return [
             /* translators: %d is the number of guests whose status changed */

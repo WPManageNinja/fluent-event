@@ -111,6 +111,7 @@ unspecified, still confirm before Step 3 rather than pushing unprompted.
 - `git diff --stat <base>...HEAD`
 - `git log --oneline <base>..HEAD`
 - Inspect changed files as needed to extract intent and testing details.
+- For each behaviour claim the PR body will make ("X becomes Y", "refuses Z", "does not change W"), read the code that decides it, including fallbacks, filters and type checks, and note the configurations where it differs (site settings, filters, input types). State the claim only as broadly as that code supports; name the exceptions or narrow the wording.
 
 ### Step 6 — Fill PR template
 
@@ -162,7 +163,7 @@ Resolve template path in order:
 Verify before creating the PR:
 - Opening section clearly answers *why* this PR is needed.
 - Optional sections present only when meaningful.
-- All statements are evidence-backed.
+- All statements are evidence-backed. A behaviour claim is backed by the code path that decides it, not only by one test or one site run.
 - No fluff, no bloat, no redundant details.
 - Commit subject AND PR title in **Title Case**, with a `readme.txt`-style prefix where one fits.
 - If user supplied a ticket reference, it appears in BOTH the commit body trailer AND the PR body. Never invented.

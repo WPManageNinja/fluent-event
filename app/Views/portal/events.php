@@ -45,7 +45,7 @@ $fluentEventEntry = function ( array $entry, $class, $style = '' ) {
     $style .= $entry['color'] ? '--fe-event-color: ' . $entry['color'] . ';' : '';
     ?>
     <a class="<?php echo esc_attr( $class ); ?>" href="<?php echo esc_url( $entry['url'] ); ?>" title="<?php echo esc_attr( $entry['title'] ); ?>"<?php echo $style ? ' style="' . esc_attr( $style ) . '"' : ''; ?>>
-        <span class="<?php echo esc_attr( $class ); ?>-time">
+        <span class="<?php echo esc_attr( $class ); ?>-time"<?php if ( 1 === $entry['day_index'] ) : ?> data-fe-time="time" data-start="<?php echo esc_attr( $entry['start_at'] ); ?>"<?php endif; ?>>
             <?php
             /* translators: %d: the day number within a multi-day event */
             echo esc_html( $entry['day_index'] > 1 ? sprintf( __( 'Day %d', 'fluent-event' ), $entry['day_index'] ) : $entry['time'] );
@@ -336,8 +336,8 @@ $fluentEventEmpty = [
                 <?php foreach ( $rows as $fluentEventRow ) : ?>
                     <li class="fe-timeline__item">
                         <span class="fe-timeline__stamp">
-                            <span class="fe-timeline__date"><?php echo esc_html( $fluentEventRow['date'] ); ?></span>
-                            <span class="fe-timeline__weekday"><?php echo esc_html( $fluentEventRow['weekday'] ); ?></span>
+                            <span class="fe-timeline__date" data-fe-time="date" data-start="<?php echo esc_attr( $fluentEventRow['start_at'] ); ?>" data-end="<?php echo esc_attr( $fluentEventRow['end_at'] ); ?>"><?php echo esc_html( $fluentEventRow['date'] ); ?></span>
+                            <span class="fe-timeline__weekday" data-fe-time="weekday" data-start="<?php echo esc_attr( $fluentEventRow['start_at'] ); ?>" data-end="<?php echo esc_attr( $fluentEventRow['end_at'] ); ?>"><?php echo esc_html( $fluentEventRow['weekday'] ); ?></span>
                         </span>
 
                         <div class="fe-event-tile fe-event-tile--row">
@@ -348,7 +348,7 @@ $fluentEventEmpty = [
                                         <?php echo esc_html( $fluentEventRow['calendar'] ); ?>
                                     </span>
                                 <?php endif; ?>
-                                <span class="fe-event-tile__time"><?php echo esc_html( $fluentEventRow['time_range'] ); ?></span>
+                                <span class="fe-event-tile__time" data-fe-time="time-range" data-start="<?php echo esc_attr( $fluentEventRow['start_at'] ); ?>" data-end="<?php echo esc_attr( $fluentEventRow['end_at'] ); ?>"><?php echo esc_html( $fluentEventRow['time_range'] ); ?></span>
                                 <h3 class="fe-event-tile__title"><a class="fe-event-tile__link" href="<?php echo esc_url( $fluentEventRow['url'] ); ?>"><?php echo esc_html( $fluentEventRow['title'] ); ?></a></h3>
                                 <span class="fe-event-tile__location">
                                     <?php echo $fluentEventRow['is_online'] ? Icon::VIDEO : Icon::MAP_PIN; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG constants ?>
@@ -383,8 +383,8 @@ $fluentEventEmpty = [
                                     <?php echo esc_html( $fluentEventRow['calendar'] ); ?>
                                 </span>
                             <?php endif; ?>
-                            <span class="fe-event-tile__date"><?php echo esc_html( $fluentEventRow['date'] ); ?></span>
-                            <span class="fe-event-tile__time"><?php echo esc_html( $fluentEventRow['time_range'] ); ?></span>
+                            <span class="fe-event-tile__date" data-fe-time="date" data-start="<?php echo esc_attr( $fluentEventRow['start_at'] ); ?>" data-end="<?php echo esc_attr( $fluentEventRow['end_at'] ); ?>"><?php echo esc_html( $fluentEventRow['date'] ); ?></span>
+                            <span class="fe-event-tile__time" data-fe-time="time-range" data-start="<?php echo esc_attr( $fluentEventRow['start_at'] ); ?>" data-end="<?php echo esc_attr( $fluentEventRow['end_at'] ); ?>"><?php echo esc_html( $fluentEventRow['time_range'] ); ?></span>
                             <h3 class="fe-event-tile__title"><a class="fe-event-tile__link" href="<?php echo esc_url( $fluentEventRow['url'] ); ?>"><?php echo esc_html( $fluentEventRow['title'] ); ?></a></h3>
                             <span class="fe-event-tile__location">
                                 <?php echo $fluentEventRow['is_online'] ? Icon::VIDEO : Icon::MAP_PIN; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG constants ?>
@@ -394,6 +394,16 @@ $fluentEventEmpty = [
                     </li>
                 <?php endforeach; ?>
             </ul>
+        <?php endif; ?>
+
+        <?php if ( 'calendar' === $view ) : ?>
+            <?php // portal.js reloads the list in place when this isn't the visitor's own timezone, as on a first visit. ?>
+            <p class="fe-calendar-zone" data-fe-zone="<?php echo esc_attr( $grid['zone'] ); ?>">
+                <?php
+                /* translators: %s: timezone name, e.g. "Asia/Dhaka" */
+                echo esc_html( sprintf( __( 'All times are shown in %s timezone', 'fluent-event' ), $grid['zone'] ) );
+                ?>
+            </p>
         <?php endif; ?>
 
         <?php if ( 'calendar' !== $view && $last_page > 1 ) : ?>

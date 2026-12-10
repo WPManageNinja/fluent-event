@@ -7,6 +7,7 @@ use FluentCommunity\App\Services\Helper as FcomHelper;
 use FluentEvent\App\Models\Event;
 use FluentEvent\App\Services\Icon;
 use FluentEvent\App\Services\Settings;
+use FluentEvent\App\Utils\DateTimeHelper;
 use FluentEvent\App\Utils\Enqueuer\Enqueue;
 use FluentEvent\Framework\Support\Arr;
 
@@ -49,7 +50,7 @@ class PortalHandler
     public function register()
     {
         add_action('fluent_community/before_js_loaded', [$this, 'printVars']);
-        add_filter('fluent_community/module_scripts', [$this, 'addModuleScript']);
+        add_filter('fluent_community/module_scripts', [$this, 'addModuleScript'], 10, 2);
         add_filter('fluent_community/portal_data_vars', [$this, 'addStylesheet'], 20);
         add_filter('fluent_community/default_main_menu_items', [$this, 'addMenuItem']);
         add_filter('fluent_community/mobile_menu', [$this, 'addMobileMenuItem']);
@@ -143,8 +144,13 @@ class PortalHandler
     }
 
     // fcom places it after its start.js and before its app, so the routes are in place before the router is built.
-    public function addModuleScript($scripts)
+    // fcom's admin app runs the same filter, and its router has no use for the portal routes.
+    public function addModuleScript($scripts, $runtime = 'portal')
     {
+        if ($runtime !== 'portal') {
+            return $scripts;
+        }
+
         $script = Enqueue::url('fcom-portal/fcom-portal.js');
 
         if ($script) {
@@ -154,8 +160,13 @@ class PortalHandler
         return $scripts;
     }
 
+    // fcom's admin app reuses the portal data vars; it sets module_runtime before this runs (priority 20).
     public function addStylesheet($vars)
     {
+        if (Arr::get($vars, 'module_runtime', 'portal') !== 'portal') {
+            return $vars;
+        }
+
         $style = Enqueue::url('fcom-portal/fcom-portal.scss');
 
         if ($style) {
@@ -188,6 +199,8 @@ class PortalHandler
             'disable_view_switch' => $settings['disable_event_view_switch'] === 'yes',
             'timezone'            => wp_timezone_string(),
             'start_of_week'       => (int) get_option('start_of_week', 0),
+            // Event times in the site language; fcom's own date names leave AM/PM in English.
+            'date_names'          => DateTimeHelper::dayjsNames(),
             'venue_max_length'    => Event::venueMaxLength(),
             'route_paths'         => $this->routePaths(),
             // The Events menu item's label while it is on, for the search palette's Jump to; empty when off.
@@ -233,6 +246,8 @@ class PortalHandler
             'Add to calendar' => __('Add to calendar', 'fluent-event'),
             'Address' => __('Address', 'fluent-event'),
             'All' => __('All', 'fluent-event'),
+            /* translators: %s: timezone name, e.g. "Asia/Dhaka" */
+            'All times are shown in %s timezone' => __('All times are shown in %s timezone', 'fluent-event'),
             'All Events' => __('All Events', 'fluent-event'),
             'An online or hybrid event needs an online URL.' => __('An online or hybrid event needs an online URL.', 'fluent-event'),
             'Apple / Outlook' => __('Apple / Outlook', 'fluent-event'),
@@ -274,6 +289,7 @@ class PortalHandler
             'Entry Type' => __('Entry Type', 'fluent-event'),
             'Error' => __('Error', 'fluent-event'),
             'Event cover image' => __('Event cover image', 'fluent-event'),
+            'Event local time:' => __('Event local time:', 'fluent-event'),
             'Event Name' => __('Event Name', 'fluent-event'),
             'Event title is required.' => __('Event title is required.', 'fluent-event'),
             'Events' => __('Events', 'fluent-event'),

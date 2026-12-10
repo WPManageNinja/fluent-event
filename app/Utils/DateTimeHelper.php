@@ -97,6 +97,24 @@ class DateTimeHelper
         return $result;
     }
 
+    // The site language's date names, the ones wp_date() prints, for the browser to write times in.
+    public static function dayjsNames()
+    {
+        global $wp_locale;
+
+        $january = '1 ' . $wp_locale->month['01'];
+
+        return [
+            'months'         => array_values($wp_locale->month),
+            // Set only where WordPress declines a month after its day ("j F"), as Polish "1 stycznia".
+            'monthsGenitive' => wp_maybe_decline_date($january, 'j F') !== $january ? array_values($wp_locale->month_genitive) : null,
+            'monthsShort'    => array_values($wp_locale->month_abbrev),
+            'weekdays'       => array_values($wp_locale->weekday),
+            'weekdaysShort'  => array_values($wp_locale->weekday_abbrev),
+            'meridiem'       => $wp_locale->meridiem,
+        ];
+    }
+
     public static function getValidatedTimeZone($timezone)
     {
         try {

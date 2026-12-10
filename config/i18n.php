@@ -110,6 +110,8 @@ return [
             'Address' => __('Address', 'fluent-event'),
             'Advanced' => __('Advanced', 'fluent-event'),
             'All' => __('All', 'fluent-event'),
+            /* translators: %s: timezone name, e.g. "Asia/Dhaka" */
+            'All times are shown in %s timezone' => __('All times are shown in %s timezone', 'fluent-event'),
             'All Events Page' => __('All Events Page', 'fluent-event'),
             'Amber' => __('Amber', 'fluent-event'),
             'An event needs a calendar to live in, and there are none yet.' => __('An event needs a calendar to live in, and there are none yet.', 'fluent-event'),
@@ -314,6 +316,7 @@ return [
             'Error' => __('Error', 'fluent-event'),
             'Event cover image' => __('Event cover image', 'fluent-event'),
             'Event Details' => __('Event Details', 'fluent-event'),
+            'Event local time:' => __('Event local time:', 'fluent-event'),
             'Event Name' => __('Event Name', 'fluent-event'),
             'Events' => __('Events', 'fluent-event'),
             'Events live inside a calendar. Pick one, say when it happens, and publish.' => __('Events live inside a calendar. Pick one, say when it happens, and publish.', 'fluent-event'),

@@ -1,5 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { errorMessage, submitForm, chooseStatus, showEvents, fitChips, startCountdowns } from '../../../resources/portal/portal';
+import { errorMessage, submitForm, chooseStatus, showEvents, fitChips, startCountdowns, localizeTimes } from '../../../resources/portal/portal';
+
+// showEvents() names the viewer's timezone in every URL it fetches.
+const withZone = (url) => `${url}&fevent_tz=${encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}`;
 
 const respond = (body, status = 200) => new Response(JSON.stringify(body), { status });
 
@@ -232,11 +235,24 @@ describe('calendar chips', () => {
 
         await showEvents('https://site.test/calendars/?calendar=meetups');
 
-        expect(fetch.mock.calls[0][0]).toBe('https://site.test/calendars/?calendar=meetups');
+        expect(fetch.mock.calls[0][0]).toBe(withZone('https://site.test/calendars/?calendar=meetups'));
         expect(document.querySelector('.events').textContent).toBe('Meetup events');
         expect(document.title).toBe('Meetups – Site');
         expect(push).toHaveBeenCalledWith(null, '', 'https://site.test/calendars/?calendar=meetups');
         expect(document.activeElement.textContent).toBe('Meetups');
+    });
+
+    // A page cache keyed by URL would otherwise hand back the list drawn in whoever's zone filled it.
+    it('names the viewer\'s timezone in the URL it fetches, but not in the address bar', async () => {
+        vi.spyOn(Intl, 'DateTimeFormat').mockReturnValue({ resolvedOptions: () => ({ timeZone: 'Asia/Dhaka' }) });
+        fetch.mockResolvedValue(new Response(`<html><body>${list('meetups', 'Meetup events')}</body></html>`));
+        const push = vi.spyOn(history, 'pushState').mockImplementation(() => {});
+
+        await showEvents('https://site.test/calendars/?view=calendar&date=2026-12-10');
+
+        expect(new URL(fetch.mock.calls[0][0]).searchParams.get('fevent_tz')).toBe('Asia/Dhaka');
+        expect(push).toHaveBeenCalledWith(null, '', 'https://site.test/calendars/?view=calendar&date=2026-12-10');
+        Intl.DateTimeFormat.mockRestore();
     });
 
     it('falls back to a normal load when the answer has no list, so a 404 still shows', async () => {
@@ -291,7 +307,7 @@ describe('calendar chips', () => {
         const plain = new MouseEvent('click', { bubbles: true, cancelable: true });
         chip.dispatchEvent(plain);
         expect(plain.defaultPrevented).toBe(true);
-        expect(fetch.mock.calls[0][0]).toBe('https://site.test/calendars/?calendar=meetups');
+        expect(fetch.mock.calls[0][0]).toBe(withZone('https://site.test/calendars/?calendar=meetups'));
     });
 });
 
@@ -339,7 +355,7 @@ describe('calendar navigation', () => {
         await vi.waitFor(() => expect(document.querySelector('h2').textContent).toBe('April 2027'));
 
         expect(click.defaultPrevented).toBe(true);
-        expect(fetch.mock.calls[0][0]).toBe('https://site.test/events/?view=calendar&date=2027-04-01');
+        expect(fetch.mock.calls[0][0]).toBe(withZone('https://site.test/events/?view=calendar&date=2027-04-01'));
         expect(history.pushState).toHaveBeenCalledWith(null, '', 'https://site.test/events/?view=calendar&date=2027-04-01');
         expect(document.querySelector('[data-fe-chip]').getAttribute('aria-current')).toBe('page');
         expect(document.activeElement.dataset.feNav).toBe('next');
@@ -352,7 +368,7 @@ describe('calendar navigation', () => {
 
         expect(document.querySelector('h2').textContent).toBe('March 2027');
         expect(document.querySelector('[data-fe-results] .fe-skeleton')).not.toBeNull();
-        expect(fetch.mock.calls[0][0]).toBe('https://site.test/events/?view=calendar');
+        expect(fetch.mock.calls[0][0]).toBe(withZone('https://site.test/events/?view=calendar'));
     });
 });
 
@@ -560,5 +576,68 @@ describe('countdown to the start', () => {
 
         expect(document.querySelector('.fe-live-badge')).toBeNull();
         expect(document.querySelector('.fe-event-page__status--ended').textContent).toBe('Ended');
+    });
+});
+
+// The tests' browser runs on UTC; the server printed the site's clock.
+describe('localizeTimes', () => {
+    beforeEach(() => {
+        window.fluentEventTimes = { date_format: 'MMM D, YYYY', time_format: 'h:mm A' };
+    });
+
+    const render = (html) => {
+        document.body.innerHTML = html;
+        localizeTimes();
+        return document.body.firstElementChild;
+    };
+
+    it("rewrites a list's labels in the viewer's clock, dating an end on another day", () => {
+        expect(render('<span data-fe-time="time-range" data-start="2026-10-20 21:00:00" data-end="2026-10-20 22:00:00">3:00 AM</span>').textContent)
+            .toBe('9:00 PM – 10:00 PM');
+        expect(render('<span data-fe-time="time-range" data-start="2026-10-20 21:00:00" data-end="2026-10-21 01:00:00"></span>').textContent)
+            .toBe('9:00 PM – Oct 21, 2026 1:00 AM');
+        expect(render('<span data-fe-time="date-range" data-start="2026-10-20 21:00:00" data-end="2026-10-23 00:00:00"></span>').textContent)
+            .toBe('Oct 20 – Oct 22, 2026');
+    });
+
+    it("leads the side card with the viewer's clock and shows the event's own line only when it differs", () => {
+        const chip = render('<span data-fe-time="day" data-start="2026-10-19 21:00:00" data-end="2026-10-19 22:00:00">20</span>');
+        expect(chip.textContent).toBe('19');
+
+        const own = 'data-local-start="2026-10-20 03:00:00" data-local-end="2026-10-20 04:00:00" hidden>Oct 20, 3:00 AM – 4:00 AM (Asia/Dhaka)</span>';
+        const differs = render(`<span data-fe-time="own" data-start="2026-10-19 21:00:00" data-end="2026-10-19 22:00:00" ${own}`);
+        expect(differs.hidden).toBe(false);
+        expect(differs.textContent).toBe('Oct 20, 3:00 AM – 4:00 AM (Asia/Dhaka)');
+
+        const same = render('<span data-fe-time="own" data-start="2026-10-19 21:00:00" data-end="2026-10-19 22:00:00" data-local-start="2026-10-19 21:00:00" data-local-end="2026-10-19 22:00:00" hidden>x</span>');
+        expect(same.hidden).toBe(true);
+    });
+
+    it("writes the site language's month names and AM/PM, as the server printed them", () => {
+        window.fluentEventTimes.date_names = {
+            months: ['يناير', 'فبراير', 'مارس', 'أبريل', 'ماي', 'يونيو', 'يوليوز', 'غشت', 'شتنبر', 'أكتوبر', 'نونبر', 'دجنبر'],
+            monthsShort: ['ينا', 'فبر', 'مار', 'أبر', 'ماي', 'يون', 'يول', 'غشت', 'شتن', 'أكت', 'نون', 'دجن'],
+            weekdays: ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
+            weekdaysShort: ['أحد', 'إثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'],
+            meridiem: { am: 'ص', pm: 'م', AM: 'صباحًا', PM: 'مساءً' },
+        };
+
+        expect(render('<span data-fe-time="time-range" data-start="2026-10-20 09:00:00" data-end="2026-10-20 21:00:00"></span>').textContent)
+            .toBe('9:00 صباحًا – 9:00 مساءً');
+        expect(render('<span data-fe-time="month" data-start="2026-10-20 09:00:00"></span>').textContent).toBe('أكت');
+
+        window.fluentEventTimes.date_format = 'MMMM Do, YYYY';
+        expect(render('<span data-fe-time="date" data-start="2026-10-20 09:00:00"></span>').textContent).toBe('أكتوبر 20th, 2026');
+    });
+
+    it('declines a month written after its day where the site language does, as wp_date() does', () => {
+        const months = ['styczeń', 'luty', 'marzec', 'kwiecień', 'maj', 'czerwiec', 'lipiec', 'sierpień', 'wrzesień', 'październik', 'listopad', 'grudzień'];
+        const monthsGenitive = ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'];
+        window.fluentEventTimes = { date_format: 'D MMMM YYYY', time_format: 'H:mm', date_names: { months, monthsGenitive, meridiem: {} } };
+
+        expect(render('<span data-fe-time="date" data-start="2026-10-20 09:00:00"></span>').textContent).toBe('20 października 2026');
+
+        window.fluentEventTimes.date_format = 'MMMM YYYY';
+        expect(render('<span data-fe-time="date" data-start="2026-10-20 09:00:00"></span>').textContent).toBe('październik 2026');
     });
 });

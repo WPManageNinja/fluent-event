@@ -106,7 +106,7 @@
 
 <script type="text/javascript">
     import { Calendar, EditPen, MapLocation, TopRight, User, VideoCamera } from '@element-plus/icons-vue';
-    import { daySpan } from '@/utils/date';
+    import { browserClock, daySpan } from '@/utils/date';
 
     export default {
         name: 'EventCard',
@@ -137,19 +137,25 @@
             isOnline() {
                 return this.event.venue_type === 'online';
             },
+            start() {
+                return browserClock(this.event.start_at);
+            },
+            end() {
+                return browserClock(this.event.end_at);
+            },
             date() {
-                return this.$formatDate(this.event.start_at_site);
+                return this.$formatDate(this.start);
             },
             timeRange() {
-                const start = this.$formatTime(this.event.start_at_site);
-                const end = this.event.end_at_site
-                    ? this.$formatTime(this.event.end_at_site)
+                const start = this.$formatTime(this.start);
+                const end = this.end
+                    ? this.$formatTime(this.end)
                     : '';
 
                 return end && end !== start ? `${start} – ${end}` : start;
             },
             dayCount() {
-                const span = daySpan(this.event.start_at_site, this.event.end_at_site);
+                const span = daySpan(this.start, this.end);
 
                 return span > 1 ? span : 0;
             },
