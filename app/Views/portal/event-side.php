@@ -296,7 +296,7 @@ $fluentEventAction = $join_waitlist ? __( 'Join waitlist', 'fluent-event' ) : __
                 <span><?php esc_html_e( 'Join online', 'fluent-event' ); ?></span>
             </a>
         <?php elseif ( $event['has_meeting_url'] && $registration && ! $join_waitlist && 'waitlisted' !== $fluentEventStatus ) : ?>
-            <p class="fe-event-page__note"><?php esc_html_e( 'Please register for the event to see the online URL.', 'fluent-event' ); ?></p>
+            <p class="fe-event-page__note"><?php 'rsvp' === $event['entry_type'] ? esc_html_e( 'Please RSVP Going to see the online URL.', 'fluent-event' ) : esc_html_e( 'Please register for the event to see the online URL.', 'fluent-event' ); ?></p>
         <?php endif; ?>
     <?php endif; ?>
 

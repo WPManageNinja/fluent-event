@@ -60,6 +60,9 @@ async function request(base, method, route, data) {
     return json;
 }
 
+// Opened straight from a link (email, new tab, another site) there is no portal page behind it: history.back() would leave.
+export const hasPortalHistory = () => !!window.history.state?.back;
+
 export const eventsApi = {
     get: (route, data) => request(portalVars().rest_url, 'GET', route, data),
     post: (route, data) => request(portalVars().rest_url, 'POST', route, data),

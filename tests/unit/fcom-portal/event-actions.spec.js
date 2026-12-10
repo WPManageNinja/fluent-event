@@ -200,6 +200,24 @@ describe('EventActions', () => {
         expect(wrapper.emitted('done')).toHaveLength(1);
     });
 
+    it('hands focus to the badge that replaced the Register button once the dialog closes', async () => {
+        window.fluentEventFcomPortal.is_logged_in = false;
+        let closeDialog;
+        ElMessageBox.alert.mockReturnValueOnce(new Promise((resolve) => { closeDialog = resolve; }));
+        wrapper = actions(rsvp({ entry_type: 'open', register_nonce: 'n0nce' }));
+
+        await wrapper.find('button').trigger('click');
+        await wrapper.find('#fe-guest-name-5').setValue('Rafi');
+        await wrapper.find('#fe-guest-email-5').setValue('rafi@example.test');
+        await wrapper.find('form').trigger('submit');
+        await flushPromises();
+        await wrapper.setProps({ event: rsvp({ entry_type: 'open', my_status: 'going' }) });
+        closeDialog();
+        await flushPromises();
+
+        expect(document.activeElement).toBe(wrapper.find('.fe-event-actions__badge').element);
+    });
+
     it("warns a visitor whose email is already registered, and changes nothing", async () => {
         window.fluentEventFcomPortal.is_logged_in = false;
         fetch.mockResolvedValueOnce(new Response(JSON.stringify({ message: 'This email is already registered for this event.', status: null, refusal: 'already_registered' })));

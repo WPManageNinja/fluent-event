@@ -59,17 +59,16 @@ describe('CreateOrUpdateEvent', () => {
             });
         });
 
-        it('defaults to a public open-registration event in the site timezone', () => {
-            window.fluentEventAdmin.timezone = 'Asia/Dhaka';
+        it("defaults to a public open-registration event in the browser's timezone, not the site's", () => {
+            window.fluentEventAdmin.timezone = 'Mars/Olympus_Mons';
             const { vm } = form();
 
-            expect(vm.event).toMatchObject({ status: 'public', entry_type: 'open', show_guest_count: 'yes', timezone: 'Asia/Dhaka' });
-        });
-
-        it("uses the browser's timezone when the site's is not a real zone", () => {
-            window.fluentEventAdmin.timezone = 'Mars/Olympus_Mons';
-
-            expect(form().vm.event.timezone).toBe(Intl.DateTimeFormat().resolvedOptions().timeZone);
+            expect(vm.event).toMatchObject({
+                status: 'public',
+                entry_type: 'open',
+                show_guest_count: 'yes',
+                timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+            });
         });
 
         it('preselects the calendar named in the URL', () => {

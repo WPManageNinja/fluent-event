@@ -166,7 +166,7 @@ class PortalEventController extends Controller
         // A member's card shows their own row, read back by account. A visitor has none: a registration's card is
         // drawn as going, a refusal's as before.
         $myStatus = is_user_logged_in() ? RegistrationService::memberStatus($event) : $status;
-        $formatted = EventService::formatEvent($event, $seats[(int) $event->id] ?? 0, $myStatus, false, false);
+        $formatted = EventService::formatEvent($event, $seats[(int) $event->id] ?? 0, $myStatus, false);
 
         if ($refusal) {
             $message = RegistrationService::refusalMessage($refusal);
