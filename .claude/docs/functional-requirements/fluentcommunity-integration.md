@@ -172,7 +172,7 @@ slug; `fluent_event/community/route_paths` can still move any single route:
 - **Ended:** the event page says Ended once, in its status; the RSVP slot is dropped on an ended
   event (any entry type), and the guest count stays.
 - **Meeting link:** an online `rsvp` or `open` event shows it to its registered guests (`going` or
-  `checked_in`) and to site administrators; an online `none` event
+  `checked_in`), admins included (no override); an online `none` event
   shows it to everyone who can see the post.
   An offline event never exposes one.
 - **Registration:**
@@ -186,8 +186,10 @@ slug; `fluent_event/community/route_paths` can still move any single route:
   - Saying *going* again keeps a checked-in guest checked in.
 - **Visibility:** lists show published posts in discussion spaces the viewer can see (joined +
   public; public only for logged-out visitors on a publicly accessible portal), plus community-wide
-  posts for anyone who can see the portal (not in a space's own list). Registration also
-  accepts an unlisted post the viewer can open. Draft events and events with no post are not found.
+  posts for anyone who can see the portal (not in a space's own list). As in fcom, an author also
+  sees their own post in a space they are not (or no longer) in, while the space exists. The event
+  page and registration open every event the list shows (pinned by a test), and also an unlisted
+  post the viewer can open. Draft events and events with no post are not found.
   As in fcom, a post whose author's community profile isn't active (blocked, pending or
   deactivated) hides its event until the profile is active again. The admin still lists all of them.
 - **Email:** a confirmation when a member becomes *going* and a cancellation when they move from
@@ -210,9 +212,11 @@ slug; `fluent_event/community/route_paths` can still move any single route:
   (`tests/php/Integration/CommunityEndpointsTest.php`, `tests/php/Unit/Modules/CommunityEventFormatTest.php`);
   hook wiring and ordering (`tests/php/Unit/Hooks/HookRegistrationTest.php`); portal routes, card
   and composer filters (`tests/unit/fcom-portal/`); `SpaceHandler` — space edits leave the calendar
-  alone, space deletion parks it (`tests/php/Integration/CommunityEventCreationTest.php`).
-- **Not yet covered:** the `FeedHandler` post lifecycle and list visibility for
-  private and secret spaces. Until they are, this document is the only record of that behaviour.
+  alone, space deletion parks it (`tests/php/Integration/CommunityEventCreationTest.php`); list,
+  search and event-page visibility per space privacy and viewer, kept in step
+  (`tests/php/Integration/CommunityVisibilityTest.php`).
+- **Not yet covered:** the `FeedHandler` post lifecycle. Until it is, this document is the only
+  record of that behaviour.
 
 ## Out of scope
 

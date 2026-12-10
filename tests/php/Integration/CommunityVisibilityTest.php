@@ -288,6 +288,41 @@ class CommunityVisibilityTest extends IntegrationTestCase
         }
     }
 
+    // The list (SQL scopes in whereVisible) and the event page + RSVP (canViewFeed) are two rules; this pins them together.
+    public function test_every_event_the_list_or_search_shows_a_viewer_also_opens_for_them()
+    {
+        $this->spaceEvent(null, 'community-wide');
+        $this->spaceEvent($this->spaces['public'], 'unlisted', ['status' => 'unlisted']);
+        $this->spaceEvent($this->spaces['public'], 'blocked-author', [], 'blocked');
+
+        $privateAuthor = (int) FcomFeed::query()->find(CommunityEvents::feedIdOf($this->events['private']))->user_id;
+        $communityAdmin = $this->createUser('subscriber');
+        FcomUser::query()->find($communityAdmin)->updateCustomMeta('_user_community_roles', ['admin']);
+
+        $viewers = [
+            'member'           => function () { $this->actAs($this->member); },
+            'member of none'   => function () { $this->actAs($this->createUser('subscriber')); },
+            'private author'   => function () use ($privateAuthor) { $this->actAs($privateAuthor); },
+            'community admin'  => function () use ($communityAdmin) { $this->actAs($communityAdmin); },
+            'logged-out guest' => function () {
+                $this->setPortalAccess('public');
+                $this->actAs(0);
+            },
+        ];
+
+        foreach ($viewers as $viewer => $become) {
+            $become();
+            $shown = array_unique(array_merge($this->listedEventIds(), $this->searchedEventIds()));
+
+            $this->assertNotEmpty($shown, "The {$viewer} should see some events.");
+
+            foreach ($shown as $eventId) {
+                list($event) = CommunityEvents::visibleEvent($eventId);
+                $this->assertNotNull($event, "Event {$eventId} is listed for the {$viewer} but its page and RSVP refuse them.");
+            }
+        }
+    }
+
     public function test_the_event_page_finds_a_community_wide_event_only_without_a_space_in_its_url()
     {
         $global = $this->spaceEvent(null, 'community-wide');

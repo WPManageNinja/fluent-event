@@ -267,7 +267,7 @@ class CommunityEventController extends Controller
     private static function answered(Event $event, $status, $message)
     {
         $seats = EventService::seatCounts([$event->id]);
-        $formatted = EventService::formatEvent($event, $seats[(int) $event->id] ?? 0, $status, false, false);
+        $formatted = EventService::formatEvent($event, $seats[(int) $event->id] ?? 0, $status, false);
 
         return array_merge(
             ['message' => $message, 'status' => $status],

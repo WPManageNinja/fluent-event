@@ -237,13 +237,24 @@ describe('CreateOrUpdateEventPage', () => {
         expect(vm.event.cover_url).toBe('');
     });
 
-    it('goes back to wherever the page was opened from', async () => {
+    it('goes back to wherever the page was opened from in the portal', async () => {
         const { vm, props } = await createPage();
+        window.history.replaceState({ back: '/events' }, '');
 
         vm.goBack();
 
         expect(props.router.back).toHaveBeenCalled();
         expect(props.router.push).not.toHaveBeenCalled();
+    });
+
+    it('goes to the Events page when opened directly', async () => {
+        const { vm, props } = await createPage();
+        window.history.replaceState(null, '');
+
+        vm.goBack();
+
+        expect(props.router.back).not.toHaveBeenCalled();
+        expect(props.router.push).toHaveBeenCalledWith({ name: 'fe_events' });
     });
 
     describe('editing', () => {
@@ -354,6 +365,7 @@ describe('CreateOrUpdateEventPage', () => {
 
         it('saves through PATCH with the calendar and status it loaded, and goes back', async () => {
             const { vm, props } = await mountEdit(undefined, { getDescription: () => '**Bring** a torch and boots' });
+            window.history.replaceState({ back: '/space/design/events/night-walk' }, '');
             vm.event.title = 'Night walk II';
             fetch.mockResolvedValueOnce(json({ message: 'Event has been successfully updated' }));
 
