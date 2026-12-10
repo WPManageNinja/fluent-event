@@ -1,5 +1,5 @@
 <template>
-    <el-form-item :label="$t('Venue')" label-position="top" :for="id" required>
+    <el-form-item :label="$t('Select Venue')" label-position="top" :for="id" required>
         <el-select
             :id="id"
             :model-value="selected ? modelValue : null"
