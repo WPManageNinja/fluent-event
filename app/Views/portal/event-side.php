@@ -28,6 +28,7 @@
 defined('ABSPATH') || exit;
 
 use FluentEvent\App\Models\Event;
+use FluentEvent\App\Utils\DateTimeHelper;
 use FluentEvent\App\Services\Icon;
 
 $fluentEventId = (int) $event['id'];
@@ -354,7 +355,11 @@ $fluentEventAction = $join_waitlist ? __( 'Join waitlist', 'fluent-event' ) : __
                     <span class="fe-register-success__event-title"><?php echo esc_html( $event['title'] ); ?></span>
                     <span class="fe-register-success__meta">
                         <?php echo Icon::CLOCK; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG constant ?>
-                        <span data-fe-time="date-range" data-start="<?php echo esc_attr( $event['start_at'] ); ?>" data-end="<?php echo esc_attr( $event['end_at'] ); ?>"><?php echo esc_html( $date_label ); ?></span> · <span data-fe-time="zoned-time-range" data-start="<?php echo esc_attr( $event['start_at'] ); ?>" data-end="<?php echo esc_attr( $event['end_at'] ); ?>"><?php echo esc_html( $time_label ); ?></span>
+                        <span class="fe-register-success__when">
+                            <span data-fe-time="date-range" data-start="<?php echo esc_attr( $event['start_at'] ); ?>" data-end="<?php echo esc_attr( $event['end_at'] ); ?>"><?php echo esc_html( $date_label ); ?></span>
+                            <span data-fe-time="clock-range" data-start="<?php echo esc_attr( $event['start_at'] ); ?>" data-end="<?php echo esc_attr( $event['end_at'] ); ?>"><?php echo esc_html( DateTimeHelper::timeRange( $event['start_at_local'], $event['end_at_local'], '' ) ); ?></span>
+                            <span data-fe-time="zone" data-start="<?php echo esc_attr( $event['start_at'] ); ?>" data-end="<?php echo esc_attr( $event['end_at'] ); ?>">(<?php echo esc_html( $event['timezone'] ); ?>)</span>
+                        </span>
                     </span>
                     <span class="fe-register-success__meta">
                         <?php echo $is_online ? Icon::VIDEO : Icon::MAP_PIN; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG constants ?>

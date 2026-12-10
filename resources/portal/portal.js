@@ -23,6 +23,11 @@ export function localizeTimes(root = document) {
         const until = dayjs(end);
         const oneDay = start.slice(0, 10) === lastDay(start, end);
         const zone = browserZone();
+        const clockRange = () => {
+            const format = oneDay ? timeFormat : `MMM D, ${timeFormat}`;
+
+            return `${from.format(format)} – ${until.format(format)}`;
+        };
 
         // The event's own clock keeps the server's text, shown only where the viewer's reads differently.
         if (element.dataset.feTime === 'own') {
@@ -38,11 +43,9 @@ export function localizeTimes(root = document) {
             time: () => from.format(timeFormat),
             'time-range': () => `${from.format(timeFormat)} – ${until.format(oneDay ? timeFormat : `${dateFormat} ${timeFormat}`)}`,
             'date-range': () => (oneDay ? from.format(dateFormat) : `${from.format('MMM D')} – ${dayjs(lastDay(start, end)).format('MMM D, YYYY')}`),
-            'zoned-time-range': () => {
-                const format = oneDay ? timeFormat : `MMM D, ${timeFormat}`;
-
-                return `${from.format(format)} – ${until.format(format)} (${zone})`;
-            },
+            'clock-range': () => clockRange(),
+            'zoned-time-range': () => `${clockRange()} (${zone})`,
+            zone: () => `(${zone})`,
         }[element.dataset.feTime]();
     });
 }
