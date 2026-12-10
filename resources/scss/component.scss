@@ -1605,11 +1605,11 @@
         margin-bottom: var(--fe-space-3, 12px);
 
         @media screen and (max-width: 991px) {
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(2, 1fr);
         }
 
-        @media screen and (max-width: 768px) {
-            grid-template-columns: repeat(2, 1fr);
+        @media screen and (max-width: 600px) {
+            grid-template-columns: minmax(0, 1fr);
         }
     }
 
@@ -1694,11 +1694,11 @@
         margin-bottom: var(--fe-space-3, 12px);
 
         @media screen and (max-width: 991px) {
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(2, 1fr);
         }
 
-        @media screen and (max-width: 768px) {
-            grid-template-columns: repeat(2, 1fr);
+        @media screen and (max-width: 600px) {
+            grid-template-columns: minmax(0, 1fr);
         }
     }
 
@@ -1915,9 +1915,44 @@
         flex-wrap: wrap;
         gap: var(--fe-space-2, 8px);
         margin-bottom: var(--fe-space-4, 16px);
+
+        // Phones: search and filter on one row, period and view switches on the next.
+        @media screen and (max-width: 782px) {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto auto;
+            grid-template-areas:
+                "search search filter"
+                "period views views";
+
+            .fe-events-view__search {
+                grid-area: search;
+                margin-right: 0;
+            }
+
+            .fe-action-popover__trigger {
+                grid-area: filter;
+            }
+
+            .fe-switch {
+                grid-area: period;
+                justify-self: start;
+            }
+
+            .fe-switch.fe-switch--compact {
+                grid-area: views;
+                justify-self: end;
+            }
+        }
+
+        @media screen and (max-width: 480px) {
+            .fe-switch .fe-switch__option {
+                padding: 0 var(--fe-space-2, 8px);
+            }
+        }
     }
 
     &__search {
+        flex: 1 1 160px;
         max-width: 300px;
         margin-right: auto;
 
@@ -1935,7 +1970,8 @@
         }
     }
 
-    &__filter {
+    // Element Plus loads after us and centres .el-radio-group; repeat its class to win.
+    &__filter.el-radio-group {
         display: flex;
         flex-direction: column;
         align-items: flex-start;
@@ -2088,7 +2124,7 @@
             grid-template-columns: repeat(2, minmax(0, 1fr));
         }
 
-        @media screen and (max-width: 768px) {
+        @media screen and (max-width: 600px) {
             grid-template-columns: minmax(0, 1fr);
         }
     }
@@ -2130,6 +2166,36 @@
         flex-wrap: wrap;
         gap: var(--fe-space-3, 12px);
         margin-bottom: var(--fe-space-4, 16px);
+
+        @media screen and (max-width: 767px) {
+            flex-wrap: nowrap;
+            gap: var(--fe-space-2, 8px);
+
+            .fe-events-grid__month {
+                flex: 1 1 auto;
+                min-width: 0;
+                overflow: hidden;
+                white-space: nowrap;
+                text-overflow: ellipsis;
+            }
+
+            .fe-switch.fe-switch--compact .fe-switch__option {
+                padding: 0 var(--fe-space-2, 8px);
+            }
+
+            .fe-events-grid__today {
+                display: none;
+            }
+        }
+
+        // Phones: the title takes the top row; the view switch and arrows share the row below.
+        @media screen and (max-width: 480px) {
+            flex-wrap: wrap;
+
+            .fe-events-grid__month {
+                flex-basis: 100%;
+            }
+        }
     }
 
     &__month {
