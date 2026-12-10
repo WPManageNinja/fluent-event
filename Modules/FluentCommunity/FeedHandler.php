@@ -112,11 +112,7 @@ class FeedHandler
             $input = $this->eventInput($requestData);
             $input['calendar_id'] = $this->calendarFor($feed->space_id)->id;
 
-            // "New Venue" creates a saved venue, and the event links to it.
-            if (EventRequest::wantsNewVenue($input)) {
-                $venue = VenueService::createFromEvent($input);
-                $input['venue_id'] = $venue->term_id;
-            }
+            $venue = VenueService::createFromEvent($input);
 
             $data = EventRequest::format($input);
 
