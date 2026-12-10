@@ -10,7 +10,18 @@ class CustomSanitizer extends Sanitizer
     // and line under WP_DEBUG; empty, it fails as a missing email.
     public static function sanitizeEmail($arg)
     {
-        return is_scalar($arg) ? sanitize_email($arg) : '';
+        if (!is_scalar($arg)) {
+            return '';
+        }
+
+        $email = sanitize_email($arg);
+
+        if ($email !== '' || trim((string) $arg) === '') {
+            return $email;
+        }
+
+        // Kept non-empty (text cleaning can empty "<abc>" too) so the email rule calls it invalid, not missing; never stored.
+        return sanitize_text_field((string) $arg) ?: 'invalid';
     }
 
     // Never printed as is: only the HTML rendered from it reaches a page, after kses.
