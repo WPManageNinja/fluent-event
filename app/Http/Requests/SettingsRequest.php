@@ -29,7 +29,6 @@ class SettingsRequest extends BaseRequest
     const EMAIL_RULES = [
         'from_name'      => 'required|string',
         'reply_to_name'  => 'nullable|string',
-        'reply_to_email' => 'nullable|email',
         'email_footer'   => 'nullable|string',
     ];
 
@@ -51,10 +50,12 @@ class SettingsRequest extends BaseRequest
         ];
     }
 
+    // Checked against '' rather than truthiness (as `nullable` does), so "0" still meets the email rule.
     public static function emailRules($data)
     {
         return self::EMAIL_RULES + [
-            'from_email' => Arr::get($data, 'from_email') ? 'email' : 'required',
+            'from_email'     => (string) Arr::get($data, 'from_email', '') !== '' ? 'email' : 'required',
+            'reply_to_email' => (string) Arr::get($data, 'reply_to_email', '') !== '' ? 'email' : 'nullable',
         ];
     }
 

@@ -185,6 +185,11 @@ class CommunityEvents
             return false;
         }
 
+        // fcom's byUserAccess keeps an author's own post visible in a space they are not (or no longer) in.
+        if ($user && (int) $feed->user_id === (int) $user->ID) {
+            return true;
+        }
+
         return (bool) $space->verifyUserPermisson($user ?: null, 'can_view_posts', false);
     }
 

@@ -150,7 +150,7 @@
                             <el-icon aria-hidden="true"><VideoCamera/></el-icon>
                             <span>{{ $t('Join online') }}</span>
                         </a>
-                        <p v-else-if="event.has_meeting_url && canRegister" class="fe-event-view__note">{{ $t('Please register for the event to see the online URL.') }}</p>
+                        <p v-else-if="event.has_meeting_url && canRegister" class="fe-event-view__note">{{ event.entry_type === 'rsvp' ? $t('Please RSVP Going to see the online URL.') : $t('Please register for the event to see the online URL.') }}</p>
                     </template>
 
                     <div v-if="canAddToCalendar" class="fe-event-view__calendar">
@@ -174,7 +174,7 @@
 
 <script>
 import { ArrowLeft, Calendar, Clock, MapLocation, Ticket, VideoCamera } from '../element';
-import { communityApi, dayjs, eventsApi, dateFormat, eventPhase, googleCalendarLink, guestCountLabel, hasEventActions, hasSpotsLeft, isSeated, saveIcs, setPageTitle, spotsLeftLabel, timeFormat } from '../utils';
+import { communityApi, dayjs, eventsApi, dateFormat, hasPortalHistory, eventPhase, googleCalendarLink, guestCountLabel, hasEventActions, hasSpotsLeft, isSeated, saveIcs, setPageTitle, spotsLeftLabel, timeFormat } from '../utils';
 import { browserClock, browserZone, lastDay } from '@/utils/date';
 import { padPart, startCountdown } from '@/utils/countdown';
 import { APPLE, GOOGLE } from '../icons';
@@ -406,7 +406,12 @@ export default {
             }
         },
         goBack() {
-            this.router.back();
+            if (hasPortalHistory()) {
+                this.router.back();
+                return;
+            }
+
+            this.router.push(this.spaceSlug ? { name: 'fe_space_events', params: { space: this.spaceSlug } } : { name: 'fe_events' });
         },
     },
 };

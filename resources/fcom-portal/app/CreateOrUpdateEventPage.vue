@@ -425,7 +425,7 @@ import dayjs from 'dayjs';
 import { ArrowLeft, Connection, Delete, ElNotification, MapLocation, Picture, QuestionFilled, VideoCamera } from '../element';
 import SegmentedSwitch from '@/components/SegmentedSwitch.vue';
 import StartDisplayPreview from '@/components/StartDisplayPreview.vue';
-import { communityApi, dateFormat, errorMessage, eventsApi, portalVars, setPageTitle, timeFormat, timezoneOffset, uploadMedia } from '../utils';
+import { communityApi, dateFormat, errorMessage, eventsApi, hasPortalHistory, portalVars, setPageTitle, timeFormat, timezoneOffset, uploadMedia } from '../utils';
 
 export default {
     name: 'CreateOrUpdateEventPage',
@@ -687,7 +687,7 @@ export default {
                 });
 
                 ElNotification({ type: 'success', message: response.message });
-                this.router.back();
+                this.goBack();
             } catch (error) {
                 this.showError(error);
             } finally {
@@ -728,7 +728,12 @@ export default {
             ElNotification({ type: 'error', title: this.$t('Error'), message: errorMessage(error) });
         },
         goBack() {
-            this.router.back();
+            if (hasPortalHistory()) {
+                this.router.back();
+                return;
+            }
+
+            this.router.push({ name: 'fe_events' });
         },
         async uploadCover(changeEvent) {
             const file = changeEvent.target.files[0];

@@ -120,7 +120,6 @@ class EventService
                 $event,
                 $seats[$eventId] ?? 0,
                 $myStatuses[$eventId] ?? null,
-                $isAdmin,
                 $isAdmin
             );
 
@@ -132,7 +131,7 @@ class EventService
         return $formatted;
     }
 
-    public static function formatEvent($event, $seats, $myStatus, $isStaff, $canEdit)
+    public static function formatEvent($event, $seats, $myStatus, $canEdit)
     {
         $meta = array_merge(Event::defaultMeta(), (array) $event->meta);
         $takesRegistrations = in_array($meta['entry_type'], ['rsvp', 'open'], true);
@@ -158,8 +157,8 @@ class EventService
             'address'            => $meta['address'],
             'cover_url'          => $meta['cover_url'],
             'has_meeting_url'    => $hasMeetingUrl,
-            // Only a no-entry event shows its link to every viewer; otherwise it is for guests and staff.
-            'online_meeting_url' => $hasMeetingUrl && ($meta['entry_type'] === 'none' || $isRegistered || $isStaff) ? $meta['online_meeting_url'] : '',
+            // Only a no-entry event shows its link to every viewer; otherwise it is for its guests, admins included.
+            'online_meeting_url' => $hasMeetingUrl && ($meta['entry_type'] === 'none' || $isRegistered) ? $meta['online_meeting_url'] : '',
             'entry_type'         => $meta['entry_type'],
             'guest_count'        => $takesRegistrations && $meta['show_guest_count'] === 'yes' ? $seats : null,
             'capacity'           => $capacity ?: null,
