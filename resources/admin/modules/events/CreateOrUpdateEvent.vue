@@ -328,33 +328,62 @@
                             />
 
                             <template v-if="event.venue_type !== 'online'">
-                                <el-form-item
-                                    :label="$t('Venue Name')"
-                                    for="fe-event-venue"
-                                    required
-                                    data-field="venue"
+                                <el-radio-group
+                                    v-if="venues.length"
+                                    v-model="event.venue_source"
+                                    class="fe-venue-source"
+                                    :aria-label="$t('Venue')"
                                 >
-                                    <el-input
-                                        id="fe-event-venue"
-                                        v-model="event.venue"
-                                        :maxlength="appVars.event_venue_max_length"
-                                        :placeholder="$t('e.g. Kingsway Hall')"
-                                    />
-                                </el-form-item>
+                                    <el-radio value="saved">{{ $t('Saved Venue') }}</el-radio>
+                                    <el-radio value="new">{{ $t('New Venue') }}</el-radio>
+                                </el-radio-group>
 
-                                <el-form-item
-                                    :label="$t('Address')"
-                                    for="fe-event-address"
-                                    data-field="address"
-                                >
-                                    <el-input
-                                        id="fe-event-address"
-                                        v-model="event.address"
-                                        type="textarea"
-                                        :rows="2"
-                                        :placeholder="$t('Street, city, country')"
+                                <VenueSelect
+                                    v-if="venueSource === 'saved'"
+                                    id="fe-event-venue-id"
+                                    v-model="event.venue_id"
+                                    :venues="venues"
+                                    data-field="venue_id"
+                                />
+
+                                <template v-else>
+                                    <el-form-item
+                                        :label="$t('Venue Name')"
+                                        for="fe-event-venue"
+                                        required
+                                        data-field="venue"
+                                    >
+                                        <el-input
+                                            id="fe-event-venue"
+                                            v-model="event.venue"
+                                            :maxlength="appVars.event_venue_max_length"
+                                            :placeholder="$t('e.g. Kingsway Hall')"
+                                        />
+                                    </el-form-item>
+
+                                    <el-form-item
+                                        :label="$t('Address')"
+                                        for="fe-event-address"
+                                        required
+                                        data-field="address"
+                                    >
+                                        <el-input
+                                            id="fe-event-address"
+                                            v-model="event.address"
+                                            type="textarea"
+                                            :rows="2"
+                                            :placeholder="$t('Street and number')"
+                                        />
+                                    </el-form-item>
+
+                                    <VenueAddressFields
+                                        v-model:city="event.city"
+                                        v-model:zip-code="event.zip_code"
+                                        v-model:country="event.country"
+                                        v-model:map-url="event.map_url"
+                                        id-prefix="fe-event"
                                     />
-                                </el-form-item>
+                                </template>
                             </template>
 
                             <el-form-item
@@ -498,6 +527,8 @@
     import SegmentedSwitch from '@/components/SegmentedSwitch.vue';
     import StartDisplayPreview from '@/components/StartDisplayPreview.vue';
     import Skeleton from '@/components/Skeleton.vue';
+    import VenueAddressFields from '@/components/VenueAddressFields.vue';
+    import VenueSelect from '@/components/VenueSelect.vue';
 
     const config = window.fluentEventAdmin;
 
@@ -515,6 +546,8 @@
             SegmentedSwitch,
             StartDisplayPreview,
             Skeleton,
+            VenueAddressFields,
+            VenueSelect,
         },
         data() {
             return {
@@ -525,6 +558,9 @@
                 saving: false,
                 startDisplayHelp: false,
                 calendars: [],
+                venues: [],
+                venuesLoaded: false,
+                venuesFailed: false,
                 event: {},
             };
         },
@@ -534,6 +570,20 @@
             },
             eventId() {
                 return this.$route.params.id;
+            },
+            selectedVenue() {
+                return this.venues.find(venue => venue.id === this.event.venue_id) || null;
+            },
+            // Saved with nothing to pick falls back to New, and so does a failed list, unless the event is
+            // linked: until the list has loaded (or if it fails) a linked event stays on Saved and keeps its venue.
+            venueSource() {
+                const nothingToPick = (this.venuesLoaded && !this.venues.length) || (this.venuesFailed && !this.event.venue_id);
+
+                if (this.event.venue_source === 'saved' && nothingToPick) {
+                    return 'new';
+                }
+
+                return this.event.venue_source;
             },
             dateFormat() {
                 return window.fluentEventAdmin?.date_format || 'ddd, MMM D';
@@ -636,6 +686,8 @@
         methods: {
             initForm(event = null) {
                 const meta = event?.meta || {};
+                const place = event?.location || meta;
+                const hasOldVenue = !!event && !event.venue_id && event.venue_type !== 'online' && !!(meta.venue || meta.address);
                 const start = event ? dayjs(event.start_at_local) : dayjs().add(1, 'hour').startOf('hour');
                 const end = event ? dayjs(event.end_at_local) : start.add(1, 'hour');
 
@@ -651,8 +703,16 @@
                     timezone: event?.timezone || this.defaultTimezone,
                     venue_type: event?.venue_type || this.venueTypes[0].value,
                     online_meeting_url: meta.online_meeting_url || '',
-                    venue: meta.venue || '',
-                    address: meta.address || '',
+                    venue_id: event?.venue_id || null,
+                    // An old event opens on New Venue with its own details filled in.
+                    venue_source: hasOldVenue ? 'new' : 'saved',
+                    // A linked event's fields start from its venue, so New Venue can begin from it.
+                    venue: place.venue || '',
+                    address: place.address || '',
+                    city: place.city || '',
+                    zip_code: place.zip_code || '',
+                    country: place.country || '',
+                    map_url: place.map_url || '',
                     cover_url: meta.cover_url || '',
                     entry_type: meta.entry_type || 'open',
                     show_guest_count: meta.show_guest_count || 'yes',
@@ -665,6 +725,7 @@
             loadForm() {
                 this.event = this.initForm();
                 this.fetchCalendars();
+                this.fetchVenues();
 
                 if (this.isEditing || this.cloneSourceSlug) {
                     this.fetchEvent();
@@ -686,6 +747,21 @@
                         this.calendars = [];
                     },
 
+                });
+            },
+            // Without saved venues the form offers New Venue (and an old event's own details).
+            fetchVenues() {
+                this.$requestServer({
+                    path: 'venues/options',
+                    loadingState: null,
+                    errorState: null,
+                    onSuccess: response => {
+                        this.venues = response.venues;
+                        this.venuesLoaded = true;
+                    },
+                    onError: () => {
+                        this.venuesFailed = true;
+                    },
                 });
             },
             fetchEvent() {
@@ -763,8 +839,15 @@
                         venue_type: this.event.venue_type,
                         cover_url: this.event.cover_url,
                         online_meeting_url: this.event.online_meeting_url,
+                        // The server keeps an old event's own details when they come back untouched.
+                        venue_source: this.venueSource,
+                        venue_id: this.venueSource === 'saved' && (this.selectedVenue || !this.venuesLoaded) ? this.event.venue_id : null,
                         venue: this.event.venue,
                         address: this.event.address,
+                        city: this.event.city,
+                        zip_code: this.event.zip_code,
+                        country: this.event.country,
+                        map_url: this.event.map_url,
                         entry_type: this.event.entry_type,
                         show_guest_count: this.event.show_guest_count,
                         capacity: this.event.capacity || 0,

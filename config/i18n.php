@@ -62,7 +62,7 @@ return [
             /* translators: 1: tab or filter label, 2: number of items */
             '%s (%d)' => __('%1$s (%2$d)', 'fluent-event'),
             /* translators: %s is the venue name */
-            '%s will be deleted.' => __('%s will be deleted.', 'fluent-event'),
+            '%s will be deleted. Events that use it keep its name and address.' => __('%s will be deleted. Events that use it keep its name and address.', 'fluent-event'),
             /* translators: %s is the guest's name */
             '%s will be removed from this event. This cannot be undone.' => __('%s will be removed from this event. This cannot be undone.', 'fluent-event'),
             /* translators: 1: filter name, 2: selected filter value */
@@ -86,6 +86,7 @@ return [
             'Add this shortcode to any page or post to show this event.' => __('Add this shortcode to any page or post to show this event.', 'fluent-event'),
             'Add to Block' => __('Add to Block', 'fluent-event'),
             'Add Venue' => __('Add Venue', 'fluent-event'),
+            'Choose a saved venue' => __('Choose a saved venue', 'fluent-event'),
             'City' => __('City', 'fluent-event'),
             'Country' => __('Country', 'fluent-event'),
             'Delete venue' => __('Delete venue', 'fluent-event'),
@@ -93,6 +94,7 @@ return [
             'Full Address' => __('Full Address', 'fluent-event'),
             'In the block editor, add the FluentEvent Single Event block, then pick this event in its settings.' => __('In the block editor, add the FluentEvent Single Event block, then pick this event in its settings.', 'fluent-event'),
             'Map Link' => __('Map Link', 'fluent-event'),
+            'New Venue' => __('New Venue', 'fluent-event'),
             'No venues found' => __('No venues found', 'fluent-event'),
             'No venues match your search.' => __('No venues match your search.', 'fluent-event'),
             'No venues yet' => __('No venues yet', 'fluent-event'),
@@ -100,6 +102,7 @@ return [
             /* translators: %s is the venue name */
             'Open map for %s' => __('Open map for %s', 'fluent-event'),
             'Save a venue once, then pick it for any in-person event.' => __('Save a venue once, then pick it for any in-person event.', 'fluent-event'),
+            'Saved Venue' => __('Saved Venue', 'fluent-event'),
             'Search venues' => __('Search venues', 'fluent-event'),
             'Street and number' => __('Street and number', 'fluent-event'),
             'The block inserter with the FluentEvent Single Event block selected' => __('The block inserter with the FluentEvent Single Event block selected', 'fluent-event'),
@@ -139,6 +142,7 @@ return [
             'Change status of %s' => __('Change status of %s', 'fluent-event'),
             'Checked In' => __('Checked In', 'fluent-event'),
             'Update Venue' => __('Update Venue', 'fluent-event'),
+            'Venue' => __('Venue', 'fluent-event'),
             'Venues' => __('Venues', 'fluent-event'),
             'Waitlisted' => __('Waitlisted', 'fluent-event'),
             'Choose a calendar' => __('Choose a calendar', 'fluent-event'),
@@ -444,7 +448,6 @@ return [
             'Starts %s' => __('Starts %s', 'fluent-event'),
             'Starts in 2 days' => __('Starts in 2 days', 'fluent-event'),
             'Status' => __('Status', 'fluent-event'),
-            'Street, city, country' => __('Street, city, country', 'fluent-event'),
             'Success' => __('Success', 'fluent-event'),
             'Switch between card, timeline and calendar view' => __('Switch between card, timeline and calendar view', 'fluent-event'),
             'Switch between list and card view' => __('Switch between list and card view', 'fluent-event'),
