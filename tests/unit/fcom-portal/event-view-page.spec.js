@@ -303,6 +303,12 @@ describe('EventViewPage', () => {
         it('explains a hidden meeting link to a member who has not registered', async () => {
             const { wrapper } = await page(meetup({ venue_type: 'online', has_meeting_url: true }));
 
+            expect(wrapper.find('.fe-event-view__note').text()).toBe('Please RSVP Going to see the online URL.');
+        });
+
+        it('asks an open event visitor to register for the meeting link', async () => {
+            const { wrapper } = await page(meetup({ venue_type: 'online', has_meeting_url: true, entry_type: 'open' }));
+
             expect(wrapper.find('.fe-event-view__note').text()).toBe('Please register for the event to see the online URL.');
         });
 
@@ -404,14 +410,15 @@ describe('EventViewPage', () => {
             expect(router.push).not.toHaveBeenCalled();
         });
 
-        it('only goes back, with no fixed page, on a direct visit too', async () => {
+        // Opened from an email or a new tab: history.back() would leave the portal.
+        it("goes to the space's Events tab on a direct visit", async () => {
             const { wrapper, router } = await page(meetup());
             window.history.replaceState(null, '');
 
             await wrapper.find('.fe-event-view__back').trigger('click');
 
-            expect(router.back).toHaveBeenCalled();
-            expect(router.push).not.toHaveBeenCalled();
+            expect(router.back).not.toHaveBeenCalled();
+            expect(router.push).toHaveBeenCalledWith({ name: 'fe_space_events', params: { space: 'design' } });
         });
     });
 

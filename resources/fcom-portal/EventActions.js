@@ -319,7 +319,8 @@ export default {
                     </ul>
                 </div>
             </div>
-            <span v-else-if="status === 'waitlisted' && event.entry_type === 'open'" class="fe-event-actions__badge">
+            <!-- Focusable from script only: the dialog hands focus back here once the Join waitlist button is gone. -->
+            <span v-else-if="status === 'waitlisted' && event.entry_type === 'open'" ref="trigger" tabindex="-1" class="fe-event-actions__badge">
                 <span class="fe-event-actions__badge-icon" aria-hidden="true">${CLOCK}</span>
                 {{ t('On the waitlist') }}
             </span>
@@ -354,7 +355,7 @@ export default {
                         </ul>
                     </div>
                 </div>
-                <span v-else-if="status === 'going'" class="fe-event-actions__badge">
+                <span v-else-if="status === 'going'" ref="trigger" tabindex="-1" class="fe-event-actions__badge">
                     <span class="fe-event-actions__badge-icon" aria-hidden="true">${CHECK}</span>
                     {{ t('Registered') }}
                 </span>

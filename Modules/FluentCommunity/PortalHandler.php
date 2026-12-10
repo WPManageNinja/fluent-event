@@ -356,6 +356,7 @@ class PortalHandler
             'Optional. Shown on the event page.' => __('Optional. Shown on the event page.', 'fluent-event'),
             'Past' => __('Past', 'fluent-event'),
             'Please register for the event to see the online URL.' => __('Please register for the event to see the online URL.', 'fluent-event'),
+            'Please RSVP Going to see the online URL.' => __('Please RSVP Going to see the online URL.', 'fluent-event'),
             /* translators: 1: member's name, 2: space name (shown in bold) */
             'Posted by %1$s in %2$s' => __('Posted by %1$s in %2$s', 'fluent-event'),
             /* translators: %s: member's name */

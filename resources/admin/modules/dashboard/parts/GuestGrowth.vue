@@ -180,7 +180,8 @@
                         type: 'category',
                         boundaryGap: false,
                         data: this.chartData.xAxisData,
-                        axisLabel: { color: textColor, fontSize: 12 },
+                        // With boundaryGap off the end labels centre on the chart edges and get clipped.
+                        axisLabel: { color: textColor, fontSize: 12, alignMinLabel: 'left', alignMaxLabel: 'right' },
                         axisLine: { lineStyle: { color: lineColor } },
                     },
                     yAxis: {
