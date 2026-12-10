@@ -223,6 +223,29 @@ document.addEventListener('toggle', (event) => {
     }
 }, true);
 
+// The form and the answers are popovers over a dimmed page, which the browser doesn't make modal: keep Tab inside the open one.
+// Every Tab is moved by hand, since Safari's default Tab skips buttons and links and would leave from the last field.
+export function trapFocus(event) {
+    const dialog = event.key === 'Tab' && document.querySelector('[aria-modal="true"]:popover-open');
+
+    if (!dialog) {
+        return;
+    }
+
+    event.preventDefault();
+
+    const stops = [...dialog.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([tabindex="-1"])')]
+        .filter((element) => element.getClientRects().length);
+    const index = stops.indexOf(document.activeElement);
+    const next = index === -1
+        ? (event.shiftKey ? stops.length - 1 : 0)
+        : (index + (event.shiftKey ? -1 : 1) + stops.length) % stops.length;
+
+    stops[next]?.focus();
+}
+
+document.addEventListener('keydown', trapFocus);
+
 // On wide screens the chips keep to one row: those that don't fit move into the "More" panel, from the
 // end, and "All" and the selected chip always stay. Phones scroll the row instead; without JS every chip wraps.
 export function fitChips(root = document.querySelector('[data-fe-chips]')) {
