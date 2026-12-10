@@ -223,6 +223,28 @@ document.addEventListener('toggle', (event) => {
     }
 }, true);
 
+// The form and the answers are popovers over a dimmed page, which the browser doesn't make modal: keep Tab inside the open one.
+export function trapFocus(event) {
+    const dialog = event.key === 'Tab' && document.querySelector('[aria-modal="true"]:popover-open');
+
+    if (!dialog) {
+        return;
+    }
+
+    const stops = [...dialog.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([tabindex="-1"])')]
+        .filter((element) => element.getClientRects().length);
+    const first = stops[0];
+    const last = stops[stops.length - 1];
+    const inside = dialog.contains(document.activeElement);
+
+    if (!inside || (event.shiftKey && document.activeElement === first) || (!event.shiftKey && document.activeElement === last)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+    }
+}
+
+document.addEventListener('keydown', trapFocus);
+
 // On wide screens the chips keep to one row: those that don't fit move into the "More" panel, from the
 // end, and "All" and the selected chip always stay. Phones scroll the row instead; without JS every chip wraps.
 export function fitChips(root = document.querySelector('[data-fe-chips]')) {

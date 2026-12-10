@@ -245,6 +245,8 @@ $fluentEventAction = $join_waitlist ? __( 'Join waitlist', 'fluent-event' ) : __
             id="fe-register-<?php echo esc_attr( $fluentEventId ); ?>"
             class="fe-register"
             popover
+            role="dialog"
+            aria-modal="true"
             method="post"
             action="<?php echo esc_url( $registration['url'] ); ?>"
             aria-labelledby="fe-register-title-<?php echo esc_attr( $fluentEventId ); ?>"
@@ -326,6 +328,7 @@ $fluentEventAction = $join_waitlist ? __( 'Join waitlist', 'fluent-event' ) : __
             class="fe-register-success"
             popover
             role="dialog"
+            aria-modal="true"
             aria-labelledby="fe-registered-title-<?php echo esc_attr( $fluentEventId ); ?>"
             data-fe-answer
         >
@@ -396,6 +399,7 @@ $fluentEventAction = $join_waitlist ? __( 'Join waitlist', 'fluent-event' ) : __
             class="fe-register-success"
             popover
             role="dialog"
+            aria-modal="true"
             aria-labelledby="fe-registered-title-<?php echo esc_attr( $fluentEventId ); ?>"
             aria-describedby="fe-registered-text-<?php echo esc_attr( $fluentEventId ); ?>"
             data-fe-answer
@@ -420,6 +424,7 @@ $fluentEventAction = $join_waitlist ? __( 'Join waitlist', 'fluent-event' ) : __
             class="fe-register-success fe-register-success--warning"
             popover
             role="alertdialog"
+            aria-modal="true"
             aria-labelledby="fe-registered-title-<?php echo esc_attr( $fluentEventId ); ?>"
             aria-describedby="fe-registered-text-<?php echo esc_attr( $fluentEventId ); ?>"
             data-fe-answer

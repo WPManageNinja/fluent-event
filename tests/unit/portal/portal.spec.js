@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { errorMessage, submitForm, chooseStatus, showEvents, fitChips, startCountdowns, localizeTimes } from '../../../resources/portal/portal';
+import { errorMessage, submitForm, chooseStatus, showEvents, fitChips, startCountdowns, localizeTimes, trapFocus } from '../../../resources/portal/portal';
 
 // showEvents() names the viewer's timezone in every URL it fetches.
 const withZone = (url) => `${url}&fevent_tz=${encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}`;
@@ -151,6 +151,60 @@ describe('registration', () => {
 
         expect(document.querySelector('.fe-register__error').textContent).toBe('A guest with this email is already on this event.');
         expect(document.querySelector('[type="submit"]').disabled).toBe(false);
+    });
+});
+
+describe('Tab in an open form or answer', () => {
+    let open;
+
+    // happy-dom has no :popover-open or layout, so the open dialog and visible boxes are stubbed.
+    beforeEach(() => {
+        open = true;
+        document.body.innerHTML = `
+            <button type="button" id="page">Register</button>
+            <form popover role="dialog" aria-modal="true">
+                <button type="button" id="close">×</button>
+                <input id="name">
+                <input id="trap" tabindex="-1">
+                <button type="submit" id="submit">Register</button>
+            </form>`;
+        const querySelector = document.querySelector.bind(document);
+        vi.spyOn(document, 'querySelector').mockImplementation((selector) => (
+            selector.includes(':popover-open') ? (open ? querySelector('form') : null) : querySelector(selector)
+        ));
+        vi.spyOn(HTMLElement.prototype, 'getClientRects').mockReturnValue([{}]);
+    });
+
+    afterEach(() => {
+        vi.restoreAllMocks();
+        document.body.innerHTML = '';
+    });
+
+    const tab = (from, shiftKey = false) => {
+        document.getElementById(from).focus();
+        const event = new KeyboardEvent('keydown', { key: 'Tab', shiftKey, cancelable: true });
+        trapFocus(event);
+        return event;
+    };
+
+    it('wraps from the last stop to the first, and back with Shift', () => {
+        expect(tab('submit').defaultPrevented).toBe(true);
+        expect(document.activeElement.id).toBe('close');
+
+        expect(tab('close', true).defaultPrevented).toBe(true);
+        expect(document.activeElement.id).toBe('submit');
+    });
+
+    it('pulls focus left on the page back into the dialog', () => {
+        expect(tab('page').defaultPrevented).toBe(true);
+        expect(document.activeElement.id).toBe('close');
+    });
+
+    it('leaves Tab alone between stops, and when nothing is open', () => {
+        expect(tab('name').defaultPrevented).toBe(false);
+
+        open = false;
+        expect(tab('submit').defaultPrevented).toBe(false);
     });
 });
 
