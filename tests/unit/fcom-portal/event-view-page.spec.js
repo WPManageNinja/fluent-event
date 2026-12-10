@@ -17,6 +17,7 @@ const meetup = (overrides = {}) => ({
     venue_type: 'offline',
     venue: 'Hall A',
     address: '12 Road',
+    full_address: '12 Road',
     online_meeting_url: '',
     entry_type: 'rsvp',
     my_status: null,
@@ -291,7 +292,7 @@ describe('EventViewPage', () => {
 
         it('shows a hybrid event its venue and its join button', async () => {
             const { wrapper } = await page(meetup({
-                venue_type: 'hybrid', venue: 'Hall A', address: '12 Road',
+                venue_type: 'hybrid', venue: 'Hall A', address: '12 Road', full_address: '12 Road',
                 online_meeting_url: 'https://meet.example.test/abc', has_meeting_url: true,
             }));
 

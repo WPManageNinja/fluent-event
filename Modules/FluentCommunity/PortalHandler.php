@@ -80,6 +80,17 @@ class PortalHandler
     {
         return [
             'slug'         => self::MENU_SLUG,
+            'A Google Maps or other map link for guests.' => __('A Google Maps or other map link for guests.', 'fluent-event'),
+            'Address is required.' => __('Address is required.', 'fluent-event'),
+            'Choose a saved venue' => __('Choose a saved venue', 'fluent-event'),
+            'Choose a saved venue.' => __('Choose a saved venue.', 'fluent-event'),
+            'City' => __('City', 'fluent-event'),
+            'Country' => __('Country', 'fluent-event'),
+            'Map Link' => __('Map Link', 'fluent-event'),
+            'New Venue' => __('New Venue', 'fluent-event'),
+            'Open map' => __('Open map', 'fluent-event'),
+            'Saved Venue' => __('Saved Venue', 'fluent-event'),
+            'Street and number' => __('Street and number', 'fluent-event'),
             'title'        => __('Events', 'fluent-event'),
             'is_system'    => 'yes',
             'is_locked'    => 'no',
@@ -261,6 +272,7 @@ class PortalHandler
             'Cards' => __('Cards', 'fluent-event'),
             'Check your inbox for the confirmation email, or register with a different email.' => __('Check your inbox for the confirmation email, or register with a different email.', 'fluent-event'),
             'Contact the host if you want to join again.' => __('Contact the host if you want to join again.', 'fluent-event'),
+            'Venue' => __('Venue', 'fluent-event'),
             'You are already checked in' => __('You are already checked in', 'fluent-event'),
             'The host has recorded your attendance. Contact them if something changed.' => __('The host has recorded your attendance. Contact them if something changed.', 'fluent-event'),
             'Choose a space for this event.' => __('Choose a space for this event.', 'fluent-event'),
@@ -369,7 +381,6 @@ class PortalHandler
             /* translators: %s: when the event starts, as a date and time or as a relative time such as "in 3 days" */
             'Starts %s' => __('Starts %s', 'fluent-event'),
             'Stay on it' => __('Stay on it', 'fluent-event'),
-            'Street, city, country' => __('Street, city, country', 'fluent-event'),
             'Switch between card, timeline and calendar view' => __('Switch between card, timeline and calendar view', 'fluent-event'),
             'Switch between month, week and day view' => __('Switch between month, week and day view', 'fluent-event'),
             'The host will let you know if a spot opens up.' => __('The host will let you know if a spot opens up.', 'fluent-event'),
@@ -431,6 +442,7 @@ class PortalHandler
             'Minutes' => __('Minutes', 'fluent-event'),
             'Seconds' => __('Seconds', 'fluent-event'),
             'Time until the event starts' => __('Time until the event starts', 'fluent-event'),
+            'ZIP Code' => __('ZIP Code', 'fluent-event'),
         ];
     }
 }

@@ -14,6 +14,7 @@ use FluentEvent\App\Models\Guest;
 use FluentEvent\App\Models\Meta;
 use FluentEvent\App\Services\CalendarService;
 use FluentEvent\App\Services\EventService;
+use FluentEvent\App\Services\VenueService;
 use FluentEvent\Facade\DB;
 use FluentEvent\Framework\Support\Arr;
 use FluentEvent\Framework\Validator\ValidationException;
@@ -93,7 +94,7 @@ class FeedHandler
             return new \WP_Error('fluent_event_space', __('Events can only be posted in discussion spaces.', 'fluent-event'));
         }
 
-        if ($error = $this->validationError($this->eventInput($requestData))) {
+        if ($error = $this->validationError($this->eventInput($requestData), Arr::get($requestData, 'event.map_url', ''))) {
             return $error;
         }
 
@@ -105,9 +106,17 @@ class FeedHandler
 
     public function createEvent($feed, $requestData)
     {
+        $venue = null;
+
         try {
             $input = $this->eventInput($requestData);
             $input['calendar_id'] = $this->calendarFor($feed->space_id)->id;
+
+            // "New Venue" creates a saved venue, and the event links to it.
+            if (EventRequest::wantsNewVenue($input)) {
+                $venue = VenueService::createFromEvent($input);
+                $input['venue_id'] = $venue->term_id;
+            }
 
             $data = EventRequest::format($input);
 
@@ -139,7 +148,12 @@ class FeedHandler
             do_action('fluent_community/feed/before_deleted', $feed);
             $feed->delete();
             do_action('fluent_community/feed/deleted', $feed->id);
+            VenueService::discard($venue);
             throw $e;
+        }
+
+        if ($venue) {
+            do_action('fluent_event/venue/created', $venue);
         }
 
         do_action('fluent_event/event/created', $event);
@@ -443,7 +457,7 @@ class FeedHandler
         return $input;
     }
 
-    protected function validationError(array $input)
+    protected function validationError(array $input, $rawMapUrl)
     {
         $rules = Arr::except(EventRequest::rules($input), ['calendar_id']);
         $validator = Validator::make($input, $rules, EventRequest::messages());
@@ -454,6 +468,7 @@ class FeedHandler
 
         try {
             EventRequest::validateDateWindow($input);
+            EventRequest::validateVenue($input, $rawMapUrl);
         } catch (ValidationException $e) {
             return $this->toWpError($e->errors());
         }
