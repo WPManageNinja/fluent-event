@@ -9,6 +9,7 @@ use FluentEvent\App\Models\Event;
 use FluentEvent\App\Services\EventPageService;
 use FluentEvent\App\Services\EventService;
 use FluentEvent\App\Services\RegistrationService;
+use FluentEvent\App\Services\VenueService;
 use FluentEvent\App\Services\Settings;
 use FluentEvent\App\Utils\DateTimeHelper;
 use FluentEvent\App\Utils\Enqueuer\Enqueue;
@@ -528,6 +529,7 @@ class FrontEndHandler
 
             // Each row's link reads its post through get_permalink(): one query for the page's posts, not one each.
             _prime_post_caches(wp_list_pluck($paginator->items(), 'post_id'), false, false);
+            VenueService::primeEvents($paginator->items());
 
             $data['rows'] = array_map(function ($event) use ($calendarsById) {
                 return $this->eventRow($event, $calendarsById->get($event->calendar_id));
@@ -625,7 +627,7 @@ class FrontEndHandler
             /* translators: 1: start, 2: end (each a time, or a date and time) */
             'time_range' => sprintf(_x('%1$s – %2$s', 'time range', 'fluent-event'), wp_date($timeFormat, $start, $zone), wp_date($endFormat, $end, $zone)),
             'is_online'  => $isOnline,
-            'location'   => Event::locationLabel($event->venue_type, Arr::get($event->meta, 'venue')),
+            'location'   => Event::locationLabel($event->venue_type, VenueService::eventLocation($event)['venue']),
             'cover_url'  => Arr::get($event->meta, 'cover_url', ''),
             'url'        => EventPageService::url($event),
             'calendar'   => $calendar->title,
@@ -669,6 +671,7 @@ class FrontEndHandler
         $byDay = [];
         $rows = $events->inDateRange($from->format('Y-m-d'), $to->format('Y-m-d'), $zone->getName())->orderBy('start_at', 'ASC')->get();
         _prime_post_caches($rows->pluck('post_id')->all(), false, false);
+        VenueService::primeEvents($rows->all());
 
         foreach ($rows as $event) {
             $row = $this->eventRow($event, $calendarsById->get($event->calendar_id));

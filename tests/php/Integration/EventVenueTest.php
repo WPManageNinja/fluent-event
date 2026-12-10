@@ -63,6 +63,18 @@ class EventVenueTest extends IntegrationTestCase
         ], $overrides);
     }
 
+    public function test_a_landing_page_row_names_the_linked_venue()
+    {
+        $event = $this->createEvent();
+        $this->pick($event);
+        $event = Event::query()->with(['calendar'])->find($event->id);
+
+        $row = new \ReflectionMethod(\FluentEvent\App\Hooks\Handlers\FrontEndHandler::class, 'eventRow');
+        $row->setAccessible(true);
+
+        $this->assertSame($this->venue['name'], $row->invoke(new \FluentEvent\App\Hooks\Handlers\FrontEndHandler(), $event, $event->calendar)['location']);
+    }
+
     public function test_priming_a_list_costs_the_same_however_long_it_is()
     {
         $events = [];
