@@ -164,6 +164,7 @@ The other "Add to calendar" option downloads an .ics file that the site creates.
 - Fixed: New Events Defaulting to the Site Timezone
 - Fixed: Email Validation Messages in Guest Forms and Email Settings
 - Fixed: Escape Key and Status Radios in the Events Filter
+- Fixed: Admin Footer and Event Form Dates Cut Off on Mobile
 - Fixed: Guest Trends Chart Clipping Its Last Date
 - Fixed: Portal Back and Update Buttons Leaving the Portal
 - Fixed: Keyboard Focus in the Public Registration Form
