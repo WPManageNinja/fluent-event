@@ -302,6 +302,12 @@ describe('EventViewPage', () => {
         it('explains a hidden meeting link to a member who has not registered', async () => {
             const { wrapper } = await page(meetup({ venue_type: 'online', has_meeting_url: true }));
 
+            expect(wrapper.find('.fe-event-view__note').text()).toBe('Please RSVP Going to see the online URL.');
+        });
+
+        it('asks an open event visitor to register for the meeting link', async () => {
+            const { wrapper } = await page(meetup({ venue_type: 'online', has_meeting_url: true, entry_type: 'open' }));
+
             expect(wrapper.find('.fe-event-view__note').text()).toBe('Please register for the event to see the online URL.');
         });
 
