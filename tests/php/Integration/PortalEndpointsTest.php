@@ -266,6 +266,20 @@ class PortalEndpointsTest extends IntegrationTestCase
         $this->assertCount(1, $this->guestsOf($event));
     }
 
+    public function test_a_malformed_email_is_called_invalid_not_missing()
+    {
+        $event = $this->createEvent();
+
+        foreach (['a@b', 'not-an-email@'] as $email) {
+            $response = $this->registerGuest($event, ['email' => $email]);
+
+            $this->assertSame(422, $response['status'], wp_json_encode($response['data']));
+            $this->assertSame(['email' => __('Please provide a valid email address.', 'fluent-event')], $response['data']['email']);
+        }
+
+        $this->assertCount(0, $this->guestsOf($event));
+    }
+
     public function test_only_events_the_page_opens_take_registrations()
     {
         $hidden = $this->createEvent(['calendar_id' => $this->createCalendar(['status' => 'private'])->id]);
