@@ -200,9 +200,15 @@ describe('Tab in an open form or answer', () => {
         expect(document.activeElement.id).toBe('close');
     });
 
-    it('leaves Tab alone between stops, and when nothing is open', () => {
-        expect(tab('name').defaultPrevented).toBe(false);
+    it('moves every Tab itself, so a browser skipping buttons cannot leave from the last field', () => {
+        expect(tab('name').defaultPrevented).toBe(true);
+        expect(document.activeElement.id).toBe('submit');
 
+        expect(tab('submit', true).defaultPrevented).toBe(true);
+        expect(document.activeElement.id).toBe('name');
+    });
+
+    it('leaves Tab alone when nothing is open', () => {
         open = false;
         expect(tab('submit').defaultPrevented).toBe(false);
     });

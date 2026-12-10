@@ -224,6 +224,7 @@ document.addEventListener('toggle', (event) => {
 }, true);
 
 // The form and the answers are popovers over a dimmed page, which the browser doesn't make modal: keep Tab inside the open one.
+// Every Tab is moved by hand, since Safari's default Tab skips buttons and links and would leave from the last field.
 export function trapFocus(event) {
     const dialog = event.key === 'Tab' && document.querySelector('[aria-modal="true"]:popover-open');
 
@@ -231,16 +232,16 @@ export function trapFocus(event) {
         return;
     }
 
+    event.preventDefault();
+
     const stops = [...dialog.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([tabindex="-1"])')]
         .filter((element) => element.getClientRects().length);
-    const first = stops[0];
-    const last = stops[stops.length - 1];
-    const inside = dialog.contains(document.activeElement);
+    const index = stops.indexOf(document.activeElement);
+    const next = index === -1
+        ? (event.shiftKey ? stops.length - 1 : 0)
+        : (index + (event.shiftKey ? -1 : 1) + stops.length) % stops.length;
 
-    if (!inside || (event.shiftKey && document.activeElement === first) || (!event.shiftKey && document.activeElement === last)) {
-        event.preventDefault();
-        (event.shiftKey ? last : first).focus();
-    }
+    stops[next]?.focus();
 }
 
 document.addEventListener('keydown', trapFocus);
