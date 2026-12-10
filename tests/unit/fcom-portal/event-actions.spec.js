@@ -379,6 +379,42 @@ describe('EventActions', () => {
         expect(document.activeElement).toBe(wrapper.find('.fe-rsvp__trigger').element);
     });
 
+    it('opens the menu on its first item and moves through it with the arrow keys', async () => {
+        wrapper = actions();
+        await wrapper.find('.fe-rsvp__trigger').trigger('click');
+        await wrapper.vm.$nextTick();
+        const items = wrapper.findAll('[role="menuitemradio"]').map(item => item.element);
+
+        expect(document.activeElement).toBe(items[0]);
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+        expect(document.activeElement).toBe(items[1]);
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+        expect(document.activeElement).toBe(items[0]);
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
+        expect(document.activeElement).toBe(items[1]);
+    });
+
+    it('closes the menu when Tab moves focus out of it', async () => {
+        wrapper = actions();
+        await wrapper.find('.fe-rsvp__trigger').trigger('click');
+
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }));
+        await wrapper.vm.$nextTick();
+
+        expect(wrapper.find('[role="menu"]').exists()).toBe(false);
+    });
+
+    it('keeps the Register form open on Tab, for its fields', async () => {
+        window.fluentEventFcomPortal.is_logged_in = false;
+        wrapper = actions(rsvp({ entry_type: 'open' }));
+        await wrapper.find('button').trigger('click');
+
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }));
+        await wrapper.vm.$nextTick();
+
+        expect(wrapper.find('form').exists()).toBe(true);
+    });
+
     it('sends nothing when the member picks the answer they already gave', async () => {
         wrapper = actions(rsvp({ my_status: 'checked_in' }));
         await wrapper.find('.fe-rsvp__trigger').trigger('click');
