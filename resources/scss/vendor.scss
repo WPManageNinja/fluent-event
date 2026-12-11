@@ -707,7 +707,22 @@ html.dark .toplevel_page_fluent-event {
     }
 
     .el-dropdown__popper.el-popper {
-        --el-dropdown-menuItem-hover-fill: var(--fe-active-bg, #253241);
+        --el-dropdown-menuItem-hover-fill: var(--fe-menu-hover-bg, #2C3C4E);
+    }
+
+    // FluentCart's popovers and menus (popover.scss): dark-600 on a dark-500 edge, an item dark-400 under the pointer.
+    .fe-action-popover.el-popover {
+        border: 1px solid var(--fe-popover-border, #253241);
+    }
+
+    .fe-guest-status-menu__item:hover,
+    .fe-guest-status-menu__item:focus-visible {
+        background-color: var(--fe-menu-hover-bg, #2C3C4E);
+    }
+
+    // The confirm box, dark-700 edge to edge (message-box.scss).
+    .el-message-box {
+        border-color: var(--fe-message-box-border, #151D26);
     }
 
     // Solid status fills under white text. One class deeper than the light-mode text colours above.

@@ -455,8 +455,8 @@
 
 .fe-action-popover {
     &.el-popover.is-light {
-        --el-popover-bg-color: var(--fe-primary-bg, #ffffff);
-        --el-popper-bg-color-light: var(--fe-primary-bg, #ffffff);
+        --el-popover-bg-color: var(--fe-popover-bg, var(--fe-primary-bg, #ffffff));
+        --el-popper-bg-color-light: var(--fe-popover-bg, var(--fe-primary-bg, #ffffff));
 
         padding: var(--fe-space-2, 8px) var(--fe-space-3, 12px) 0;
         border: none;
@@ -6461,12 +6461,13 @@
         width: 8px;
         height: 8px;
         border-radius: 50%;
-        background-color: var(--fe-guest-not-going-dot, #717784);
+        background-color: var(--fe-guest-not-going-menu-dot, var(--fe-guest-not-going-dot, #717784));
 
-        &.fe-guest-status-menu__dot--going { background-color: var(--fe-guest-going-text, #122368); }
-        &.fe-guest-status-menu__dot--checked_in { background-color: var(--fe-guest-checked-text, #0B4627); }
-        &.fe-guest-status-menu__dot--waitlisted { background-color: var(--fe-guest-waitlisted-text, #71330A); }
-        &.fe-guest-status-menu__dot--cancelled { background-color: var(--fe-guest-cancelled-text, #681219); }
+        // Each status in its colour: the text colour in light mode, the badge fill in dark (where the text is white).
+        &.fe-guest-status-menu__dot--going { background-color: var(--fe-guest-going-dot, var(--fe-guest-going-text, #122368)); }
+        &.fe-guest-status-menu__dot--checked_in { background-color: var(--fe-guest-checked-dot, var(--fe-guest-checked-text, #0B4627)); }
+        &.fe-guest-status-menu__dot--waitlisted { background-color: var(--fe-guest-waitlisted-dot, var(--fe-guest-waitlisted-text, #71330A)); }
+        &.fe-guest-status-menu__dot--cancelled { background-color: var(--fe-guest-cancelled-dot, var(--fe-guest-cancelled-text, #681219)); }
     }
 
     &__label {
