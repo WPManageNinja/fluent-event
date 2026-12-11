@@ -1,6 +1,8 @@
 <template>
     <div class="fe-events-view">
-        <div class="fe-events-view__toolbar">
+        <div class="fe-events-view__toolbar" :class="{ 'fe-events-view__toolbar--split': splitToolbar }">
+            <slot name="start" />
+
             <SearchInput
                 v-model="query.search"
                 class="fe-events-view__search"
@@ -9,20 +11,23 @@
                 @search="refetch"
             >
                 <template #prefix>
-                    <RiIcon name="search-2-line" class="fe-events-view__search-icon" />
+                    <RiIcon :name="splitToolbar ? 'search-line' : 'search-2-line'" class="fe-events-view__search-icon" />
                 </template>
             </SearchInput>
 
             <slot name="toolbar" />
 
-            <SegmentedSwitch
-                v-if="!viewLocked"
-                v-model="view"
-                class="fe-switch--plain fe-events-view__views"
-                :options="views"
-                :label="$t('Switch between card, timeline and calendar view')"
-                @change="rememberView"
-            />
+            <!-- A page can show the switch in its own header (viewsTarget); its state stays here either way. -->
+            <Teleport :to="viewsTarget || 'body'" :disabled="!viewsTarget" defer>
+                <SegmentedSwitch
+                    v-if="!viewLocked"
+                    v-model="view"
+                    class="fe-switch--plain fe-events-view__views"
+                    :options="views"
+                    :label="$t('Switch between card, timeline and calendar view')"
+                    @change="rememberView"
+                />
+            </Teleport>
 
             <ActionPopover :width="320" placement="bottom-end" @show="syncFilters">
                 <template #trigger="{ visible }">
@@ -150,6 +155,7 @@
     import SegmentedSwitch from '@/components/SegmentedSwitch.vue';
     import Skeleton from '@/components/Skeleton.vue';
     import Storage from '@/utils/Storage';
+    import { browserZone } from '@/utils/date';
     import EventsCards from './EventsCards.vue';
     import EventsGrid from './EventsGrid.vue';
     import EventsTimeline from './EventsTimeline.vue';
@@ -178,6 +184,16 @@
                 default: 0,
             },
             showCalendar: {
+                type: Boolean,
+                default: false,
+            },
+            // Where the view switch shows when the page puts it in its header; left empty, it stays in the toolbar.
+            viewsTarget: {
+                type: String,
+                default: '',
+            },
+            // The page's own controls first, then the search and Filter at the right.
+            splitToolbar: {
                 type: Boolean,
                 default: false,
             },
@@ -326,6 +342,8 @@
                     search: this.query.search,
                     status: this.query.status,
                     calendar_id: this.scopedCalendarId || '',
+                    // The grid and the date filter pick the viewer's days.
+                    timezone: browserZone(),
                 };
 
                 if (this.isCalendar) {

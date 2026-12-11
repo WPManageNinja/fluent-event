@@ -1,17 +1,13 @@
 <template>
     <transition name="fade" mode="out-in" appear>
         <div class="fe-page fe-page--compact fe-events">
+            <!-- As the Calendars page: the title, then the view switch and Add Event; below, the period on the left and
+                 the search and Filter on the right. -->
             <div class="fe-page__header fe-events__header">
                 <h1 class="fe-page__title">{{ $t('Events') }}</h1>
 
                 <div class="fe-page__actions">
-                    <SegmentedSwitch
-                        v-model="period"
-                        class="fe-switch--plain"
-                        :options="periods"
-                        :label="$t('Filter events by period')"
-                        @change="rememberPeriod"
-                    />
+                    <div id="fe-events-views" class="fe-events__views"></div>
 
                     <el-button
                         type="primary"
@@ -24,7 +20,17 @@
                 </div>
             </div>
 
-            <EventsView :period="period" show-calendar />
+            <EventsView :period="period" show-calendar views-target="#fe-events-views" split-toolbar>
+                <template #start>
+                    <SegmentedSwitch
+                        v-model="period"
+                        class="fe-switch--plain fe-switch--tabs"
+                        :options="periods"
+                        :label="$t('Filter events by period')"
+                        @change="rememberPeriod"
+                    />
+                </template>
+            </EventsView>
         </div>
     </transition>
 </template>

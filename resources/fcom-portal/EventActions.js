@@ -244,9 +244,8 @@ export default {
         async showRegistered(event) {
             const [{ h }, { ElMessageBox, Clock, MapLocation, VideoCamera }] = await Promise.all([import('vue'), import('./element')]);
             const online = event.venue_type === 'online';
-            const location = online
-                ? (/^https?:\/\//i.test(event.online_meeting_url) ? event.online_meeting_url : '')
-                : [event.venue, event.address].filter(Boolean).join(', ');
+            const link = /^https?:\/\//i.test(event.online_meeting_url) ? event.online_meeting_url : '';
+            const location = online ? link : [event.venue, event.full_address, link].filter(Boolean).join(', ');
             // The SVGs are icons.js constants, never user data.
             const svg = (markup) => h('span', { class: 'fe-registered__icon', innerHTML: markup });
 
@@ -268,6 +267,10 @@ export default {
                         h('span', { class: 'fe-registered__meta' }, [
                             h(online ? VideoCamera : MapLocation, { class: 'fe-registered__meta-icon' }),
                             online ? t('Online') : (event.venue || t('In Person')),
+                        ]),
+                        event.venue_type === 'hybrid' && h('span', { class: 'fe-registered__meta' }, [
+                            h(VideoCamera, { class: 'fe-registered__meta-icon' }),
+                            t('Online'),
                         ]),
                     ]),
                 ]),
@@ -316,7 +319,8 @@ export default {
                     </ul>
                 </div>
             </div>
-            <span v-else-if="status === 'waitlisted' && event.entry_type === 'open'" class="fe-event-actions__badge">
+            <!-- Focusable from script only: the dialog hands focus back here once the Join waitlist button is gone. -->
+            <span v-else-if="status === 'waitlisted' && event.entry_type === 'open'" ref="trigger" tabindex="-1" class="fe-event-actions__badge">
                 <span class="fe-event-actions__badge-icon" aria-hidden="true">${CLOCK}</span>
                 {{ t('On the waitlist') }}
             </span>
@@ -351,7 +355,7 @@ export default {
                         </ul>
                     </div>
                 </div>
-                <span v-else-if="status === 'going'" class="fe-event-actions__badge">
+                <span v-else-if="status === 'going'" ref="trigger" tabindex="-1" class="fe-event-actions__badge">
                     <span class="fe-event-actions__badge-icon" aria-hidden="true">${CHECK}</span>
                     {{ t('Registered') }}
                 </span>

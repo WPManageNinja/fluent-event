@@ -151,6 +151,35 @@ describe('EventActions', () => {
         expect(ElNotification).not.toHaveBeenCalled();
     });
 
+    it("lists a hybrid event's venue and Online apart in the registered dialog", async () => {
+        wrapper = actions(rsvp({ entry_type: 'open' }));
+        const details = async (event) => {
+            ElMessageBox.alert.mockClear();
+            await wrapper.vm.showRegistered({ title: 'Launch', start_at_local: '2026-12-20 10:00:00', ...event });
+            const dialog = mount({ render: () => ElMessageBox.alert.mock.calls[0][0] });
+            const meta = dialog.findAll('.fe-registered__meta').slice(1).map(m => m.text());
+            dialog.unmount();
+            return meta;
+        };
+
+        expect(await details({ venue_type: 'hybrid', venue: 'Hall A' })).toEqual(['Hall A', 'Online']);
+        expect(await details({ venue_type: 'offline', venue: 'Hall A' })).toEqual(['Hall A']);
+        expect(await details({ venue_type: 'online' })).toEqual(['Online']);
+    });
+
+    it('puts the full address in the registered dialog calendar link', async () => {
+        wrapper = actions(rsvp({ entry_type: 'open' }));
+        await wrapper.vm.showRegistered({
+            title: 'Launch', start_at_local: '2026-12-20 10:00:00', venue_type: 'offline',
+            venue: 'Hall A', address: '12 Road', full_address: '12 Road, London WC2B 6XF, United Kingdom'
+        });
+        const dialog = mount({ render: () => ElMessageBox.alert.mock.calls[0][0] });
+        const href = dialog.find('a.fe-registered__calendar-link').attributes('href');
+        dialog.unmount();
+
+        expect(new URL(href).searchParams.get('location')).toBe('Hall A, 12 Road, London WC2B 6XF, United Kingdom');
+    });
+
     it('registers a visitor for an open event by name and email', async () => {
         window.fluentEventFcomPortal.is_logged_in = false;
         wrapper = actions(rsvp({ entry_type: 'open', register_nonce: 'n0nce' }));
@@ -169,6 +198,24 @@ describe('EventActions', () => {
         expect(JSON.parse(options.body)).toEqual({ name: 'Rafi', email: 'rafi@example.test', website: '', nonce: 'n0nce' });
         expect(wrapper.find('form').exists()).toBe(false);
         expect(wrapper.emitted('done')).toHaveLength(1);
+    });
+
+    it('hands focus to the badge that replaced the Register button once the dialog closes', async () => {
+        window.fluentEventFcomPortal.is_logged_in = false;
+        let closeDialog;
+        ElMessageBox.alert.mockReturnValueOnce(new Promise((resolve) => { closeDialog = resolve; }));
+        wrapper = actions(rsvp({ entry_type: 'open', register_nonce: 'n0nce' }));
+
+        await wrapper.find('button').trigger('click');
+        await wrapper.find('#fe-guest-name-5').setValue('Rafi');
+        await wrapper.find('#fe-guest-email-5').setValue('rafi@example.test');
+        await wrapper.find('form').trigger('submit');
+        await flushPromises();
+        await wrapper.setProps({ event: rsvp({ entry_type: 'open', my_status: 'going' }) });
+        closeDialog();
+        await flushPromises();
+
+        expect(document.activeElement).toBe(wrapper.find('.fe-event-actions__badge').element);
     });
 
     it("warns a visitor whose email is already registered, and changes nothing", async () => {

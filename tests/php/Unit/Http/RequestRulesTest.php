@@ -10,6 +10,7 @@ use FluentEvent\App\Http\Requests\ReportRequest;
 use FluentEvent\App\Http\Requests\SettingsRequest;
 use FluentEvent\App\Models\Event;
 use FluentEvent\Framework\Validator\ValidationException;
+use FluentEvent\Framework\Validator\Validator;
 use FluentEvent\Tests\TestCase;
 
 /**
@@ -39,6 +40,37 @@ class RequestRulesTest extends TestCase
         };
     }
 
+    public function test_a_venue_is_picked_or_created_and_an_old_events_typed_details_need_only_a_name()
+    {
+        $max = Event::venueMaxLength();
+
+        $oneOff = EventRequest::rules($this->eventInput());
+        $this->assertSame('required|string|max:' . $max, $oneOff['venue']);
+        $this->assertSame('nullable|string|max:500', $oneOff['address']);
+
+        $created = EventRequest::rules($this->eventInput(['venue_source' => 'new']));
+        $this->assertSame('required|string|max:500', $created['address']);
+
+        $picking = EventRequest::rules($this->eventInput(['venue_type' => 'hybrid', 'venue_source' => 'saved']));
+        $this->assertSame('required|integer|min:1', $picking['venue_id']);
+        $this->assertSame('nullable|string|max:' . $max, $picking['venue']);
+
+        $online = EventRequest::rules($this->eventInput(['venue_type' => 'online', 'venue_source' => 'saved']));
+        $this->assertSame('nullable|integer', $online['venue_id']);
+    }
+
+    public function test_an_online_event_drops_every_venue_field_and_a_hybrid_keeps_them()
+    {
+        $address = ['city' => 'Leeds', 'zip_code' => 'LS1', 'country' => 'UK', 'map_url' => 'https://maps.example.com/x'];
+
+        $online = EventRequest::format($this->eventInput(['venue_type' => 'online'] + $address))['meta'];
+        $this->assertSame(['', '', '', '', '', ''], [$online['venue'], $online['address'], $online['city'], $online['zip_code'], $online['country'], $online['map_url']]);
+
+        $hybrid = EventRequest::format($this->eventInput(['venue_type' => 'hybrid'] + $address))['meta'];
+        $this->assertSame('Leeds', $hybrid['city']);
+        $this->assertSame('https://meet.example.com/x', $hybrid['online_meeting_url']);
+    }
+
     private function eventInput(array $overrides = [])
     {
         return array_merge([
@@ -65,6 +97,16 @@ class RequestRulesTest extends TestCase
         $this->assertSame('nullable|url', EventRequest::rules(['venue_type' => 'offline'])['online_meeting_url']);
     }
 
+    public function test_a_hybrid_event_needs_an_online_url_and_a_venue_name()
+    {
+        $rules = EventRequest::rules(['venue_type' => 'hybrid']);
+
+        $this->assertSame('required', $rules['online_meeting_url']);
+        $this->assertStringStartsWith('required|', $rules['venue']);
+        $this->assertStringStartsWith('required|', EventRequest::rules(['venue_type' => 'offline'])['venue']);
+        $this->assertStringStartsNotWith('required', EventRequest::rules(['venue_type' => 'online'])['venue']);
+    }
+
     // 100 by default; a site may raise it with a filter, never past 255.
     public function test_a_venue_name_is_capped_at_its_filterable_limit()
     {
@@ -72,6 +114,33 @@ class RequestRulesTest extends TestCase
 
         Functions\when('apply_filters')->justReturn(1000);
         $this->assertSame(255, Event::venueMaxLength());
+    }
+
+    // Each save renders the markdown, so an unbounded body means unbounded work.
+    public function test_the_description_is_capped_at_65535_characters()
+    {
+        $rule = ['description_md' => EventRequest::rules([])['description_md']];
+        $check = function ($markdown) use ($rule) {
+            $validator = Validator::make(['description_md' => $markdown], $rule, EventRequest::messages());
+            $validator->fails();
+
+            return $validator->errors();
+        };
+
+        $this->assertSame([], $check(str_repeat('é', 65535)));
+        $this->assertSame(
+            ['description_md' => ['max' => 'Event Description cannot exceed 65535 characters.']],
+            $check(str_repeat('a', 65536))
+        );
+    }
+
+    public function test_a_site_can_change_the_description_limit_with_a_filter()
+    {
+        Functions\when('apply_filters')->justReturn(200000);
+        $this->assertSame('nullable|string|max:200000', EventRequest::rules([])['description_md']);
+
+        Functions\when('apply_filters')->justReturn(0);
+        $this->assertSame(1, Event::descriptionMaxLength());
     }
 
     public function test_formatting_an_event_drops_fields_the_request_does_not_own()
@@ -138,6 +207,15 @@ class RequestRulesTest extends TestCase
 
         $this->assertSame('', $meta['venue']);
         $this->assertSame('', $meta['address']);
+        $this->assertSame('https://meet.example.com/x', $meta['online_meeting_url']);
+    }
+
+    public function test_a_hybrid_event_keeps_both_its_venue_and_meeting_link()
+    {
+        $meta = EventRequest::format($this->eventInput(['venue_type' => 'hybrid']))['meta'];
+
+        $this->assertSame('Hall A', $meta['venue']);
+        $this->assertSame('12 Road', $meta['address']);
         $this->assertSame('https://meet.example.com/x', $meta['online_meeting_url']);
     }
 

@@ -7,6 +7,7 @@ use FluentEvent\App\Models\Guest;
 use FluentEvent\App\Services\EventPageService;
 use FluentEvent\App\Services\EventService;
 use FluentEvent\App\Services\PostService;
+use FluentEvent\App\Services\VenueService;
 use FluentEvent\App\Utils\DateTimeHelper;
 use FluentEvent\App\Http\Requests\EventRequest;
 use FluentEvent\Facade\DB;
@@ -34,7 +35,7 @@ class EventController extends Controller
             ->searchBy($request->getSafe('search', 'sanitize_text_field'))
             ->byCalendar($request->getSafe('calendar_id', 'intval'))
             ->byStatus($request->getSafe('status', 'sanitize_text_field'))
-            ->inDateRange($from, $to)
+            ->inDateRange($from, $to, $request->getSafe('timezone', 'sanitize_text_field'))
             ->byPeriod($request->getSafe('period', 'sanitize_text_field'));
 
         // As in the community calendar: only a real window of at most two months skips paging.
@@ -49,6 +50,15 @@ class EventController extends Controller
                 ? $events->paginate(EventRequest::perPage($request))
                 : $events->get()
         ];
+
+        $list = $paginate ? $data['events']->items() : $data['events']->all();
+        VenueService::primeEvents($list);
+
+        foreach ($list as $event) {
+            $event->location = VenueService::eventLocation($event);
+            // Left out like post_content: up to 64 KB per event, read only by the single-event endpoints (edit, clone).
+            $event->meta = Arr::except((array) $event->meta, ['description_md']);
+        }
 
         /**
          * The admin events list, for add-ons to append fields to each event.
@@ -76,6 +86,9 @@ class EventController extends Controller
 
         // `post` is hidden from JSON, so "Clone Event" reads the slug from here.
         $event->slug = $event->post->post_name;
+        // Where it happens, read live from its venue when linked (the admin overview, drawer and edit form).
+        $event->location = VenueService::eventLocation($event);
+        $event->venue_id = $event->location['venue_id'];
 
         $data = [
             'event'      => $event->append('description'),
@@ -113,8 +126,19 @@ class EventController extends Controller
         $data = EventRequest::sanitize($request->all());
         $this->validate($data, EventRequest::rules($data), EventRequest::messages());
         EventRequest::validateDateWindow($data);
+        EventRequest::validateVenue($data, $request->get('map_url', ''));
+        $venue = VenueService::createFromEvent($data);
 
-        $event = EventService::createEvent(EventRequest::format($data));
+        try {
+            $event = EventService::createEvent(EventRequest::format($data));
+        } catch (\Throwable $e) {
+            VenueService::discard($venue);
+            throw $e;
+        }
+
+        if ($venue) {
+            do_action('fluent_event/venue/created', $venue);
+        }
 
         do_action('fluent_event/event/created', $event);
 
@@ -129,8 +153,26 @@ class EventController extends Controller
         $event = Event::query()->findOrFail($id);
 
         $data = EventRequest::sanitize($request->all());
+
+        // An event from before saved venues, sent back with its own details untouched, keeps them: no venue is
+        // made. Checked before the rules, since New Venue requires an address an old event may not have.
+        if (Arr::get($data, 'venue_source') === 'new' && !VenueService::eventVenueId($event->post_id)) {
+            $meta = (array) $event->meta;
+            $untouched = true;
+
+            foreach (['venue', 'address', 'city', 'zip_code', 'country', 'map_url'] as $key) {
+                $untouched = $untouched && trim((string) Arr::get($data, $key, '')) === trim((string) Arr::get($meta, $key, ''));
+            }
+
+            if ($untouched) {
+                $data['venue_source'] = null;
+            }
+        }
+
         $this->validate($data, EventRequest::rules($data), EventRequest::messages());
         EventRequest::validateDateWindow($data);
+        EventRequest::validateVenue($data, $request->get('map_url', ''));
+        $venue = VenueService::createFromEvent($data);
 
         $data     = EventRequest::format($data, $event->meta);
         $timezone = DateTimeHelper::getValidatedTimeZone(Arr::get($data, 'timezone'));
@@ -138,27 +180,38 @@ class EventController extends Controller
         $previousCalendarId = (int) $event->calendar_id;
         $calendarId         = (int) Arr::get($data, 'calendar_id');
 
-        DB::transaction(function () use ($event, $data, $timezone, $calendarId, $previousCalendarId) {
-            PostService::updateEventPost($event->post_id, $data);
+        try {
+            DB::transaction(function () use ($event, $data, $timezone, $calendarId, $previousCalendarId) {
+                PostService::updateEventPost($event->post_id, $data);
 
-            $event->fill([
-                'calendar_id' => $calendarId,
-                'status'      => Arr::get($data, 'status'),
-                'start_at'    => DateTimeHelper::convertToUtc(Arr::get($data, 'start_at'), $timezone),
-                'end_at'      => DateTimeHelper::convertToUtc(Arr::get($data, 'end_at'), $timezone),
-                'timezone'    => $timezone,
-                'venue_type'  => Arr::get($data, 'venue_type'),
-                'meta'        => Arr::get($data, 'meta', []),
-            ]);
+                $event->fill([
+                    'calendar_id' => $calendarId,
+                    'status'      => Arr::get($data, 'status'),
+                    'start_at'    => DateTimeHelper::convertToUtc(Arr::get($data, 'start_at'), $timezone),
+                    'end_at'      => DateTimeHelper::convertToUtc(Arr::get($data, 'end_at'), $timezone),
+                    'timezone'    => $timezone,
+                    'venue_type'  => Arr::get($data, 'venue_type'),
+                    'meta'        => Arr::get($data, 'meta', []),
+                ]);
 
-            $event->save();
+                $event->save();
 
-            if ($calendarId !== $previousCalendarId) {
-                Guest::query()
-                    ->where('event_id', $event->id)
-                    ->update(['calendar_id' => $calendarId]);
-            }
-        });
+                VenueService::linkEvent($event->post_id, Arr::get($data, 'venue_id'));
+
+                if ($calendarId !== $previousCalendarId) {
+                    Guest::query()
+                        ->where('event_id', $event->id)
+                        ->update(['calendar_id' => $calendarId]);
+                }
+            });
+        } catch (\Throwable $e) {
+            VenueService::discard($venue);
+            throw $e;
+        }
+
+        if ($venue) {
+            do_action('fluent_event/venue/created', $venue);
+        }
 
         do_action('fluent_event/event/updated', $event);
 

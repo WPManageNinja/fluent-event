@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { shallowMount } from '@vue/test-utils';
 import main from '@/mixins/main';
 import EventSettings from '@/modules/events/parts/EventSettings.vue';
@@ -8,18 +8,15 @@ const settings = meta => shallowMount(EventSettings, {
     global: {
         mixins: [main],
         renderStubDefaultSlot: true,
-        mocks: { $router: { push: vi.fn() } },
     },
 });
 
 const rows = wrapper => wrapper.findAll('.fe-event-settings__row')
     .map(row => [row.find('.fe-event-settings__label').text(), row.find('.fe-event-settings__value').text()]);
 
-// Each column's title with its rows' names, in order.
-const columns = wrapper => wrapper.findAll('.fe-event-settings__section').map(section => [
-    section.find('.fe-event-settings__section-title').text(),
-    section.findAll('.fe-event-settings__label').map(label => label.text()),
-]);
+// Each column's rows' names, in order: Registration first, then Event Page.
+const columns = wrapper => wrapper.findAll('.fe-event-settings__section')
+    .map(section => section.findAll('.fe-event-settings__label').map(label => label.text()));
 
 describe('EventSettings', () => {
     it('lists each setting by its name with what it is set to, Registration first, then Event Page', () => {
@@ -38,8 +35,8 @@ describe('EventSettings', () => {
         const wrapper = settings({ entry_type: 'open', capacity: 10, show_spots_left: 'yes', waitlist: 'yes' });
 
         expect(columns(wrapper)).toEqual([
-            ['Registration', ['Entry Type', 'Capacity', 'Waitlist']],
-            ['Event Page', ['Start Time Display', 'Guest count', 'Spots left']],
+            ['Entry Type', 'Capacity', 'Waitlist'],
+            ['Start Time Display', 'Guest count', 'Spots left'],
         ]);
         expect(rows(wrapper)).toEqual([
             ['Entry Type', 'Open'],
@@ -68,11 +65,4 @@ describe('EventSettings', () => {
         expect(rows(wrapper)).toEqual([['Entry Type', 'None'], ['Start Time Display', 'Time Left']]);
     });
 
-    it('opens the edit form', async () => {
-        const wrapper = settings({ entry_type: 'rsvp' });
-
-        await wrapper.find('.fe-event-settings__header el-button-stub').trigger('click');
-
-        expect(wrapper.vm.$router.push).toHaveBeenCalledWith({ name: 'event_edit', params: { id: 7 } });
-    });
 });

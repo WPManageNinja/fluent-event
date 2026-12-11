@@ -9,7 +9,7 @@ const event = (id, overrides = {}) => ({
     title: `Meetup ${id}`,
     slug: `meetup-${id}`,
     space_slug: 'design',
-    start_at_site: '2026-10-20 18:00:00',
+    start_at: '2026-10-20 18:00:00',
     ...overrides
 });
 

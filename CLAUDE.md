@@ -28,6 +28,13 @@ Three things people get wrong:
   attachment FK. The column is `meta` on both `event_details` and `calendars` — open-ended,
   holds whatever per-record config accrues, and is documented by the model's `defaultMeta()`.
 
+Reusable venues are the `fevent_venue` taxonomy (term name + term meta). An `offline` or `hybrid`
+event stores **only the reference** (the term relationship), and its place is read live, so editing a
+venue shows on every event using it. "New Venue" on the form always creates a saved venue. Events from
+before venues keep their typed details in `meta` (`venue`, `address`, `city`, `zip_code`, `country`,
+`map_url`), and deleting a venue writes its details there for its events. Read a place only through
+`VenueService::eventLocation()`, which picks the venue or the meta and returns the online URL too.
+
 Entry mode lives in `event_details.meta.entry_type` — `rsvp` (logged-in going / not going, on the portal and the public event page alike; there a visitor can also say Going by name + email, final),
 `open` (a Register button opening a name + email popover — prefilled for members, email locked; a Registered badge after; in the portal a member can say Not going (`not_going`) and register again, a visitor's is final) or
 `none` (view-only: nobody registers, every viewer sees the whole event, meeting link included;
@@ -134,3 +141,10 @@ Fixed. Don't reinvent them per file.
 - **Commit and push only when the current message says so.** Approval never carries over
   from an earlier turn. Workflow in
   [commit-push-pr](.claude/skills/commit-push-pr/SKILL.md).
+
+## 7. Code Comments
+
+- Do not add inline comments that restate what the code does or describe the edit history (e.g., "updated", "fixed", "now uses").
+- Only add a comment when explaining a non-obvious *why* or a constraint that isn't clear from the code, types, or tests.
+- Remove unused or leftover comments in lines you touch.
+- This rule does not apply to required comments: `translators:` comments for strings with placeholders, and tool directives such as `phpcs:ignore` or `eslint-disable`. Add and keep them.

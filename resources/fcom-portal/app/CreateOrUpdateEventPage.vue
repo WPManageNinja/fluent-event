@@ -271,7 +271,7 @@
             <section class="fe-create-event__section">
                 <div>
                     <h2 class="fe-create-event__section-title">{{ $t('Venue Type') }}</h2>
-                    <p class="fe-create-event__section-desc">{{ $t('A venue for in-person events, a link for online ones.') }}</p>
+                    <p class="fe-create-event__section-desc">{{ $t('A venue for in-person events, a link for online ones, both for hybrid.') }}</p>
                 </div>
 
                 <div class="fe-create-event__section-fields">
@@ -283,9 +283,63 @@
                         show-labels
                     />
 
+                    <template v-if="event.venue_type !== 'online'">
+                        <el-radio-group
+                            v-if="venues.length"
+                            v-model="event.venue_source"
+                            class="fe-venue-source"
+                            :aria-label="$t('Venue')"
+                        >
+                            <el-radio value="saved">{{ $t('Saved Venue') }}</el-radio>
+                            <el-radio value="new">{{ $t('New Venue') }}</el-radio>
+                        </el-radio-group>
+
+                        <VenueSelect
+                            v-if="venueSource === 'saved'"
+                            id="fe-create-event-venue-id"
+                            v-model="event.venue_id"
+                            :venues="venues"
+                        />
+
+                        <template v-else>
+                            <el-form-item :label="$t('Venue Name')" label-position="top" for="fe-create-event-venue" required>
+                                <el-input
+                                    id="fe-create-event-venue"
+                                    v-model="event.venue"
+                                    :maxlength="venueMaxLength"
+                                    :placeholder="$t('e.g. Kingsway Hall')"
+                                />
+                            </el-form-item>
+
+                            <el-form-item
+                                :label="$t('Address')"
+                                label-position="top"
+                                for="fe-create-event-address"
+                                required
+                            >
+                                <el-input
+                                    id="fe-create-event-address"
+                                    v-model="event.address"
+                                    type="textarea"
+                                    :rows="2"
+                                    maxlength="500"
+                                    :placeholder="$t('Street and number')"
+                                />
+                            </el-form-item>
+
+                            <VenueAddressFields
+                                v-model:city="event.city"
+                                v-model:zip-code="event.zip_code"
+                                v-model:country="event.country"
+                                v-model:map-url="event.map_url"
+                                id-prefix="fe-create-event"
+                            />
+                        </template>
+                    </template>
+
                     <el-form-item
-                        v-if="event.venue_type === 'online'"
-                        :label="$t('Meeting Link')"
+                        v-if="event.venue_type !== 'offline'"
+                        :label="$t('Online URL')"
                         label-position="top"
                         for="fe-create-event-meeting-link"
                         required
@@ -298,28 +352,6 @@
                         />
                         <span class="fe-create-event__hint">{{ $t('Only http and https links are accepted.') }}</span>
                     </el-form-item>
-
-                    <template v-else>
-                        <el-form-item :label="$t('Venue Name')" label-position="top" for="fe-create-event-venue">
-                            <el-input
-                                id="fe-create-event-venue"
-                                v-model="event.venue"
-                                :maxlength="venueMaxLength"
-                                :placeholder="$t('e.g. Kingsway Hall')"
-                            />
-                        </el-form-item>
-
-                        <el-form-item :label="$t('Address')" label-position="top" for="fe-create-event-address">
-                            <el-input
-                                id="fe-create-event-address"
-                                v-model="event.address"
-                                type="textarea"
-                                :rows="2"
-                                maxlength="500"
-                                :placeholder="$t('Street, city, country')"
-                            />
-                        </el-form-item>
-                    </template>
                 </div>
             </section>
 
@@ -422,14 +454,16 @@
 
 <script>
 import dayjs from 'dayjs';
-import { ArrowLeft, Delete, ElNotification, MapLocation, Picture, QuestionFilled, VideoCamera } from '../element';
+import { ArrowLeft, Connection, Delete, ElNotification, MapLocation, Picture, QuestionFilled, VideoCamera } from '../element';
 import SegmentedSwitch from '@/components/SegmentedSwitch.vue';
 import StartDisplayPreview from '@/components/StartDisplayPreview.vue';
-import { communityApi, dateFormat, errorMessage, eventsApi, portalVars, setPageTitle, timeFormat, timezoneOffset, uploadMedia } from '../utils';
+import VenueAddressFields from '@/components/VenueAddressFields.vue';
+import VenueSelect from '@/components/VenueSelect.vue';
+import { communityApi, dateFormat, errorMessage, eventsApi, hasPortalHistory, portalVars, setPageTitle, timeFormat, timezoneOffset, uploadMedia } from '../utils';
 
 export default {
     name: 'CreateOrUpdateEventPage',
-    components: { ArrowLeft, Delete, Picture, QuestionFilled, SegmentedSwitch, StartDisplayPreview },
+    components: { ArrowLeft, Delete, Picture, QuestionFilled, SegmentedSwitch, StartDisplayPreview, VenueAddressFields, VenueSelect },
     props: {
         router: { type: Object, required: true },
         // The edit route passes these instead of the create-only props below.
@@ -473,8 +507,14 @@ export default {
                 end_time: end.format('HH:mm'),
                 timezone,
                 venue_type: 'offline',
+                venue_source: 'saved',
+                venue_id: null,
                 venue: '',
                 address: '',
+                city: '',
+                zip_code: '',
+                country: '',
+                map_url: '',
                 online_meeting_url: '',
                 cover_url: '',
                 entry_type: 'open',
@@ -484,6 +524,9 @@ export default {
                 waitlist: 'no',
                 start_display: 'relative',
             },
+            venues: [],
+            venuesLoaded: false,
+            venuesFailed: false,
             uploading: false,
             saving: false,
             startDisplayHelp: false,
@@ -499,6 +542,23 @@ export default {
         venueMaxLength() {
             return portalVars().venue_max_length;
         },
+        selectedVenue() {
+            return this.venues.find((venue) => venue.id === this.event.venue_id) || null;
+        },
+        // As the admin form: Saved with nothing to pick falls back to New; until the list has loaded
+        // (or if it fails) a linked event stays on Saved.
+        venueSource() {
+            const nothingToPick = (this.venuesLoaded && !this.venues.length) || (this.venuesFailed && !this.event.venue_id);
+
+            if (this.event.venue_source === 'saved' && nothingToPick) {
+                return 'new';
+            }
+
+            return this.event.venue_source;
+        },
+        keepsLinkedVenue() {
+            return this.venueSource === 'saved' && !this.venuesLoaded && !!this.event.venue_id;
+        },
         // The `event` field of the composer's POST feeds (FeedHandler builds the event from it), or an edit's PATCH.
         payload() {
             const event = this.event;
@@ -509,8 +569,15 @@ export default {
                 end_at: `${event.end_date} ${event.end_time}:00`,
                 timezone: event.timezone,
                 venue_type: event.venue_type,
+                // The server keeps an old event's own details when they come back untouched.
+                venue_source: this.venueSource,
+                venue_id: this.venueSource === 'saved' && (this.selectedVenue || this.keepsLinkedVenue) ? event.venue_id : null,
                 venue: event.venue,
                 address: event.address,
+                city: event.city,
+                zip_code: event.zip_code,
+                country: event.country,
+                map_url: event.map_url,
                 online_meeting_url: event.online_meeting_url,
                 cover_url: event.cover_url,
                 entry_type: event.entry_type,
@@ -544,6 +611,7 @@ export default {
             return [
                 { value: 'offline', label: this.$t('In Person'), icon: MapLocation },
                 { value: 'online', label: this.$t('Online'), icon: VideoCamera },
+                    { value: 'hybrid', label: this.$t('Hybrid'), icon: Connection },
             ];
         },
         startDisplays() {
@@ -566,7 +634,7 @@ export default {
             return [
                 { value: 'open', label: this.$t('Open'), hint: this.$t('Guests register with their name and email, no login needed.') },
                 { value: 'rsvp', label: this.$t('RSVP'), hint: this.$t('Logged-in members say whether they are going.') },
-                { value: 'none', label: this.$t('None'), hint: this.$t('Nobody registers. Anyone who can see the event sees all of it, meeting link included.') },
+                { value: 'none', label: this.$t('None'), hint: this.$t('Nobody registers. Anyone who can see the event sees all of it, online URL included.') },
             ];
         },
     },
@@ -581,14 +649,27 @@ export default {
     mounted() {
         setPageTitle(this.eventSlug ? this.$t('Edit Event') : this.$t('Create Event'));
 
+        // The picker is needed only once the form shows, so an edit or clone loads its event first.
         if (this.eventSlug || this.cloneSourceSlug) {
-            this.loadEvent();
+            this.loadEvent().then(this.loadVenues);
             return;
         }
 
+        this.loadVenues();
         this.$refs.titleInput.focus();
     },
     methods: {
+        // Without saved venues the form offers New Venue (and an old event's own details).
+        loadVenues() {
+            eventsApi.get('venues/options')
+                .then(({ venues }) => {
+                    this.venues = venues || [];
+                    this.venuesLoaded = true;
+                })
+                .catch(() => {
+                    this.venuesFailed = true;
+                });
+        },
         // Checked before fcom's composer is touched, since opening it moves the focus to its title; the server still validates.
         submit() {
             const error = this.validateEvent();
@@ -618,6 +699,8 @@ export default {
                 }
 
                 const meta = event.meta || {};
+                const place = event.location || meta;
+                const hasOldVenue = !event.venue_id && event.venue_type !== 'online' && !!(meta.venue || meta.address);
                 const start = dayjs(event.start_at_local);
                 const end = dayjs(event.end_at_local);
 
@@ -629,8 +712,15 @@ export default {
                     end_time: end.format('HH:mm'),
                     timezone: event.timezone || this.event.timezone,
                     venue_type: event.venue_type || 'offline',
-                    venue: meta.venue || '',
-                    address: meta.address || '',
+                    venue_id: event.venue_id || null,
+                    venue_source: hasOldVenue ? 'new' : 'saved',
+                    // A linked event's fields start from its venue, so New Venue can begin from it.
+                    venue: place.venue || '',
+                    address: place.address || '',
+                    city: place.city || '',
+                    zip_code: place.zip_code || '',
+                    country: place.country || '',
+                    map_url: place.map_url || '',
                     online_meeting_url: meta.online_meeting_url || '',
                     cover_url: meta.cover_url || '',
                     entry_type: meta.entry_type || 'open',
@@ -686,7 +776,7 @@ export default {
                 });
 
                 ElNotification({ type: 'success', message: response.message });
-                this.router.back();
+                this.goBack();
             } catch (error) {
                 this.showError(error);
             } finally {
@@ -707,8 +797,16 @@ export default {
                 return this.$t('End must be after the start.');
             }
 
-            if (this.event.venue_type === 'online' && !this.event.online_meeting_url.trim()) {
-                return this.$t('An online event needs a meeting link.');
+            if (this.event.venue_type !== 'online' && this.venueSource === 'saved' && !this.selectedVenue && !this.keepsLinkedVenue) {
+                return this.$t('Choose a saved venue.');
+            }
+
+            if (this.event.venue_type !== 'online' && this.venueSource === 'new' && !this.event.venue.trim()) {
+                return this.$t('An in-person or hybrid event needs a venue name.');
+            }
+
+            if (this.event.venue_type !== 'offline' && !this.event.online_meeting_url.trim()) {
+                return this.$t('An online or hybrid event needs an online URL.');
             }
 
             return '';
@@ -723,7 +821,12 @@ export default {
             ElNotification({ type: 'error', title: this.$t('Error'), message: errorMessage(error) });
         },
         goBack() {
-            this.router.back();
+            if (hasPortalHistory()) {
+                this.router.back();
+                return;
+            }
+
+            this.router.push({ name: 'fe_events' });
         },
         async uploadCover(changeEvent) {
             const file = changeEvent.target.files[0];

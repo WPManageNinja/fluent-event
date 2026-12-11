@@ -93,4 +93,22 @@ class PortalMenuTest extends IntegrationTestCase
         $this->assertSame('no', $item['enabled']);
         $this->assertSame(FcomHelper::baseUrl('events'), $item['permalink']);
     }
+
+    public function test_venue_strings_are_translated_in_the_portal_not_sent_as_menu_keys()
+    {
+        $handler = new PortalHandler();
+        $call = function ($method) use ($handler) {
+            $reflection = new \ReflectionMethod($handler, $method);
+            $reflection->setAccessible(true);
+
+            return $reflection->invoke($handler);
+        };
+
+        $this->assertSame(
+            ['slug', 'title', 'is_system', 'is_locked', 'enabled', 'permalink', 'link_classes', 'shape_svg'],
+            array_keys($call('menuItem'))
+        );
+        $this->assertArrayHasKey('Saved Venue', $call('strings'));
+        $this->assertArrayHasKey('Open map', $call('strings'));
+    }
 }

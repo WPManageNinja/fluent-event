@@ -9,6 +9,7 @@ use FluentEvent\App\Models\Event;
 use FluentEvent\App\Services\EventPageService;
 use FluentEvent\App\Services\EventService;
 use FluentEvent\App\Services\RegistrationService;
+use FluentEvent\App\Services\VenueService;
 use FluentEvent\App\Services\Settings;
 use FluentEvent\App\Utils\DateTimeHelper;
 use FluentEvent\App\Utils\Enqueuer\Enqueue;
@@ -35,6 +36,9 @@ class FrontEndHandler
 
     // The event its own address opened, found before the theme prints so a hidden one can answer 404.
     protected static $pageEvent;
+
+    // The visitor's timezone, which portal.js keeps in this cookie; lists and the calendar grid read their days in it.
+    const ZONE_COOKIE = 'fevent_tz';
 
     public function register()
     {
@@ -276,6 +280,11 @@ class FrontEndHandler
 
         Enqueue::style(self::ASSET_HANDLE, 'portal/portal.scss', [], FLUENT_EVENT_PLUGIN_VERSION);
         Enqueue::script(self::ASSET_HANDLE, 'portal/portal.js', [], FLUENT_EVENT_PLUGIN_VERSION, true);
+        wp_localize_script(self::ASSET_HANDLE, 'fluentEventTimes', [
+            'date_format' => DateTimeHelper::convertToDayJsFormat(get_option('date_format')),
+            'time_format' => DateTimeHelper::convertToDayJsFormat(get_option('time_format')),
+            'date_names'  => DateTimeHelper::dayjsNames(),
+        ]);
     }
 
     // An untitled list page's tab reads what the shortcode shows.
@@ -304,7 +313,7 @@ class FrontEndHandler
             $event = static::$pageEvent;
             $title = $event->title;
             $description = wp_trim_words(wp_strip_all_tags($event->description), 30)
-                ?: DateTimeHelper::dateRange($event->start_at_site, $event->end_at_site);
+                ?: DateTimeHelper::dateRange($event->start_at_local, $event->end_at_local);
             $url = EventPageService::url($event);
         } elseif ($this->isPage('events_page_id') || is_post_type_archive(EventPost::POST_TYPE)) {
             $calendar = $this->urlCalendar();
@@ -512,7 +521,7 @@ class FrontEndHandler
         ];
 
         if ($view === 'calendar') {
-            $data['grid'] = $this->calendarGrid($span, $date ?: wp_date('Y-m-d'), $events, $calendarsById);
+            $data['grid'] = $this->calendarGrid($span, $date ?: wp_date('Y-m-d', null, $this->viewerZone()), $events, $calendarsById);
         } else {
             $paginator = $events
                 ->byPeriod($filter === 'all' ? '' : $filter)
@@ -520,6 +529,7 @@ class FrontEndHandler
 
             // Each row's link reads its post through get_permalink(): one query for the page's posts, not one each.
             _prime_post_caches(wp_list_pluck($paginator->items(), 'post_id'), false, false);
+            VenueService::primeEvents($paginator->items());
 
             $data['rows'] = array_map(function ($event) use ($calendarsById) {
                 return $this->eventRow($event, $calendarsById->get($event->calendar_id));
@@ -578,7 +588,7 @@ class FrontEndHandler
     {
         $calendar = $event->calendar;
         $seats = EventService::seatCounts([$event->id]);
-        $formatted = EventService::formatEvent($event, $seats[(int) $event->id] ?? 0, RegistrationService::memberStatus($event), false, false);
+        $formatted = EventService::formatEvent($event, $seats[(int) $event->id] ?? 0, RegistrationService::memberStatus($event), false);
         $isOnline = $event->venue_type === 'online';
 
         return [
@@ -588,49 +598,54 @@ class FrontEndHandler
             'calendar_url'   => $this->calendarUrl($calendar->slug),
             'calendar_color' => $this->calendarColor($calendar),
             'is_online'      => $isOnline,
-            'location'       => $isOnline ? __('Online', 'fluent-event') : ($formatted['venue'] ?: __('In person', 'fluent-event')),
-            // The heading reads the site's clock, like every list; the side card leads with the event's own.
-            'site_date'      => DateTimeHelper::dateRange($event->start_at_site, $event->end_at_site),
-            'site_time'      => DateTimeHelper::timeRange($event->start_at_site, $event->end_at_site, wp_timezone_string()),
+            'is_hybrid'      => $event->venue_type === 'hybrid',
+            // A hybrid event lists its venue and "Online" as two items, so the venue name reads on its own.
+            'location'       => Event::locationLabel($event->venue_type === 'hybrid' ? 'offline' : $event->venue_type, $formatted['venue']),
+            // The event's own clock until portal.js rewrites the heading in the viewer's.
+            'when_date'      => DateTimeHelper::dateRange($event->start_at_local, $event->end_at_local),
+            'when_time'      => DateTimeHelper::timeRange($event->start_at_local, $event->end_at_local, $event->timezone),
             'side'           => EventPageService::sideCard($event, $formatted, EventPageService::url($event)),
         ];
     }
 
-    // Dates and times in the site's timezone and formats, as in the admin lists.
+    // Labels in the site's formats and the visitor's timezone; portal.js rewrites them on a first visit, before the cookie.
     protected function eventRow(Event $event, Calendar $calendar)
     {
+        $zone = $this->viewerZone();
         $start = strtotime($event->start_at . ' UTC');
         $end = strtotime($event->end_at . ' UTC');
         $timeFormat = get_option('time_format');
         // An end at midnight stays on the start's day, as calendarGrid() draws it.
-        $endFormat = wp_date('Y-m-d', $start) === wp_date('Y-m-d', max($start, $end - 1)) ? $timeFormat : get_option('date_format') . ' ' . $timeFormat;
+        $endFormat = wp_date('Y-m-d', $start, $zone) === wp_date('Y-m-d', max($start, $end - 1), $zone) ? $timeFormat : get_option('date_format') . ' ' . $timeFormat;
         $isOnline = $event->venue_type === 'online';
 
         return [
             'title'      => $event->title,
-            'date'       => wp_date(get_option('date_format'), $start),
-            'weekday'    => wp_date('l', $start),
-            'time'       => wp_date($timeFormat, $start),
+            'date'       => wp_date(get_option('date_format'), $start, $zone),
+            'weekday'    => wp_date('l', $start, $zone),
+            'time'       => wp_date($timeFormat, $start, $zone),
             /* translators: 1: start, 2: end (each a time, or a date and time) */
-            'time_range' => sprintf(_x('%1$s – %2$s', 'time range', 'fluent-event'), wp_date($timeFormat, $start), wp_date($endFormat, $end)),
+            'time_range' => sprintf(_x('%1$s – %2$s', 'time range', 'fluent-event'), wp_date($timeFormat, $start, $zone), wp_date($endFormat, $end, $zone)),
             'is_online'  => $isOnline,
-            'location'   => $isOnline ? __('Online', 'fluent-event') : (Arr::get($event->meta, 'venue') ?: __('In person', 'fluent-event')),
+            'location'   => Event::locationLabel($event->venue_type, VenueService::eventLocation($event)['venue']),
             'cover_url'  => Arr::get($event->meta, 'cover_url', ''),
             'url'        => EventPageService::url($event),
             'calendar'   => $calendar->title,
             'color'      => $this->calendarColor($calendar),
             'start'      => $start,
             'end'        => $end,
+            'start_at'   => $event->start_at,
+            'end_at'     => $event->end_at,
         ];
     }
 
     // The calendar view, laid out like the admin's: a month of whole weeks, or a week or a day of hours. An event
-    // shows on every day it covers, in its calendar's colour; days are the site's days, as in every list.
+    // shows on every day it covers, in its calendar's colour; days are the visitor's days, as in every list.
     protected function calendarGrid($span, $date, $events, $calendarsById)
     {
         global $wp_locale;
 
-        $zone = wp_timezone();
+        $zone = $this->viewerZone();
         $anchor = date_create_immutable($date, $zone);
         $startOfWeek = (int) get_option('start_of_week');
         $weekStart = function (\DateTimeImmutable $day) use ($startOfWeek) {
@@ -642,33 +657,34 @@ class FrontEndHandler
             $anchor = $anchor->modify('first day of this month');
             $from = $weekStart($anchor);
             $to = $weekStart($anchor->modify('last day of this month'))->modify('+6 days');
-            $label = wp_date('F Y', $anchor->getTimestamp());
+            $label = wp_date('F Y', $anchor->getTimestamp(), $zone);
         } elseif ($span === 'week') {
             $from = $weekStart($anchor);
             $to = $from->modify('+6 days');
             /* translators: 1: start date, 2: end date */
-            $label = sprintf(_x('%1$s – %2$s', 'date range', 'fluent-event'), wp_date('M j', $from->getTimestamp()), wp_date('M j, Y', $to->getTimestamp()));
+            $label = sprintf(_x('%1$s – %2$s', 'date range', 'fluent-event'), wp_date('M j', $from->getTimestamp(), $zone), wp_date('M j, Y', $to->getTimestamp(), $zone));
         } else {
             $from = $to = $anchor;
-            $label = wp_date(get_option('date_format'), $anchor->getTimestamp());
+            $label = wp_date(get_option('date_format'), $anchor->getTimestamp(), $zone);
         }
 
         $byDay = [];
-        $rows = $events->inDateRange($from->format('Y-m-d'), $to->format('Y-m-d'))->orderBy('start_at', 'ASC')->get();
+        $rows = $events->inDateRange($from->format('Y-m-d'), $to->format('Y-m-d'), $zone->getName())->orderBy('start_at', 'ASC')->get();
         _prime_post_caches($rows->pluck('post_id')->all(), false, false);
+        VenueService::primeEvents($rows->all());
 
         foreach ($rows as $event) {
             $row = $this->eventRow($event, $calendarsById->get($event->calendar_id));
-            $firstDay = date_create_immutable(wp_date('Y-m-d', $row['start']), $zone);
+            $firstDay = date_create_immutable(wp_date('Y-m-d', $row['start'], $zone), $zone);
             // An event ending at midnight ends the day before.
-            $lastDay = date_create_immutable(wp_date('Y-m-d', max($row['start'], $row['end'] - 1)), $zone);
+            $lastDay = date_create_immutable(wp_date('Y-m-d', max($row['start'], $row['end'] - 1), $zone), $zone);
 
             for ($day = max($firstDay, $from); $day <= min($lastDay, $to); $day = $day->modify('+1 day')) {
                 $byDay[$day->format('Y-m-d')][] = $row + ['day_index' => $firstDay->diff($day)->days + 1];
             }
         }
 
-        $today = wp_date('Y-m-d');
+        $today = wp_date('Y-m-d', null, $zone);
         $days = [];
 
         for ($day = $from; $day <= $to; $day = $day->modify('+1 day')) {
@@ -684,7 +700,7 @@ class FrontEndHandler
                 'number'  => (int) $day->format('j'),
                 'name'    => $wp_locale->get_weekday_abbrev($wp_locale->get_weekday((int) $day->format('w'))),
                 // Titles the "+N more" popover.
-                'label'   => wp_date('l, M j', $day->getTimestamp()),
+                'label'   => wp_date('l, M j', $day->getTimestamp(), $zone),
                 'today'   => $key === $today,
                 'outside' => $span === 'month' && $day->format('n') !== $anchor->format('n'),
                 'entries' => $entries,
@@ -701,6 +717,7 @@ class FrontEndHandler
 
         return [
             'span'  => $span,
+            'zone'  => $zone->getName(),
             'label' => $label,
             'prev'  => $anchor->modify('-1 ' . $span)->format('Y-m-d'),
             'next'  => $anchor->modify('+1 ' . $span)->format('Y-m-d'),
@@ -716,8 +733,9 @@ class FrontEndHandler
         $dayStart = $day->getTimestamp();
         $dayEnd = $day->modify('+1 day')->getTimestamp();
         // Clock minutes, not minutes elapsed: a daylight-saving day still lines up with the 24 hour labels.
-        $clock = function ($timestamp) {
-            return (int) wp_date('G', $timestamp) * 60 + (int) wp_date('i', $timestamp);
+        $zone = $this->viewerZone();
+        $clock = function ($timestamp) use ($zone) {
+            return (int) wp_date('G', $timestamp, $zone) * 60 + (int) wp_date('i', $timestamp, $zone);
         };
 
         foreach ($entries as &$entry) {
@@ -762,6 +780,16 @@ class FrontEndHandler
         }
 
         return $entries;
+    }
+
+    protected function viewerZone()
+    {
+        // portal.js's in-place fetches name it in the URL too, so a page cache keyed by URL can't answer in another zone.
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only display preference
+        $name = isset($_GET[self::ZONE_COOKIE]) ? sanitize_text_field(wp_unslash($_GET[self::ZONE_COOKIE]))
+            : (isset($_COOKIE[self::ZONE_COOKIE]) ? sanitize_text_field(wp_unslash($_COOKIE[self::ZONE_COOKIE])) : '');
+
+        return new \DateTimeZone(DateTimeHelper::getValidatedTimeZone($name ?: wp_timezone_string()));
     }
 
     // Like the admin's events list, the last view and tab are kept per browser. A link that names them wins

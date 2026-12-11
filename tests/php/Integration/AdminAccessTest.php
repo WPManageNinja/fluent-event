@@ -22,6 +22,9 @@ class AdminAccessTest extends IntegrationTestCase
             'calendar names' => ['GET', 'calendars/options'],
             'events'         => ['GET', 'events'],
             'new event'      => ['POST', 'events', ['title' => 'Nope']],
+            'venues'         => ['GET', 'venues'],
+            'venue names'    => ['GET', 'venues/options'],
+            'new venue'      => ['POST', 'venues', ['name' => 'Nope', 'address' => '1 Road']],
         ];
     }
 

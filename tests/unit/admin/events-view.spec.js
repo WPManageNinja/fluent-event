@@ -55,6 +55,7 @@ describe('EventsView', () => {
                 search: '',
                 status: '',
                 calendar_id: '',
+                timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
                 page: 1,
                 per_page: 10,
                 period: 'past',

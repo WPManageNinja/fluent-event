@@ -1,9 +1,11 @@
 <template>
-    <!-- A mouse shortcut to the title link, which stays the keyboard and screen-reader route. -->
+    <!-- A calendar as a card in the grid view: the list's facts in the same order. The square and name with the row
+         menu on top, then the visibility and counts, then Add Event. A click on the card is a mouse shortcut to the
+         title link, which stays the keyboard and screen-reader route. -->
     <li class="fe-calendars__row" @click="openCalendarFromRow(calendar, $event)">
         <div class="fe-calendars__row-main">
+            <CalendarMark :calendar="calendar" />
             <div class="fe-calendars__row-name">
-                <span class="fe-calendars__swatch" :style="{ backgroundColor: $calendarColor(calendar) }" aria-hidden="true"></span>
                 <router-link
                     class="fe-calendars__row-link"
                     :title="calendar.title"
@@ -11,47 +13,36 @@
                 >
                     {{ calendar.title }}
                 </router-link>
+                <span class="fe-calendars__row-slug" :title="calendar.slug">{{ calendar.slug }}</span>
             </div>
-            <span class="fe-calendars__row-slug" :title="calendar.slug">{{ calendar.slug }}</span>
+        </div>
+
+        <div class="fe-calendars__row-menu" data-row-click="off">
+            <ActionPopover :items="calendarActions(calendar)" :subject="calendar.title" placement="bottom-end">
+                <template #trigger="{ visible }">
+                    <button
+                        type="button"
+                        class="fe-data-table__menu-trigger"
+                        :aria-label="$t('Actions for %s', calendar.title)"
+                        :title="$t('Actions for %s', calendar.title)"
+                        aria-haspopup="menu"
+                        :aria-expanded="visible"
+                    >
+                        <RiIcon name="more-2-line" class="fe-data-table__menu-icon" />
+                    </button>
+                </template>
+            </ActionPopover>
         </div>
 
         <div class="fe-calendars__row-stats" data-row-click="off">
             <span class="fe-calendars__row-status">
-                <el-dropdown trigger="click" placement="bottom-start" @command="status => changeCalendarStatus(calendar, status)">
-                    <el-tag
-                        class="fe-calendars__status-tag"
-                        :type="$calendarStatusType(calendar.status)"
-                        size="small"
-                        :aria-label="$t('Change status of %s', calendar.title)"
-                    >
-                        {{ $calendarStatusLabel(calendar.status) }}
-                        <el-icon class="fe-calendars__status-arrow" aria-hidden="true">
-                            <ArrowDown />
-                        </el-icon>
-                    </el-tag>
-
-                    <template #dropdown>
-                        <el-dropdown-menu>
-                            <el-dropdown-item
-                                v-for="option in $calendarStatuses()"
-                                :key="option.value"
-                                :command="option.value"
-                                class="fe-calendars__status-option"
-                                :class="{ 'fe-calendars__status-option--active': option.value === calendar.status }"
-                            >
-                                {{ option.label }}
-                            </el-dropdown-item>
-                        </el-dropdown-menu>
-                    </template>
-                </el-dropdown>
+                <CalendarStatusChip :calendar="calendar" @change="status => changeCalendarStatus(calendar, status)" />
             </span>
             <span class="fe-calendars__row-stat">
-                <el-icon aria-hidden="true"><Calendar /></el-icon>
-                {{ $_n('%d event', '%d events', calendar.events_count) }}
+                {{ $_n('%d event', '%d events', Number(calendar.events_count) || 0) }}
             </span>
             <span class="fe-calendars__row-stat">
-                <el-icon aria-hidden="true"><User /></el-icon>
-                {{ $_n('%d guest', '%d guests', calendar.guests_count) }}
+                {{ $_n('%d guest', '%d guests', Number(calendar.guests_count) || 0) }}
             </span>
         </div>
 
@@ -60,30 +51,27 @@
                 <el-icon><Plus /></el-icon>
                 <span>{{ $t('Add Event') }}</span>
             </el-button>
-
-            <ActionPopover
-                :items="calendarActions(calendar)"
-                :subject="calendar.title"
-                placement="bottom-end"
-            />
         </div>
     </li>
 </template>
 
 <script type="text/javascript">
-    import { ArrowDown, Calendar, Plus, User } from '@element-plus/icons-vue';
+    import { Plus } from '@element-plus/icons-vue';
     import ActionPopover from '@/components/ActionPopover.vue';
+    import RiIcon from '@/components/RiIcon.vue';
     import calendarActions from '../calendarActions';
+    import CalendarMark from './CalendarMark.vue';
+    import CalendarStatusChip from './CalendarStatusChip.vue';
 
-    // A calendar as a card in the card view; the list view is CalendarsTable. Both act through calendarActions.
+    // A calendar as a card in the grid view; the list view is CalendarsTable. Both act through calendarActions.
     export default {
         name: 'CalendarRow',
         components: {
-            ArrowDown,
-            Calendar,
             Plus,
-            User,
             ActionPopover,
+            RiIcon,
+            CalendarMark,
+            CalendarStatusChip,
         },
         mixins: [calendarActions],
         props: {

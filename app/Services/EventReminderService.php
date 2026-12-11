@@ -82,7 +82,7 @@ class EventReminderService
             Meta::query()->create([
                 'object_type' => Meta::OBJECT_TYPE_EVENT,
                 'object_id'   => $eventId,
-                'meta_key'    => self::META_KEY . ':' . $leadTime,
+                'meta_key'    => self::META_KEY . ':' . $leadTime, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- own fevent_meta table, not a post meta query
                 'value'       => ['status' => 'scheduled', 'cursor' => 0],
             ]);
 
@@ -345,19 +345,28 @@ class EventReminderService
     protected static function buildBody($event, $guest, $intro)
     {
         $body = self::buildGreeting($event, $guest, $intro);
-        $meta = $event->meta ?: [];
+        $location = VenueService::eventLocation($event);
+        $place = implode(', ', array_filter([trim($location['venue']), $location['full_address']]));
 
-        if ($event->venue_type === 'online' && !empty($meta['online_meeting_url'])) {
+        if ($place) {
+            /* translators: %s is the venue name and address */
+            $body .= '<p>' . sprintf(esc_html__('Attend in person: %s', 'fluent-event'), esc_html($place)) . '</p>';
+
+            if ($location['map_url']) {
+                $body .= '<p><a href="' . esc_url($location['map_url']) . '">' . esc_html__('View map', 'fluent-event') . '</a></p>';
+            }
+        }
+
+        if ($location['online_url']) {
             $body .= '<p>' . sprintf(
-                /* translators: %s is the meeting link */
-                esc_html__('Join online: %s', 'fluent-event'),
-                '<a href="' . esc_url($meta['online_meeting_url']) . '">'
-                    . esc_html($meta['online_meeting_url']) . '</a>'
+                $place
+                    /* translators: %s is the online URL */
+                    ? esc_html__('Or join online: %s', 'fluent-event')
+                    /* translators: %s is the online URL */
+                    : esc_html__('Join online: %s', 'fluent-event'),
+                '<a href="' . esc_url($location['online_url']) . '">'
+                    . esc_html($location['online_url']) . '</a>'
             ) . '</p>';
-        } elseif (!empty($meta['venue']) || !empty($meta['address'])) {
-            $body .= '<p>' . esc_html(trim(
-                ($meta['venue'] ?? '') . ' ' . ($meta['address'] ?? '')
-            )) . '</p>';
         }
 
         $body .= '<p>' . esc_html__('See you there!', 'fluent-event') . '</p>';

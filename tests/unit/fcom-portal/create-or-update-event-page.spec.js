@@ -161,6 +161,8 @@ describe('CreateOrUpdateEventPage', () => {
     it("submits through fcom's composer and mirrors its posting state on the button", async () => {
         const { vm, props } = await createPage();
         vm.event.title = 'Friday Q&A';
+        vm.event.venue = 'Kingsway Hall';
+        vm.event.address = '12 Kingsway';
 
         vm.submit();
         const onPosting = props.submitPost.mock.calls[0][0];
@@ -194,7 +196,15 @@ describe('CreateOrUpdateEventPage', () => {
 
         vm.event.end_date = '2026-12-31';
         vm.event.venue_type = 'online';
-        refused('An online event needs a meeting link.');
+        refused('An online or hybrid event needs an online URL.');
+
+        vm.event.venue_type = 'hybrid';
+        vm.event.online_meeting_url = 'https://meet.example.test/abc';
+        vm.event.venue = ' ';
+        refused('An in-person or hybrid event needs a venue name.');
+
+        vm.event.venue_type = 'offline';
+        refused('An in-person or hybrid event needs a venue name.');
 
         expect(props.submitPost).not.toHaveBeenCalled();
     });
@@ -228,13 +238,31 @@ describe('CreateOrUpdateEventPage', () => {
         expect(vm.event.cover_url).toBe('');
     });
 
-    it('goes back to wherever the page was opened from', async () => {
+    it('goes back to wherever the page was opened from in the portal', async () => {
         const { vm, props } = await createPage();
+        window.history.replaceState({ back: '/events' }, '');
 
         vm.goBack();
 
         expect(props.router.back).toHaveBeenCalled();
         expect(props.router.push).not.toHaveBeenCalled();
+    });
+
+    it('falls back to New Venue when the venue list fails to load', async () => {
+        fetch.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+        const { vm } = await createPage();
+
+        expect(vm.venueSource).toBe('new');
+    });
+
+    it('goes to the Events page when opened directly', async () => {
+        const { vm, props } = await createPage();
+        window.history.replaceState(null, '');
+
+        vm.goBack();
+
+        expect(props.router.back).not.toHaveBeenCalled();
+        expect(props.router.push).toHaveBeenCalledWith({ name: 'fe_events' });
     });
 
     describe('editing', () => {
@@ -306,8 +334,14 @@ describe('CreateOrUpdateEventPage', () => {
                 end_time: '20:00',
                 timezone: 'Europe/London',
                 venue_type: 'online',
+                venue_id: null,
+                venue_source: 'saved',
                 venue: '',
                 address: '',
+                city: '',
+                zip_code: '',
+                country: '',
+                map_url: '',
                 online_meeting_url: 'https://meet.example.test/walk',
                 cover_url: 'https://example.test/uploads/walk.png',
                 entry_type: 'open',
@@ -343,8 +377,17 @@ describe('CreateOrUpdateEventPage', () => {
             expect(unlinked.find('.fe-create-event__notice').exists()).toBe(false);
         });
 
+        it('opens an old event on New Venue with its details', async () => {
+            const { vm } = await mountEdit(json({ event: { ...stored, venue_type: 'offline', meta: { ...stored.meta, venue: 'Old Hall', address: '1 Road' } } }));
+
+            expect(vm.venueSource).toBe('new');
+            expect(vm.event).toMatchObject({ venue: 'Old Hall', address: '1 Road' });
+            expect(vm.payload).toMatchObject({ venue_source: 'new', venue_id: null, venue: 'Old Hall' });
+        });
+
         it('saves through PATCH with the calendar and status it loaded, and goes back', async () => {
             const { vm, props } = await mountEdit(undefined, { getDescription: () => '**Bring** a torch and boots' });
+            window.history.replaceState({ back: '/space/design/events/night-walk' }, '');
             vm.event.title = 'Night walk II';
             fetch.mockResolvedValueOnce(json({ message: 'Event has been successfully updated' }));
 
@@ -365,8 +408,15 @@ describe('CreateOrUpdateEventPage', () => {
                 venue_type: 'online',
                 cover_url: 'https://example.test/uploads/walk.png',
                 online_meeting_url: 'https://meet.example.test/walk',
+                // No saved venues were loaded, so the typed fields go.
+                venue_source: 'new',
+                venue_id: null,
                 venue: '',
                 address: '',
+                city: '',
+                zip_code: '',
+                country: '',
+                map_url: '',
                 entry_type: 'open',
                 show_guest_count: 'no',
                 capacity: 25,
@@ -483,7 +533,9 @@ describe('CreateOrUpdateEventPage', () => {
         it('copies just the event when it has no post', async () => {
             const { vm, props } = await mountClone({ ...source, feed_slug: undefined });
 
-            expect(fetch).toHaveBeenCalledTimes(1);
+            // The event, then the saved venues; no post to fetch.
+            expect(fetch).toHaveBeenCalledTimes(2);
+            expect(fetch.mock.calls[1][0]).toBe('https://example.test/wp-json/fluent-event/v2/venues/options');
             expect(vm.event.title).toBe('Night walk');
             expect(props.onLoaded).toHaveBeenCalledWith({ ...source, feed_slug: undefined }, null);
         });

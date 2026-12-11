@@ -276,9 +276,10 @@
         }
     }
 
+    // Every button 32px (the fields keep --fe-control-height): 5px above and below a 20px line, inside the 1px border.
     .el-button {
-        height: var(--fe-control-height, 36px);
-        padding: 7px 10px;
+        height: 32px;
+        padding: 5px 10px;
         border-radius: var(--fe-radius, 8px);
         font-size: 14px;
         font-weight: 500;

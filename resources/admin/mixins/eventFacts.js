@@ -1,5 +1,5 @@
 import dayjs from 'dayjs';
-import { daySpan } from '@/utils/date';
+import { browserClock, daySpan } from '@/utils/date';
 
 // A UTC "Y-m-d H:i:s" from the API as a timestamp.
 const utcTime = value => Date.parse(`${String(value).replace(' ', 'T')}Z`);
@@ -21,12 +21,27 @@ export default {
 
             return utcTime(this.event.start_at) <= now && now < utcTime(this.event.end_at);
         },
+        // The saved venue's name when the event has one (develop's event.location), else its own; a hybrid event with
+        // no name reads Hybrid.
         venueLabel() {
             if (this.isOnline) {
                 return this.$t('Online');
             }
 
-            return this.event.meta?.venue || this.$t('In Person');
+            const name = this.event.location?.venue || this.event.meta?.venue;
+
+            if (name) {
+                return name;
+            }
+
+            return this.event.venue_type === 'hybrid' ? this.$t('Hybrid') : this.$t('In Person');
+        },
+        // The start and end in the viewer's own time, as every admin list shows them.
+        startLocal() {
+            return browserClock(this.event.start_at);
+        },
+        endLocal() {
+            return browserClock(this.event.end_at);
         },
         guestsLabel() {
             const count = Number(this.event.guests_count) || 0;
@@ -35,20 +50,20 @@ export default {
         },
         // "3 December", with the year only when it isn't this year's.
         dateLabel() {
-            const start = dayjs(this.event.start_at_site);
+            const start = dayjs(this.startLocal);
 
             return start.format(start.year() === dayjs().year() ? 'D MMMM' : 'D MMMM YYYY');
         },
-        // "3:00 - 5:00 PM", on the site's clock.
+        // "3:00 - 5:00 PM", in the viewer's time.
         timeLabel() {
-            return this.clockRange(this.event.start_at_site, this.event.end_at_site, ' - ');
+            return this.clockRange(this.startLocal, this.endLocal, ' - ');
         },
         dayCount() {
-            if (!this.event.end_at_site) {
+            if (!this.endLocal) {
                 return 0;
             }
 
-            const span = daySpan(this.event.start_at_site, this.event.end_at_site);
+            const span = daySpan(this.startLocal, this.endLocal);
 
             return span > 1 ? span : 0;
         },

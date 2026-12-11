@@ -9,29 +9,30 @@ const tile = (event, timeFormat = 'h:mm a') => shallowMount(EventTile, {
 }).vm;
 
 describe('EventTile date line', () => {
+    // Lists show the viewer's own time; the suite runs in UTC, so a UTC start reads as written.
     afterEach(() => vi.useRealTimers());
 
     it('shows day and month, with the year only outside this one', () => {
         vi.useFakeTimers();
         vi.setSystemTime(new Date('2026-12-02T10:00:00'));
 
-        expect(tile({ start_at_site: '2026-12-03 15:00:00', end_at_site: '2026-12-03 17:00:00' }).dateLabel).toBe('3 December');
-        expect(tile({ start_at_site: '2027-01-08 15:00:00', end_at_site: '2027-01-08 17:00:00' }).dateLabel).toBe('8 January 2027');
+        expect(tile({ start_at: '2026-12-03 15:00:00', end_at: '2026-12-03 17:00:00' }).dateLabel).toBe('3 December');
+        expect(tile({ start_at: '2027-01-08 15:00:00', end_at: '2027-01-08 17:00:00' }).dateLabel).toBe('8 January 2027');
     });
 
     it('writes AM/PM once when both ends share it', () => {
-        expect(tile({ start_at_site: '2026-12-03 15:00:00', end_at_site: '2026-12-03 17:00:00' }).timeLabel).toBe('3:00 - 5:00 PM');
-        expect(tile({ start_at_site: '2026-12-03 11:30:00', end_at_site: '2026-12-03 13:00:00' }).timeLabel).toBe('11:30 AM - 1:00 PM');
+        expect(tile({ start_at: '2026-12-03 15:00:00', end_at: '2026-12-03 17:00:00' }).timeLabel).toBe('3:00 - 5:00 PM');
+        expect(tile({ start_at: '2026-12-03 11:30:00', end_at: '2026-12-03 13:00:00' }).timeLabel).toBe('11:30 AM - 1:00 PM');
     });
 
     it('shows one time when the event has no other end, and follows a 24-hour site clock', () => {
-        expect(tile({ start_at_site: '2026-12-03 10:00:00', end_at_site: null }).timeLabel).toBe('10:00 AM');
-        expect(tile({ start_at_site: '2026-12-03 14:00:00', end_at_site: '2026-12-03 15:30:00' }, 'HH:mm').timeLabel).toBe('14:00 - 15:30');
+        expect(tile({ start_at: '2026-12-03 10:00:00', end_at: null }).timeLabel).toBe('10:00 AM');
+        expect(tile({ start_at: '2026-12-03 14:00:00', end_at: '2026-12-03 15:30:00' }, 'HH:mm').timeLabel).toBe('14:00 - 15:30');
     });
 
     it('counts the days of a multi-day event', () => {
-        expect(tile({ start_at_site: '2026-11-21 10:00:00', end_at_site: '2026-12-12 10:00:00' }).dayCount).toBe(22);
-        expect(tile({ start_at_site: '2026-12-03 15:00:00', end_at_site: '2026-12-03 17:00:00' }).dayCount).toBe(0);
+        expect(tile({ start_at: '2026-11-21 10:00:00', end_at: '2026-12-12 10:00:00' }).dayCount).toBe(22);
+        expect(tile({ start_at: '2026-12-03 15:00:00', end_at: '2026-12-03 17:00:00' }).dayCount).toBe(0);
     });
 });
 
@@ -53,6 +54,8 @@ describe('EventTile facts and badges', () => {
         expect(tile({ meta: { venue: 'AuthLab' } }).venueLabel).toBe('AuthLab');
         expect(tile({}).venueLabel).toBe('In Person');
         expect(tile({ venue_type: 'online', meta: { venue: 'AuthLab' } }).venueLabel).toBe('Online');
+        expect(tile({ location: { venue: 'Kingsway Hall' }, meta: { venue: 'Old Hall' } }).venueLabel).toBe('Kingsway Hall');
+        expect(tile({ venue_type: 'hybrid' }).venueLabel).toBe('Hybrid');
     });
 
     it('counts guests, with No guests for none', () => {

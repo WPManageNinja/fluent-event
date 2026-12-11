@@ -304,7 +304,7 @@ function register() {
         });
 
         // ?space=slug starts on that space; without it, on community-wide.
-        // Only event creators get the pages: anyone else typing the URL lands on fcom's Not Found.
+        // Only event creators get the pages: for anyone else /create falls to the event view as an unknown event.
         if (portalVars().can_create_events) {
             routes.push({
                 path: '/' + paths.create_event,
@@ -366,7 +366,7 @@ function register() {
             toItem: (event) => ({
                 key: event.id,
                 title: event.title,
-                meta: [eventStart(event), event.space ? event.space.title : '', event.venue_type === 'online' ? t('Online') : t('In Person')].filter(Boolean),
+                meta: [eventStart(event), event.space ? event.space.title : '', { online: t('Online'), hybrid: t('Hybrid') }[event.venue_type] || t('In Person')].filter(Boolean),
                 hint: t('Event'),
                 route: event.space
                     ? { name: 'fe_event_view', params: { space: event.space.slug, event_slug: event.slug } }

@@ -8,6 +8,11 @@ dayjs.extend(advancedFormat);
 // advancedFormat's week tokens ("W", "GGGG") call isoWeek() and throw without it.
 dayjs.extend(isoWeek);
 
+// A stored UTC time ('YYYY-MM-DD HH:mm:ss') as the viewer's own wall clock, for lists and grids to place and print.
+export const browserClock = (utc) => (utc ? dayjs(`${utc.replace(' ', 'T')}Z`).format('YYYY-MM-DD HH:mm:ss') : '');
+
+export const browserZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+
 /** One day in milliseconds. */
 export const DAY_MS = 86400000;
 
@@ -75,6 +80,18 @@ export function siteLocale(dateTime18n) {
     dayjs.locale({ ...dayjs.Ls.en, ...names, name: SITE_LOCALE }, null, true);
 
     return SITE_LOCALE;
+}
+
+// A Day.js locale from DateTimeHelper::dayjsNames() over `base`, so a time written in the browser reads as wp_date()
+// wrote it on the server. Only for writing: Day.js parses AM/PM wrong once a locale has its own meridiem.
+// ponytail: declines only "j F" (day, then month), as wp_date() does; its reorder of "F j" into "j F" is left out.
+export function wpDateLocale(base, { meridiem, monthsGenitive, ...names }) {
+    return {
+        ...base,
+        ...names,
+        meridiem: (hour, minute, isLower) => meridiem[hour < 12 ? (isLower ? 'am' : 'AM') : (isLower ? 'pm' : 'PM')],
+        ...(monthsGenitive && { months: (date, format) => (/D\.? MMMM/.test(format) ? monthsGenitive : names.months)[date.month()] }),
+    };
 }
 
 // "Add to calendar" files (.ics).

@@ -39,6 +39,16 @@ class SanitizerTest extends IntegrationTestCase
         $this->assertSame('visitor@example.test', CustomSanitizer::sanitizeEmail(' visitor@example.test '));
     }
 
+    // Emptied, an invalid address would fail the required rule and read "Email is required."
+    public function test_an_invalid_email_is_kept_for_the_email_rule()
+    {
+        $this->assertSame('a@b', CustomSanitizer::sanitizeEmail('a@b'));
+        $this->assertSame('not-an-email', CustomSanitizer::sanitizeEmail(' not-an-email '));
+        $this->assertSame('invalid', CustomSanitizer::sanitizeEmail('<abc>'));
+        $this->assertSame('', CustomSanitizer::sanitizeEmail(''));
+        $this->assertSame('', CustomSanitizer::sanitizeEmail('   '));
+    }
+
     public function test_an_event_request_is_sanitised_by_the_real_pipeline()
     {
         $data = EventRequest::sanitize([

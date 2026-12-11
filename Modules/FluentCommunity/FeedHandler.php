@@ -14,6 +14,7 @@ use FluentEvent\App\Models\Guest;
 use FluentEvent\App\Models\Meta;
 use FluentEvent\App\Services\CalendarService;
 use FluentEvent\App\Services\EventService;
+use FluentEvent\App\Services\VenueService;
 use FluentEvent\Facade\DB;
 use FluentEvent\Framework\Support\Arr;
 use FluentEvent\Framework\Validator\ValidationException;
@@ -93,7 +94,7 @@ class FeedHandler
             return new \WP_Error('fluent_event_space', __('Events can only be posted in discussion spaces.', 'fluent-event'));
         }
 
-        if ($error = $this->validationError($this->eventInput($requestData))) {
+        if ($error = $this->validationError($this->eventInput($requestData), Arr::get($requestData, 'event.map_url', ''))) {
             return $error;
         }
 
@@ -105,9 +106,13 @@ class FeedHandler
 
     public function createEvent($feed, $requestData)
     {
+        $venue = null;
+
         try {
             $input = $this->eventInput($requestData);
             $input['calendar_id'] = $this->calendarFor($feed->space_id)->id;
+
+            $venue = VenueService::createFromEvent($input);
 
             $data = EventRequest::format($input);
 
@@ -119,7 +124,7 @@ class FeedHandler
                 Meta::query()->create([
                     'object_type' => Meta::OBJECT_TYPE_EVENT,
                     'object_id'   => $event->id,
-                    'meta_key'    => CommunityEvents::FEED_META_KEY,
+                    'meta_key'    => CommunityEvents::FEED_META_KEY, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- own fevent_meta table, not a post meta query
                     'value'       => (int) $feed->id,
                 ]);
 
@@ -135,9 +140,16 @@ class FeedHandler
             });
         } catch (\Throwable $e) {
             // fcom saved the post before this hook. Without its event it would only render a dead card,
-            // and a second try with the same text would be refused as a duplicate.
+            // and a second try with the same text would be refused as a duplicate. fcom's hooks clean up what hangs off it.
+            do_action('fluent_community/feed/before_deleted', $feed);
             $feed->delete();
+            do_action('fluent_community/feed/deleted', $feed->id);
+            VenueService::discard($venue);
             throw $e;
+        }
+
+        if ($venue) {
+            do_action('fluent_event/venue/created', $venue);
         }
 
         do_action('fluent_event/event/created', $event);
@@ -241,15 +253,28 @@ class FeedHandler
             return;
         }
 
-        DB::transaction(function () use ($feed, $spaceId) {
+        // A profile post is public, like fcom's own move to a profile.
+        $isPublic = $spaceId ? (int) $space->isPublic() : 1;
+
+        DB::transaction(function () use ($feed, $spaceId, $isPublic) {
             $feed->space_id = $spaceId;
             $feed->save();
 
-            FcomActivity::query()->where('feed_id', $feed->id)->update(['space_id' => $spaceId]);
+            // feed_id holds a course id on course_completed rows, so only the post's own rows move.
+            FcomActivity::query()
+                ->where('feed_id', $feed->id)
+                ->whereIn('action_name', ['feed_published', 'comment_added'])
+                ->update(['space_id' => $spaceId, 'is_public' => $isPublic]);
 
             // Topics are space-scoped; the old space's topics do not carry over.
             $feed->terms()->where('taxonomy_name', 'post_topic')->detach();
         });
+
+        do_action('fluent_community/feed/updated', $feed, ['space_id' => $spaceId]);
+
+        if ($spaceId) {
+            do_action('fluent_community/space_feed/updated', $feed);
+        }
     }
 
     // Deleting a post is a moderation call, not an event one: the event keeps its guests as a draft.
@@ -428,7 +453,7 @@ class FeedHandler
         return $input;
     }
 
-    protected function validationError(array $input)
+    protected function validationError(array $input, $rawMapUrl)
     {
         $rules = Arr::except(EventRequest::rules($input), ['calendar_id']);
         $validator = Validator::make($input, $rules, EventRequest::messages());
@@ -439,6 +464,7 @@ class FeedHandler
 
         try {
             EventRequest::validateDateWindow($input);
+            EventRequest::validateVenue($input, $rawMapUrl);
         } catch (ValidationException $e) {
             return $this->toWpError($e->errors());
         }

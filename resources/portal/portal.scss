@@ -607,6 +607,13 @@ html.dark .fe-portal {
     }
 }
 
+// Under the calendar: whose clock it shows, as FluentBooking's schedules do.
+.fe-calendar-zone {
+    margin: var(--fe-space-3, 12px) 0 0;
+    color: var(--fe-secondary-text, #525866);
+    font-size: var(--fe-text-sm, 14px);
+}
+
 // Title, Month / Week / Day and ‹ Today ›, above whichever calendar view is showing, as in the admin.
 .fe-calendar-head {
     display: flex;
@@ -1409,8 +1416,19 @@ html.dark .fe-portal {
     }
 
     &__when-local {
+        margin: 0;
         color: var(--fe-secondary-text, #525866);
         font-size: var(--fe-text-xs, 12px);
+        font-variant-numeric: tabular-nums;
+
+        strong {
+            font-weight: 600;
+        }
+
+        // Themes can give it a display that would otherwise override [hidden].
+        &[hidden] {
+            display: none;
+        }
     }
 
     &__status {
@@ -1514,6 +1532,15 @@ html.dark .fe-portal {
         color: var(--fe-secondary-text, #525866);
         font-size: 13px;
         white-space: pre-line;
+    }
+
+    &__map-link,
+    .fcom_wp_content .fe-portal &__map-link {
+        display: inline-block;
+        margin-top: 2px;
+        color: var(--fe-primary-text, #19283a);
+        font-size: 13px;
+        text-decoration: underline;
     }
 
     &__join,
@@ -2054,7 +2081,7 @@ html.dark .fe-portal {
 
     &__event {
         display: grid;
-        grid-template-columns: 64px minmax(0, 1fr);
+        grid-template-columns: auto minmax(0, 1fr);
         align-items: start;
         gap: 12px;
         padding: 12px;
@@ -2088,16 +2115,23 @@ html.dark .fe-portal {
 
     &__meta {
         display: flex;
-        align-items: center;
+        align-items: flex-start;
         gap: 6px;
         font-size: 13px;
+        line-height: 20px;
         color: var(--fe-secondary-text, #525866);
 
         svg {
             flex: none;
             width: 14px;
             height: 14px;
+            margin-top: 3px;
         }
+    }
+
+    &__when {
+        display: flex;
+        flex-direction: column;
     }
 
     .fe-event-page__button {

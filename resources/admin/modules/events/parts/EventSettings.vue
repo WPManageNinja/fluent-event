@@ -1,25 +1,13 @@
 <template>
-    <section class="fe-event-settings" aria-labelledby="fe-event-settings-title">
-        <header class="fe-event-settings__header">
-            <div class="fe-event-settings__heading">
-                <h2 id="fe-event-settings-title" class="fe-event-settings__title">{{ $t('Settings') }}</h2>
-                <p class="fe-event-settings__description">{{ $t('How registration and the event page behave.') }}</p>
-            </div>
-
-            <el-button class="fe-event-settings__edit" @click="$router.push({ name: 'event_edit', params: { id: event.id } })">
-                <RiIcon name="edit-line" class="fe-event-settings__edit-icon" />
-                <span>{{ $t('Edit') }}</span>
-            </el-button>
-        </header>
-
+    <!-- Registration and the event page at a glance, on the Overview under its "Registration & Event Page" heading:
+         two columns of settings, each with its icon and what it is set to. -->
+    <div class="fe-event-settings">
         <div class="fe-event-settings__body">
             <div
                 v-for="section in sections"
                 :key="section.key"
                 class="fe-event-settings__section"
             >
-                <h3 class="fe-event-settings__section-title">{{ section.title }}</h3>
-
                 <dl class="fe-event-settings__list">
                     <div v-for="row in section.rows" :key="row.key" class="fe-event-settings__row">
                         <dt class="fe-event-settings__label">
@@ -38,7 +26,7 @@
                 </dl>
             </div>
         </div>
-    </section>
+    </div>
 </template>
 
 <script type="text/javascript">
@@ -95,8 +83,8 @@
                 }
 
                 return [
-                    { key: 'registration', title: this.$t('Registration'), rows: registration },
-                    { key: 'page', title: this.$t('Event Page'), rows: page },
+                    { key: 'registration', rows: registration },
+                    { key: 'page', rows: page },
                 ];
             },
         },

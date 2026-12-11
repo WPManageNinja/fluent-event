@@ -1,33 +1,30 @@
 <template>
     <transition name="fade" mode="out-in" appear>
         <div class="fe-page fe-calendars">
-            <!-- As the design (Figma 1369:11975): the title, then the view switcher and the primary button on the right. -->
+            <!-- As the design (Figma 1384:19295): the title, then the grid / list switch and the primary button. -->
             <div class="fe-page__header">
                 <h1 class="fe-page__title">{{ $t('Calendars') }}</h1>
 
                 <div class="fe-page__actions">
                     <SegmentedSwitch
-                        v-if="!isOnboarding"
+                        v-if="!isOnboarding && !isNarrow"
                         v-model="view"
-                        class="fe-switch--plain"
+                        class="fe-switch--plain fe-calendars__view-switch"
                         :options="views"
                         :label="$t('Switch between list and card view')"
                         @change="rememberView"
                     />
 
-                    <el-button
-                        type="primary"
-                        @click="goToCreate"
-                    >
+                    <el-button type="primary" @click="goToCreate">
                         <el-icon><Plus /></el-icon>
                         <span>{{ $t('Create Calendar') }}</span>
                     </el-button>
                 </div>
             </div>
 
-            <!-- One card: the status tabs and the search on top, then the calendars. -->
-            <div v-if="!isOnboarding" class="fe-calendars__card">
-                <div class="fe-calendars__card-toolbar">
+            <template v-if="!isOnboarding">
+                <!-- The status tabs on the left, the search on the right. -->
+                <div class="fe-calendars__filter-bar">
                     <div class="fe-calendars__tabs" role="group" :aria-label="$t('Filter calendars by status')">
                         <button
                             v-for="status in statuses"
@@ -38,15 +35,14 @@
                             :aria-pressed="String(status.value === query.status)"
                             @click="filterBy(status.value)"
                         >
-                            <span>{{ status.label }}</span>
-                            <span v-if="status.count" class="fe-calendars__tab-count">{{ status.count }}</span>
+                            {{ status.count ? $t('%s (%d)', status.label, status.count) : status.label }}
                         </button>
                     </div>
 
                     <SearchInput
                         v-model="query.search"
                         class="fe-calendars__search"
-                        :placeholder="$t('Search calendars')"
+                        :placeholder="$t('Search Calendar')"
                         type="search_on_enter"
                         @search="fetchCalendars"
                     >
@@ -56,35 +52,43 @@
                     </SearchInput>
                 </div>
 
-                <Skeleton v-if="loading && !fetched" type="calendar-list" />
+                <div v-if="loading && !fetched" class="fe-calendars__card">
+                    <Skeleton type="calendar-list" />
+                </div>
 
-                <ErrorState v-else-if="error" :message="error" @retry="fetchCalendars" />
+                <div v-else-if="error" class="fe-calendars__card">
+                    <ErrorState :message="error" @retry="fetchCalendars" />
+                </div>
 
                 <div
                     v-else-if="calendars.length"
-                    class="fe-loadable"
+                    class="fe-loadable fe-calendars__groups"
                     :class="{ 'fe-is-loading': loading }"
                     :aria-busy="loading"
                 >
-                    <section v-for="group in groups" :key="group.key" class="fe-calendars__group">
+                    <section
+                        v-for="group in groups"
+                        :key="group.key"
+                        class="fe-calendars__group"
+                        :aria-labelledby="`fe-calendars-group-${group.key}`"
+                    >
                         <div class="fe-calendars__group-head">
-                            <img
-                                v-if="group.key === 'community'"
-                                class="fe-calendars__group-logo"
-                                :src="appVars.fcom_logo"
-                                width="16"
-                                height="16"
-                                alt=""
-                            />
-                            <h2 class="fe-calendars__group-title">{{ group.title }}</h2>
-                            <span class="fe-calendars__group-count">{{ group.calendars.length }}</span>
+                            <div class="fe-calendars__group-name">
+                                <img
+                                    v-if="group.key === 'community'"
+                                    class="fe-calendars__group-logo"
+                                    :src="appVars.fcom_logo"
+                                    width="24"
+                                    height="24"
+                                    alt=""
+                                />
+                                <h2 :id="`fe-calendars-group-${group.key}`" class="fe-calendars__group-title">{{ group.title }}</h2>
+                                <span class="fe-calendars__group-count">{{ group.calendars.length }}</span>
+                            </div>
+                            <p class="fe-calendars__group-description">{{ group.description }}</p>
                         </div>
 
-                        <CalendarsTable
-                            v-if="view === 'list'"
-                            :calendars="group.calendars"
-                            @updated="fetchCalendars"
-                        />
+                        <CalendarsTable v-if="shownView === 'list'" :calendars="group.calendars" @updated="fetchCalendars" />
 
                         <ul v-else class="fe-calendars__list fe-calendars__list--cards">
                             <CalendarRow
@@ -102,7 +106,7 @@
                     :title="$t('No calendars found')"
                     :message="$t('No calendars match your search.')"
                 />
-            </div>
+            </template>
 
             <EmptyState
                 v-else
@@ -155,6 +159,8 @@
                 calendars: [],
                 counts: {},
                 view: Storage.get('calendars_view') === 'cards' ? 'cards' : 'list',
+                isNarrow: false,
+                narrowQuery: null,
                 query: {
                     search: '',
                     status: '',
@@ -183,14 +189,20 @@
                     {
                         key: 'site',
                         title: this.$t('Own calendars'),
+                        description: this.$t('Calendars you create and manage here.'),
                         calendars: this.calendars.filter(calendar => !calendar.meta?.fcom_space_id && !calendar.meta?.fcom_global),
                     },
                     {
                         key: 'community',
                         title: this.$t('FluentCommunity Spaces'),
+                        description: this.$t('Created automatically for your spaces.'),
                         calendars: this.calendars.filter(calendar => calendar.meta?.fcom_space_id || calendar.meta?.fcom_global),
                     },
                 ].filter(group => group.calendars.length);
+            },
+            // A phone has no room for the table's five columns, so it gets the cards; the chosen view is kept for wider screens.
+            shownView() {
+                return this.isNarrow ? 'cards' : this.view;
             },
             isFiltered() {
                 return !!this.query.search || !!this.query.status;
@@ -229,10 +241,22 @@
             goToCreate() {
                 this.$router.push({ name: 'calendar_create' });
             },
+            syncNarrow() {
+                this.isNarrow = !!this.narrowQuery?.matches;
+            },
         },
         mounted() {
             this.$changeTitle(this.$t('Calendars'));
             this.fetchCalendars();
+
+            if (window.matchMedia) {
+                this.narrowQuery = window.matchMedia('(max-width: 782px)');
+                this.syncNarrow();
+                this.narrowQuery.addEventListener('change', this.syncNarrow);
+            }
+        },
+        beforeUnmount() {
+            this.narrowQuery?.removeEventListener('change', this.syncNarrow);
         },
     };
 </script>

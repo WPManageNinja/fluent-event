@@ -34,6 +34,7 @@
     import dayjs from 'dayjs';
     import Pagination from '@/components/Pagination.vue';
     import EventCard from './EventCard.vue';
+    import { browserClock } from '@/utils/date';
 
     export default {
         name: 'EventsTimeline',
@@ -61,8 +62,9 @@
             rows() {
                 const thisYear = dayjs().year();
 
+                // In the viewer's own time, as develop's admin lists show it.
                 return this.events.map(event => {
-                    const start = dayjs(event.start_at_site);
+                    const start = dayjs(browserClock(event.start_at));
 
                     return {
                         event,

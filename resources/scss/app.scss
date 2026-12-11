@@ -64,6 +64,14 @@
             flex-direction: column;
             align-items: stretch;
         }
+
+        // A header with a single short action keeps title and button on one row on phones.
+        &.fe-page__header--inline {
+            @media screen and (max-width: 782px) {
+                flex-direction: row;
+                align-items: center;
+            }
+        }
     }
 
     &__breadcrumb {
@@ -87,6 +95,36 @@
         color: var(--fe-secondary-text, #525866);
     }
 
+    // A back arrow just left of a page's title, as FluentCart's product page: 20px in a 24px button.
+    &__back {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 24px;
+        height: 24px;
+        padding: 0;
+        border: 0;
+        border-radius: 6px;
+        background-color: transparent;
+        color: var(--fe-primary-text, #0E121B);
+        cursor: pointer;
+
+        svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        &:hover {
+            background-color: var(--fe-active-bg, #F0F3F5);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--fe-accent-blue, #2653C7);
+            outline-offset: 2px;
+        }
+    }
+
+    // Every page's title, as the design's (Figma 1369:11981): 18/24, medium, the strong text.
     &__title {
         margin: 0;
         padding: 0;
@@ -94,7 +132,7 @@
         font-weight: 500;
         line-height: 24px;
         letter-spacing: -0.27px;
-        color: var(--fe-primary-text, #19283a);
+        color: var(--fe-primary-text, #0E121B);
         overflow-wrap: anywhere;
     }
 

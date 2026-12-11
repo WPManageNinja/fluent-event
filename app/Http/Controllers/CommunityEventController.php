@@ -24,21 +24,13 @@ class CommunityEventController extends Controller
 {
     public function getEvents(Request $request)
     {
-        $spaceIds = CommunityEvents::visibleSpaceIds();
-        $withSpaceless = CommunityEvents::canViewSpacelessPosts();
-
-        if ($spaceSlug = $request->getSafe('space', 'sanitize_title')) {
-            $spaceIds = FcomSpace::query()->whereIn('id', $spaceIds)->where('slug', $spaceSlug)->pluck('id')->toArray();
-            $withSpaceless = false;
-        }
-
         $from = $request->getSafe('from', 'sanitize_text_field');
         $to = $request->getSafe('to', 'sanitize_text_field');
 
-        $query = CommunityEvents::whereVisible(Event::query()->with(['post']), $spaceIds, $withSpaceless)
+        $query = CommunityEvents::whereVisible(Event::query()->with(['post']), $request->getSafe('space', 'sanitize_title'))
             ->byStatus(Event::LIVE_STATUSES)
             ->searchBy($request->getSafe('search', 'sanitize_text_field'))
-            ->inDateRange($from, $to)
+            ->inDateRange($from, $to, $request->getSafe('timezone', 'sanitize_text_field'))
             ->byPeriod($request->getSafe('scope', 'sanitize_text_field', 'upcoming'));
 
         // The calendar takes its whole date window at once, as the admin grid does. Only a real window of at
@@ -275,7 +267,7 @@ class CommunityEventController extends Controller
     private static function answered(Event $event, $status, $message)
     {
         $seats = EventService::seatCounts([$event->id]);
-        $formatted = EventService::formatEvent($event, $seats[(int) $event->id] ?? 0, $status, false, false);
+        $formatted = EventService::formatEvent($event, $seats[(int) $event->id] ?? 0, $status, false);
 
         return array_merge(
             ['message' => $message, 'status' => $status],

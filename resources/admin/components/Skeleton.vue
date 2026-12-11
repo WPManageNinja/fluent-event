@@ -122,7 +122,7 @@
         <template #template>
             <div class="fe-event-page__header">
                 <div class="fe-event-page__heading">
-                    <el-skeleton-item variant="text" class="fe-skeleton__breadcrumb" />
+                    <el-skeleton-item variant="rect" class="fe-skeleton__back" />
                     <el-skeleton-item variant="h1" class="fe-skeleton__title" />
                 </div>
 
@@ -131,7 +131,7 @@
 
             <div class="fe-skeleton__tabs fe-skeleton__tabs--underline">
                 <el-skeleton-item
-                    v-for="tab in 5"
+                    v-for="tab in 4"
                     :key="tab"
                     variant="text"
                     class="fe-skeleton__tab"

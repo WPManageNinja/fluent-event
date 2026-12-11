@@ -507,6 +507,10 @@
         font-size: 13px;
         font-variant-numeric: tabular-nums;
         color: var(--fcom-secondary-text, #525866);
+
+        strong {
+            font-weight: 600;
+        }
     }
 
     &__status {
@@ -926,6 +930,12 @@
 .fe-events-calendar {
     color: var(--fcom-primary-text, #19283a);
 
+    &__zone {
+        margin: 12px 0 0;
+        color: var(--fcom-secondary-text, #525866);
+        font-size: 13px;
+    }
+
     &__toolbar {
         display: flex;
         align-items: center;
@@ -1202,6 +1212,10 @@
         font-weight: 600;
         font-variant-numeric: tabular-nums;
         color: var(--fcom-secondary-text, #525866);
+
+        strong {
+            font-weight: 600;
+        }
     }
 
     &__agenda-event-title {
@@ -2699,8 +2713,14 @@
     }
 
     &__when-local {
+        margin: 0;
         font-size: 12px;
+        font-variant-numeric: tabular-nums;
         color: var(--fcom-secondary-text, #525866);
+
+        strong {
+            font-weight: 600;
+        }
     }
 
     &__status {
@@ -2893,6 +2913,14 @@
         white-space: pre-line;
     }
 
+    &__map {
+        display: inline-block;
+        margin-top: 2px;
+        font-size: 13px;
+        color: var(--fcom-text-link, #2b2e33);
+        text-decoration: underline;
+    }
+
     &__error {
         margin: 0;
         font-size: 13px;
@@ -3021,3 +3049,99 @@
         color: color-mix(in srgb, var(--fcom-primary-text, #19283a) 50%, var(--fcom-secondary-text, #525866));
     }
 }
+
+// Same components as the admin event form's, on fcom's tokens.
+.fe-venue-select {
+    width: 100%;
+
+    &__name,
+    &__address {
+        display: block;
+        overflow: hidden;
+        line-height: 1.4;
+        text-overflow: ellipsis;
+    }
+
+    &__name {
+        font-weight: 500;
+        color: var(--fcom-primary-text, #19283a);
+    }
+
+    &__address {
+        font-size: 12px;
+        color: var(--fcom-secondary-text, #525866);
+    }
+}
+
+.fe-venue-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 100%;
+    margin-top: 8px;
+    padding: 12px 16px;
+    border: 1px solid var(--fcom-primary-border, #e3e8ee);
+    border-radius: 8px;
+    background: var(--fcom-active-bg, #f0f3f5);
+    font-style: normal;
+    line-height: 1.5;
+
+    &__name {
+        font-weight: 600;
+        color: var(--fcom-primary-text, #19283a);
+    }
+
+    &__address {
+        font-size: 14px;
+        color: var(--fcom-secondary-text, #525866);
+    }
+
+    &__map {
+        display: inline-flex;
+        align-self: flex-start;
+        align-items: center;
+        gap: 4px;
+        margin-top: 4px;
+        font-size: 14px;
+        color: var(--fcom-primary-text, #19283a);
+        text-decoration: none;
+
+        &:hover,
+        &:focus-visible {
+            text-decoration: underline;
+        }
+    }
+}
+
+.fe-venue-select__popper .el-select-dropdown__item {
+    height: auto;
+    padding-top: 8px;
+    padding-bottom: 8px;
+}
+
+.fe-venue-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+
+    .el-form-item {
+        margin-bottom: 0;
+    }
+
+    &__wide {
+        grid-column: 1 / -1;
+    }
+
+    &__hint {
+        display: block;
+        margin-top: 4px;
+        font-size: 12px;
+        line-height: 1.5;
+        color: var(--fcom-secondary-text, #525866);
+    }
+
+    @media (max-width: 575px) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+

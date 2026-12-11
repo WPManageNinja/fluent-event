@@ -97,6 +97,8 @@ body {
     --fe-guest-not-going-bg: #F2F5F8;
     --fe-guest-not-going-text: #525866;
     --fe-guest-not-going-dot: #717784;
+    // A calendar's Draft badge: the faded state's dark text (Figma state/faded/dark).
+    --fe-calendar-draft-text: #222530;
     --fe-guest-waitlisted-bg: #FFF3EB;
     --fe-guest-waitlisted-text: #71330A;
     --fe-guest-cancelled-bg: #FFEBEC;
@@ -361,6 +363,7 @@ html.dark body {
     --fe-guest-checked-text: #84EBB4;
     --fe-guest-not-going-bg: #253241;
     --fe-guest-not-going-text: #C1C7D1;
+    --fe-calendar-draft-text: #C1C7D1;
     --fe-guest-not-going-dot: #8A91A0;
     --fe-guest-waitlisted-bg: rgba(250, 115, 25, 0.16);
     --fe-guest-waitlisted-text: #FFC197;
@@ -621,6 +624,7 @@ html.dark body.toplevel_page_fluent-event {
     --fe-guest-cancelled-dot: #9B2406;
     --fe-guest-not-going-bg: #758195;
     --fe-guest-not-going-text: #FFFFFF;
+    --fe-calendar-draft-text: #FFFFFF;
     --fe-guest-not-going-dot: #FFFFFF;
     --fe-guest-not-going-menu-dot: #758195;
     --fe-badge-success-bg: #116A53;

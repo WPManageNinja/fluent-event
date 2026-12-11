@@ -10,7 +10,7 @@
  * @var string     $chip_day
  * @var string     $date_label
  * @var string     $time_label
- * @var string     $local_time_label
+ * @var string     $own_time_label   The event's own clock, under the viewer's.
  * @var string     $phase            upcoming|live|ended
  * @var string     $status_label
  * @var int|null   $countdown_to     The start, as a Unix timestamp, when the event page counts down to it.
@@ -27,6 +27,8 @@
  */
 defined('ABSPATH') || exit;
 
+use FluentEvent\App\Models\Event;
+use FluentEvent\App\Utils\DateTimeHelper;
 use FluentEvent\App\Services\Icon;
 
 $fluentEventId = (int) $event['id'];
@@ -62,18 +64,28 @@ $fluentEventAction = $join_waitlist ? __( 'Join waitlist', 'fluent-event' ) : __
 >
     <div class="fe-event-page__when">
         <span class="fe-date-chip" aria-hidden="true">
-            <span class="fe-date-chip__month"><?php echo esc_html( $chip_month ); ?></span>
-            <span class="fe-date-chip__day"><?php echo esc_html( $chip_day ); ?></span>
+            <span class="fe-date-chip__month" data-fe-time="month" data-start="<?php echo esc_attr( $event['start_at'] ); ?>" data-end="<?php echo esc_attr( $event['end_at'] ); ?>"><?php echo esc_html( $chip_month ); ?></span>
+            <span class="fe-date-chip__day" data-fe-time="day" data-start="<?php echo esc_attr( $event['start_at'] ); ?>" data-end="<?php echo esc_attr( $event['end_at'] ); ?>"><?php echo esc_html( $chip_day ); ?></span>
         </span>
 
         <div class="fe-event-page__when-text">
-            <span class="fe-event-page__when-date"><?php echo esc_html( $date_label ); ?></span>
-            <span><?php echo esc_html( $time_label ); ?></span>
-            <?php if ( $local_time_label ) : ?>
-                <span class="fe-event-page__when-local"><?php echo esc_html( $local_time_label ); ?></span>
-            <?php endif; ?>
+            <?php // The viewer's clock leads: portal.js rewrites these, and shows the event's own line only when it reads differently. ?>
+            <span class="fe-event-page__when-date" data-fe-time="date-range" data-start="<?php echo esc_attr( $event['start_at'] ); ?>" data-end="<?php echo esc_attr( $event['end_at'] ); ?>"><?php echo esc_html( $date_label ); ?></span>
+            <span data-fe-time="zoned-time-range" data-start="<?php echo esc_attr( $event['start_at'] ); ?>" data-end="<?php echo esc_attr( $event['end_at'] ); ?>"><?php echo esc_html( $time_label ); ?></span>
         </div>
     </div>
+
+    <p
+        class="fe-event-page__when-local"
+        data-fe-time="own"
+        data-start="<?php echo esc_attr( $event['start_at'] ); ?>" data-end="<?php echo esc_attr( $event['end_at'] ); ?>"
+        data-local-start="<?php echo esc_attr( $event['start_at_local'] ); ?>"
+        data-local-end="<?php echo esc_attr( $event['end_at_local'] ); ?>"
+        hidden
+    >
+        <strong><?php esc_html_e( 'Event local time:', 'fluent-event' ); ?></strong>
+        <?php echo esc_html( $own_time_label ); ?>
+    </p>
 
     <?php if ( 'live' === $phase ) : ?>
         <span class="fe-live-badge"><?php esc_html_e( 'Happening now', 'fluent-event' ); ?></span>
@@ -234,6 +246,8 @@ $fluentEventAction = $join_waitlist ? __( 'Join waitlist', 'fluent-event' ) : __
             id="fe-register-<?php echo esc_attr( $fluentEventId ); ?>"
             class="fe-register"
             popover
+            role="dialog"
+            aria-modal="true"
             method="post"
             action="<?php echo esc_url( $registration['url'] ); ?>"
             aria-labelledby="fe-register-title-<?php echo esc_attr( $fluentEventId ); ?>"
@@ -264,26 +278,31 @@ $fluentEventAction = $join_waitlist ? __( 'Join waitlist', 'fluent-event' ) : __
         </form>
     <?php endif; ?>
 
-    <?php if ( ! $is_online && ( $event['venue'] || $event['address'] ) ) : ?>
+    <?php if ( $event['venue'] || $event['full_address'] ) : ?>
         <div class="fe-event-page__place">
             <?php echo Icon::MAP_PIN; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG constant ?>
             <div class="fe-event-page__place-text">
                 <?php if ( $event['venue'] ) : ?>
                     <span class="fe-event-page__venue"><?php echo esc_html( $event['venue'] ); ?></span>
                 <?php endif; ?>
-                <?php if ( $event['address'] ) : ?>
-                    <span class="fe-event-page__address"><?php echo esc_html( $event['address'] ); ?></span>
+                <?php if ( $event['full_address'] ) : ?>
+                    <span class="fe-event-page__address"><?php echo esc_html( $event['full_address'] ); ?></span>
+                <?php endif; ?>
+                <?php if ( $event['map_url'] ) : ?>
+                    <a class="fe-event-page__map-link" href="<?php echo esc_url( $event['map_url'] ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Open map', 'fluent-event' ); ?></a>
                 <?php endif; ?>
             </div>
         </div>
-    <?php elseif ( $is_online && 'ended' !== $phase ) : ?>
+    <?php endif; ?>
+
+    <?php if ( $event['has_meeting_url'] && 'ended' !== $phase ) : ?>
         <?php if ( $meeting_link ) : ?>
             <a class="fe-event-page__join" href="<?php echo esc_url( $meeting_link ); ?>" target="_blank" rel="noopener noreferrer">
                 <?php echo Icon::VIDEO; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG constant ?>
                 <span><?php esc_html_e( 'Join online', 'fluent-event' ); ?></span>
             </a>
         <?php elseif ( $event['has_meeting_url'] && $registration && ! $join_waitlist && 'waitlisted' !== $fluentEventStatus ) : ?>
-            <p class="fe-event-page__note"><?php esc_html_e( 'Please register for the event to see the meeting link.', 'fluent-event' ); ?></p>
+            <p class="fe-event-page__note"><?php 'rsvp' === $event['entry_type'] ? esc_html_e( 'Please RSVP Going to see the online URL.', 'fluent-event' ) : esc_html_e( 'Please register for the event to see the online URL.', 'fluent-event' ); ?></p>
         <?php endif; ?>
     <?php endif; ?>
 
@@ -310,6 +329,7 @@ $fluentEventAction = $join_waitlist ? __( 'Join waitlist', 'fluent-event' ) : __
             class="fe-register-success"
             popover
             role="dialog"
+            aria-modal="true"
             aria-labelledby="fe-registered-title-<?php echo esc_attr( $fluentEventId ); ?>"
             data-fe-answer
         >
@@ -329,8 +349,8 @@ $fluentEventAction = $join_waitlist ? __( 'Join waitlist', 'fluent-event' ) : __
                     <img class="fe-register-success__cover" src="<?php echo esc_url( $event['cover_url'] ); ?>" alt="">
                 <?php else : ?>
                     <span class="fe-date-chip" aria-hidden="true">
-                        <span class="fe-date-chip__month"><?php echo esc_html( $chip_month ); ?></span>
-                        <span class="fe-date-chip__day"><?php echo esc_html( $chip_day ); ?></span>
+                        <span class="fe-date-chip__month" data-fe-time="month" data-start="<?php echo esc_attr( $event['start_at'] ); ?>" data-end="<?php echo esc_attr( $event['end_at'] ); ?>"><?php echo esc_html( $chip_month ); ?></span>
+                        <span class="fe-date-chip__day" data-fe-time="day" data-start="<?php echo esc_attr( $event['start_at'] ); ?>" data-end="<?php echo esc_attr( $event['end_at'] ); ?>"><?php echo esc_html( $chip_day ); ?></span>
                     </span>
                 <?php endif; ?>
 
@@ -338,16 +358,20 @@ $fluentEventAction = $join_waitlist ? __( 'Join waitlist', 'fluent-event' ) : __
                     <span class="fe-register-success__event-title"><?php echo esc_html( $event['title'] ); ?></span>
                     <span class="fe-register-success__meta">
                         <?php echo Icon::CLOCK; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG constant ?>
-                        <?php echo esc_html( $date_label . ' · ' . $time_label ); ?>
+                        <span class="fe-register-success__when">
+                            <span data-fe-time="date-range" data-start="<?php echo esc_attr( $event['start_at'] ); ?>" data-end="<?php echo esc_attr( $event['end_at'] ); ?>"><?php echo esc_html( $date_label ); ?></span>
+                            <span data-fe-time="clock-range" data-start="<?php echo esc_attr( $event['start_at'] ); ?>" data-end="<?php echo esc_attr( $event['end_at'] ); ?>"><?php echo esc_html( DateTimeHelper::timeRange( $event['start_at_local'], $event['end_at_local'], '' ) ); ?></span>
+                            <span data-fe-time="zone" data-start="<?php echo esc_attr( $event['start_at'] ); ?>" data-end="<?php echo esc_attr( $event['end_at'] ); ?>">(<?php echo esc_html( $event['timezone'] ); ?>)</span>
+                        </span>
                     </span>
                     <span class="fe-register-success__meta">
                         <?php echo $is_online ? Icon::VIDEO : Icon::MAP_PIN; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG constants ?>
-                        <?php echo esc_html( $is_online ? __( 'Online', 'fluent-event' ) : ( $event['venue'] ?: __( 'In person', 'fluent-event' ) ) ); ?>
+                        <?php echo esc_html( Event::locationLabel( $event['venue_type'], $event['venue'] ) ); ?>
                     </span>
                 </div>
             </div>
 
-            <?php if ( $is_online && $meeting_link ) : ?>
+            <?php if ( $meeting_link ) : ?>
                 <a class="fe-event-page__join" href="<?php echo esc_url( $meeting_link ); ?>" target="_blank" rel="noopener noreferrer">
                     <?php echo Icon::VIDEO; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG constant ?>
                     <span><?php esc_html_e( 'Join online', 'fluent-event' ); ?></span>
@@ -380,6 +404,7 @@ $fluentEventAction = $join_waitlist ? __( 'Join waitlist', 'fluent-event' ) : __
             class="fe-register-success"
             popover
             role="dialog"
+            aria-modal="true"
             aria-labelledby="fe-registered-title-<?php echo esc_attr( $fluentEventId ); ?>"
             aria-describedby="fe-registered-text-<?php echo esc_attr( $fluentEventId ); ?>"
             data-fe-answer
@@ -404,6 +429,7 @@ $fluentEventAction = $join_waitlist ? __( 'Join waitlist', 'fluent-event' ) : __
             class="fe-register-success fe-register-success--warning"
             popover
             role="alertdialog"
+            aria-modal="true"
             aria-labelledby="fe-registered-title-<?php echo esc_attr( $fluentEventId ); ?>"
             aria-describedby="fe-registered-text-<?php echo esc_attr( $fluentEventId ); ?>"
             data-fe-answer

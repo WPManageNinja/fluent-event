@@ -195,7 +195,8 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        padding: 8px;
+        padding: 6px;
+        font-size: 14px;
         border: 0;
         border-radius: 8px;
         background: transparent;
@@ -245,8 +246,8 @@
     &__kbd {
         display: grid;
         place-items: center;
-        width: 28px;
-        height: 28px;
+        width: 24px;
+        height: 24px;
         border-radius: 6px;
         background: var(--fe-nav-kbd-bg, #ffffff);
         box-shadow: var(--fe-nav-kbd-shadow, 0 1px 2px rgba(10, 13, 20, 0.03));

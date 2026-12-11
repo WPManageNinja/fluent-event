@@ -33,12 +33,8 @@ describe('Event page guest count', () => {
 describe('Event page tabs', () => {
     const tabs = () => computed.tabs.call({ $t: text => text });
 
-    it('lists Overview, Description, Guests, Settings and Insights, in that order', () => {
-        expect(tabs().map(tab => tab.value)).toEqual(['overview', 'description', 'guests', 'settings', 'insights']);
-    });
-
-    it('names the open tab in the breadcrumb', () => {
-        expect(computed.tabLabel.call({ tabs: tabs(), tab: 'insights' })).toBe('Insights');
+    it('lists Overview, Description, Guests and Settings, in that order', () => {
+        expect(tabs().map(tab => tab.value)).toEqual(['overview', 'description', 'guests', 'settings']);
     });
 
     it('opens ?tab=description on the Description tab, and ignores a tab it does not have', () => {
@@ -51,13 +47,6 @@ describe('Event page tabs', () => {
         expect(ctx.tab).toBe('description');
     });
 
-    it('refreshes the attendance counts back on Insights after the guest list', () => {
-        const fetchCounts = vi.fn();
-
-        EventDetail.watch.tab.call({ $refs: { attendance: { fetchCounts } } }, 'insights', 'guests');
-        EventDetail.watch.tab.call({ $refs: { attendance: { fetchCounts } } }, 'overview', 'guests');
-        expect(fetchCounts).toHaveBeenCalledTimes(1);
-    });
 });
 
 describe('Event page status', () => {
@@ -87,17 +76,5 @@ describe('Event page status', () => {
 
         expect(zone('America/New_York')).toBe('EST');
         expect(zone('Not/AZone')).toBe('');
-    });
-
-    it('opens the guests going for check-in', () => {
-        const ctx = { tab: 'overview', guestStatus: '', $refs: {} };
-
-        methods.checkIn.call(ctx);
-        expect([ctx.tab, ctx.guestStatus]).toEqual(['guests', 'going']);
-
-        // Already open, and left on another stage: told again.
-        const showStage = vi.fn();
-        methods.checkIn.call({ ...ctx, $refs: { guests: { showStage } } });
-        expect(showStage).toHaveBeenCalledWith('going');
     });
 });

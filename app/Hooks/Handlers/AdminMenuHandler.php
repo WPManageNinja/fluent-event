@@ -76,6 +76,7 @@ class AdminMenuHandler
         $this->addSubmenu(__('Add New Event', 'fluent-event'), 'events/new');
         $this->addSubmenu(__('Calendars', 'fluent-event'), 'calendars');
         $this->addSubmenu(__('Events', 'fluent-event'), 'events');
+        $this->addSubmenu(__('Venues', 'fluent-event'), 'venues');
         $this->addSubmenu(__('Settings', 'fluent-event'), 'settings');
     }
 
@@ -189,6 +190,11 @@ JS;
                 'key'       => 'calendars',
                 'label'     => __('Calendars', 'fluent-event'),
                 'permalink' => $this->baseUrl . 'calendars',
+            ],
+            [
+                'key'       => 'venues',
+                'label'     => __('Venues', 'fluent-event'),
+                'permalink' => $this->baseUrl . 'venues',
             ],
         ];
     }
@@ -369,6 +375,10 @@ JS;
             'logoUrl'       => Enqueue::getStaticFilePath('images/logo.svg'),
             'fcom_logo'     => Enqueue::getStaticFilePath('images/fluent-community.svg'),
             'block_inserter_image' => Enqueue::getStaticFilePath('images/block-inserter.webp'),
+            'empty_list_images' => [
+                'backdrop' => Enqueue::getStaticFilePath('images/empty-list-backdrop.svg'),
+                'document' => Enqueue::getStaticFilePath('images/empty-list-document.svg'),
+            ],
             'me'            => [
                 'id'          => $authUser->ID ?? null,
                 'email'       => $authUser->user_email ?? null,

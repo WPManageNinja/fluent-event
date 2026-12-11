@@ -31,23 +31,18 @@ const router = createRouter({ history: createMemoryHistory(), routes });
 describe('admin routes', () => {
     it('finds the topbar entries in AdminMenuHandler', () => {
         // Guards the regexes: a refactor of the PHP must fail here, not pass every test below vacuously.
-        expect(centerItems.map(([key]) => key)).toEqual(['dashboard', 'events', 'calendars']);
+        expect(centerItems.map(([key]) => key)).toEqual(['dashboard', 'events', 'calendars', 'venues']);
         expect(rightItems.map(([key]) => key)).toEqual(['settings']);
         // Events is one link to the events page, like the others: no dropdown.
         expect(centerBody).not.toContain("'children'");
     });
 
-    it('gives every page an active_menu', () => {
-        pageRoutes.forEach(route => {
-            expect(route.meta?.active_menu, route.name).toBeTruthy();
-        });
-    });
-
+    // A page outside the topbar leaves active_menu out and lights no link.
     it('only names active_menu keys the PHP topbar renders as a wrapper', () => {
         // start.js highlights `.fe-navbar__link-wrapper[data-key="<active_menu>"]`.
         const wrapperKeys = wrapperItems.map(([key]) => key);
 
-        pageRoutes.forEach(route => {
+        pageRoutes.filter(route => route.meta?.active_menu).forEach(route => {
             expect(wrapperKeys, route.name).toContain(route.meta.active_menu);
         });
     });

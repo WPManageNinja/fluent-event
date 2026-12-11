@@ -13,7 +13,7 @@ This is the record of intended behaviour. Keep it in step with `Modules/FluentCo
 | Concern | Owner | Where |
 |---|---|---|
 | Post title, message, comments, reactions, topics, schedule | fcom | `fcom_posts` (`content_type = 'event'`, `meta.event_id`) |
-| Event title, description, dates, venue, cover, entry type, guest-count switch | FluentEvent | `wp_posts` (`fevent_event`) + `fevent_event_details.meta` |
+| Event title, description, dates, venue (a saved `fevent_venue` picked on the create page, or a one-off name + address), cover, entry type, guest-count switch | FluentEvent | `wp_posts` (`fevent_event`) + `fevent_event_details.meta` |
 | Space ↔ calendar link | FluentEvent | `fevent_calendars.meta.fcom_space_id`; the one Community calendar for community-wide events has `fcom_global = true` ([details](fcom-community-wide-events.md)) |
 | Event → post link | FluentEvent | `fevent_meta` row: `object_type=event`, `meta_key=fcom_feed_id` (the events list joins on it) |
 | Guests | FluentEvent | `fevent_guests` (`source = 'fluent_community'`, `source_id` = post id) |
@@ -61,7 +61,7 @@ slug; `fluent_event/community/route_paths` can still move any single route:
   - `just_created_type_event`: finds or creates the space calendar (or the Community calendar for a
     post with no space), claims uploaded cover and
     description images, creates the event (status `private`, author = post author), writes
-    `meta.event_id` and the `fcom_feed_id` link. If the event can't be created, the post is deleted.
+    `meta.event_id` and the `fcom_feed_id` link. If the event can't be created, the post is deleted through fcom's `feed/before_deleted` and `feed/deleted` hooks, so fcom cleans up after it.
   - `update_feed_data_type_event` / `update_data`: keep the event link through edits (fcom
     rebuilds post meta); block moves to non-discussion spaces, and moves to the profile while
     fcom's global posts are off.
@@ -69,7 +69,10 @@ slug; `fluent_event/community/route_paths` can still move any single route:
     space's calendar (or the Community calendar), and the guests follow.
   - `fluent_event/event/calendar_changed`: an event moved to another calendar in the admin moves
     its post to that calendar's space, or out of any space for the Community calendar; if the
-    calendar is a site calendar, the post lets go of the event and becomes a plain post.
+    calendar is a site calendar, the post lets go of the event and becomes a plain post. The move
+    matches fcom's own: the post's `feed_published` / `comment_added` activity rows take the new
+    space and its privacy (`is_public`), other rows sharing `feed_id` (a course's `course_completed`)
+    stay put, and fcom's `feed/updated` (plus `space_feed/updated` into a space) fires after.
   - `feed/before_deleted`: deleting the post keeps the event. It drops the post link and parks
     the event as a `draft` with its guests, so its reminders stop and an event manager decides
     whether to delete it.
@@ -80,7 +83,8 @@ slug; `fluent_event/community/route_paths` can still move any single route:
 - **SpaceHandler** — `space/before_delete` parks the space calendar the way a deleted post parks
   its event: every event in it becomes a `draft` with its guests and loses its post link, and the
   calendar becomes a `draft` with no space. Nothing is deleted; an admin decides that in FluentEvent.
-  (fcom bulk-deletes the posts without per-post hooks, so `feed/before_deleted` never runs here.)
+  It parks every event up front: older fcom bulk-deletes the posts without per-post hooks, and where fcom
+  deletes post by post, each post's `feed/before_deleted` then finds no link and parks nothing twice.
 
 ## Portal UI (`resources/fcom-portal/`)
 
@@ -105,7 +109,7 @@ slug; `fluent_event/community/route_paths` can still move any single route:
 - The pages are a separate Vue + Element Plus app loaded on first visit (fcom exposes neither
   to add-ons). The card is a string template on fcom's own Vue.
 - REST, `fluent-event/v2/community/*`:
-  - `GET events` — the events list, filtered to visible posts in SQL.
+  - `GET events` — the events list, filtered in SQL to the posts fcom's own feed shows the viewer (its `Feed` scopes `byUserAccess`, `byActiveAuthor`, `filterBySpaceSlug`).
   - `POST events/{id}/register` — RSVP `going` or `not_going`; rate-limited to 10 per minute.
   - `GET editor-assets` — the WordPress editor markup for the create-event page; site administrators only.
 
@@ -168,7 +172,7 @@ slug; `fluent_event/community/route_paths` can still move any single route:
 - **Ended:** the event page says Ended once, in its status; the RSVP slot is dropped on an ended
   event (any entry type), and the guest count stays.
 - **Meeting link:** an online `rsvp` or `open` event shows it to its registered guests (`going` or
-  `checked_in`) and to site administrators; an online `none` event
+  `checked_in`), admins included (no override); an online `none` event
   shows it to everyone who can see the post.
   An offline event never exposes one.
 - **Registration:**
@@ -182,8 +186,10 @@ slug; `fluent_event/community/route_paths` can still move any single route:
   - Saying *going* again keeps a checked-in guest checked in.
 - **Visibility:** lists show published posts in discussion spaces the viewer can see (joined +
   public; public only for logged-out visitors on a publicly accessible portal), plus community-wide
-  posts for anyone who can see the portal (not in a space's own list). Registration also
-  accepts an unlisted post the viewer can open. Draft events and events with no post are not found.
+  posts for anyone who can see the portal (not in a space's own list). As in fcom, an author also
+  sees their own post in a space they are not (or no longer) in, while the space exists. The event
+  page and registration open every event the list shows (pinned by a test), and also an unlisted
+  post the viewer can open. Draft events and events with no post are not found.
   As in fcom, a post whose author's community profile isn't active (blocked, pending or
   deactivated) hides its event until the profile is active again. The admin still lists all of them.
 - **Email:** a confirmation when a member becomes *going* and a cancellation when they move from
@@ -206,9 +212,11 @@ slug; `fluent_event/community/route_paths` can still move any single route:
   (`tests/php/Integration/CommunityEndpointsTest.php`, `tests/php/Unit/Modules/CommunityEventFormatTest.php`);
   hook wiring and ordering (`tests/php/Unit/Hooks/HookRegistrationTest.php`); portal routes, card
   and composer filters (`tests/unit/fcom-portal/`); `SpaceHandler` — space edits leave the calendar
-  alone, space deletion parks it (`tests/php/Integration/CommunityEventCreationTest.php`).
-- **Not yet covered:** the `FeedHandler` post lifecycle and list visibility for
-  private and secret spaces. Until they are, this document is the only record of that behaviour.
+  alone, space deletion parks it (`tests/php/Integration/CommunityEventCreationTest.php`); list,
+  search and event-page visibility per space privacy and viewer, kept in step
+  (`tests/php/Integration/CommunityVisibilityTest.php`).
+- **Not yet covered:** the `FeedHandler` post lifecycle. Until it is, this document is the only
+  record of that behaviour.
 
 ## Out of scope
 

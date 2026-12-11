@@ -680,9 +680,25 @@
     }
 }
 
-// The Calendars table's title cell, as the Guests table's guest cell: the swatch where the avatar sits, then the name
-// (14/20, weight 500) over the slug (12/16, secondary).
+// The Calendars table as the design (Figma 1384:19295): the Guests table's band and 64px rows, 12px in from the card's
+// edge; the colour square (20px, 6px corners) 12px before the name (14/20, regular) over its slug (12/16, secondary).
 .fe-calendars-table {
+    &.el-table.fe-data-table__table {
+        .el-table__header .el-table__cell:first-child .cell,
+        .el-table__body .el-table__row .el-table__cell:first-child .cell {
+            padding-left: 12px;
+        }
+
+        // The counts end 20px short of the next column.
+        .el-table__body .el-table__row .el-table__cell .cell {
+            padding-right: 20px;
+        }
+
+        .el-table__body .el-table__row .el-table__cell.fe-calendars-table__menu-cell .cell {
+            padding: 12px;
+        }
+    }
+
     &__name {
         display: flex;
         align-items: center;
@@ -693,12 +709,13 @@
     &__identity {
         display: flex;
         flex-direction: column;
+        gap: 2px;
         min-width: 0;
     }
 
     &__link {
         overflow: hidden;
-        font-weight: 500;
+        font-weight: 400;
         color: var(--fe-primary-text, #0E121B);
         white-space: nowrap;
         text-decoration: none;
@@ -724,65 +741,175 @@
         text-overflow: ellipsis;
         color: var(--fe-secondary-text, #525866);
     }
+
+    &__count {
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__count.fe-calendars-table__count--none {
+        color: var(--fe-tertiary-text, #99A0AE);
+    }
+
+    // The header: 13/20 medium labels, each a button with the 20px sort mark 2px after it, soft until its column is
+    // the sorted one.
+    &__sort {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        font: inherit;
+        font-size: 13px;
+        letter-spacing: -0.078px;
+        color: inherit;
+        cursor: pointer;
+
+        &:hover {
+            color: var(--fe-primary-text, #0E121B);
+        }
+
+        &:focus-visible {
+            border-radius: 4px;
+            outline: 2px solid var(--fe-accent-blue, #2653C7);
+            outline-offset: 2px;
+        }
+    }
+
+    &__sort-icon {
+        flex: none;
+        width: 20px;
+        height: 20px;
+        color: var(--fe-tertiary-text, #99A0AE);
+    }
+
+    &__sort.fe-calendars-table__sort--active &__sort-icon {
+        color: var(--fe-primary-text, #0E121B);
+    }
+
+    // Add Event: the stroke button, 28px, 4px 6px in, the 20px plus 2px before 14/20 medium text.
+    &__add {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        box-sizing: border-box;
+        height: 28px;
+        margin: 0;
+        padding: 4px 6px;
+        border: 1px solid var(--fe-primary-border, #E1E4EA);
+        border-radius: 8px;
+        background-color: var(--fe-surface, #FFFFFF);
+        box-shadow: var(--fe-shadow-xs, 0 1px 2px rgba(10, 13, 20, 0.03));
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 20px;
+        letter-spacing: -0.084px;
+        white-space: nowrap;
+        color: var(--fe-secondary-text, #525866);
+        cursor: pointer;
+
+        > span {
+            padding: 0 4px;
+        }
+
+        &:hover {
+            background-color: var(--fe-hover-bg, #F5F7FA);
+            color: var(--fe-primary-text, #0E121B);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--fe-accent-blue, #2653C7);
+            outline-offset: 2px;
+        }
+    }
+
+    &__add-icon {
+        flex: none;
+        width: 20px;
+        height: 20px;
+    }
+
+    // The row menu: the more-2 mark at 20px in a 32px button.
+    &__menu {
+        display: inline-flex;
+        font-size: 14px;
+        align-items: center;
+        justify-content: center;
+        margin: 0;
+        padding: 6px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--fe-secondary-text, #525866);
+        cursor: pointer;
+
+        &:hover,
+        &[aria-expanded="true"] {
+            background-color: var(--fe-active-bg, #F5F7FA);
+            color: var(--fe-primary-text, #0E121B);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--fe-accent-blue, #2653C7);
+            outline-offset: 2px;
+        }
+    }
+
+    &__menu-icon {
+        width: 20px;
+        height: 20px;
+    }
 }
 
 .fe-calendars {
-    // The page title as the design's: 20/28, weight 600.
-    .fe-page__title {
-        font-size: 20px;
-        font-weight: 600;
-        line-height: 28px;
-        letter-spacing: -0.3px;
-    }
-
-    // The view switcher and the primary button, 12px apart.
+    // The grid / list switch and the primary button, 12px apart.
     .fe-page__actions {
         gap: 12px;
     }
 
-    // The list in one white card (Figma 1369:11975), 12px corners: a 56px filter row ruled off below, 12px 20px in, with the status tabs on the
-    // left and the search on the right; then the calendars, the tables flush to the card's edges.
-    &__card {
-        overflow: hidden;
-        border-radius: 12px;
-        background-color: var(--fe-surface, #FFFFFF);
-
-        .fe-data-table {
-            border-radius: 0;
-        }
+    // The switch as the design's: 4px in, each option 52px.
+    &__view-switch .fe-switch__option {
+        min-width: 52px;
     }
 
-    &__card-toolbar {
+    // The status tabs on the left, the 300px search on the right, 16px apart; 24px above the first section.
+    &__filter-bar {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: 16px;
-        padding: 12px 20px;
-        border-bottom: 1px solid var(--fe-primary-border, #E1E4EA);
+        gap: 12px 16px;
+        margin-bottom: 24px;
     }
 
+    // The status tabs as the design's (Figma 1387:22183): one white group, 4px in and 4px apart; each tab 28px,
+    // 4px 10px in, 6px corners, 14/20 medium in the secondary grey, the picked one on the soft slate fill in the
+    // strong text. A count reads "(12)" after its label, left out at zero.
     &__tabs {
-        display: flex;
-        flex: 1 1 0;
+        display: inline-flex;
+        flex: 0 1 auto;
         align-items: center;
         gap: 4px;
         min-width: 0;
+        padding: 4px;
+        border-radius: 8px;
+        background-color: var(--fe-surface, #FFFFFF);
         overflow-x: auto;
         scrollbar-width: none;
     }
 
-    // A tab, as the Guests table's chips: 32px, 6px 10px, 8px corners, 14/20 medium; the picked one on the slate fill.
     &__tab {
         display: inline-flex;
         flex: none;
         align-items: center;
-        gap: 4px;
-        height: 32px;
+        box-sizing: border-box;
+        height: 28px;
         margin: 0;
-        padding: 6px 10px;
+        padding: 4px 10px;
         border: 0;
-        border-radius: 8px;
+        border-radius: 6px;
         background: transparent;
         font-family: inherit;
         font-size: 14px;
@@ -797,7 +924,6 @@
             color var(--fe-motion-fast, 150ms) var(--fe-ease, ease);
 
         &:hover {
-            background-color: var(--fe-hover-bg, #F5F7FA);
             color: var(--fe-primary-text, #0E121B);
         }
 
@@ -812,36 +938,35 @@
         }
     }
 
-    // The count soft beside a resting label, the label's own grey beside the picked one.
-    &__tab-count {
-        color: var(--fe-tertiary-text, #99A0AE);
-    }
-
-    &__tab--active &__tab-count {
-        color: var(--fe-secondary-text, #525866);
-    }
-
-    // The search: 230px by 32, 6px in, the soft grey fill and no border, a 20px search mark, the text 13/20 4px after.
+    // The search as the design's (Figma 1384:19878): 300px by 32, 6px in, on the card surface with the field border
+    // and no shadow; the 20px search mark, then 2px on, the text 13/20 with 4px either side.
     &__search.el-input {
         flex: none;
-        width: 230px;
+        width: 300px;
         max-width: 100%;
 
         .el-input__wrapper {
             height: 32px;
             padding: 6px;
-            border: 0;
             border-radius: 8px;
+            background-color: var(--fe-surface, #FFFFFF);
+            // The 1px border is the shared field border (vendor.scss); a ring on top of it would read as 2px.
             box-shadow: none;
-            background-color: var(--fe-secondary-bg, #F5F7FA);
+        }
+
+        // Element Plus puts 8px after the prefix; the design has 2px.
+        .el-input__prefix-inner > :last-child {
+            margin-right: 2px;
         }
 
         .el-input__wrapper.is-focus {
-            box-shadow: inset 0 0 0 1px var(--fe-primary-button, #222530);
+            border-color: var(--fe-primary-button, #222530);
+            box-shadow: none;
         }
 
-        .el-input__inner {
-            padding: 0 4px;
+        // vendor.scss zeroes every input's padding with !important, so the 4px either side is margin.
+        .el-input__wrapper .el-input__inner {
+            margin: 0 4px;
             font-size: 13px;
             letter-spacing: -0.078px;
         }
@@ -858,244 +983,226 @@
         color: var(--fe-tertiary-text, #99A0AE);
     }
 
-    &__filters {
-        padding-bottom: var(--fe-space-2, 8px);
-
-        .el-form-item + .el-form-item {
-            padding-top: var(--fe-space-3, 12px);
-            border-top: 1px solid var(--fe-primary-border, #eaecf0);
-        }
+    // The loading and error placeholders, in a card like a section's.
+    &__card {
+        overflow: hidden;
+        border-radius: 12px;
+        background-color: var(--fe-surface, #FFFFFF);
     }
 
-    &__filter {
+    // Sections 24px apart, each one white card with 12px corners: its heading, then the table flush to its edges.
+    &__groups {
         display: flex;
         flex-direction: column;
-        align-items: flex-start;
-        gap: 0;
+        gap: 24px;
+    }
 
-        .el-radio {
-            margin-right: 0;
+    &__group {
+        overflow: hidden;
+        border-radius: 12px;
+        background-color: var(--fe-surface, #FFFFFF);
+
+        .fe-data-table {
+            border-radius: 0;
         }
     }
 
-    &__chips {
-        display: flex;
-        flex-wrap: wrap;
-        gap: var(--fe-space-2, 8px);
-        margin-bottom: var(--fe-space-4, 16px);
-        
-        .el-tag.el-tag {
-            border-color: var(--fe-primary-border, #eaecf0);
-            background-color: var(--fe-primary-bg, #ffffff);
-            color: var(--fe-secondary-text, #525866);
-        }
-    }
-
-    // A group inside the card: its heading 20px in and 8px above the table's header band; a second group ruled off
-    // from the first.
-    &__group + &__group {
-        border-top: 1px solid var(--fe-primary-border, #E1E4EA);
-    }
-
+    // The heading, 12px 20px in: the title (16/24, semibold) and its count 8px after, then the explanation
+    // (12/16, secondary) 12px after that.
     &__group-head {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
-        gap: var(--fe-space-2, 8px);
-        padding: 12px 20px 8px;
+        gap: 4px 12px;
+        min-height: 48px;
+        box-sizing: border-box;
+        padding: 12px 20px;
     }
 
-    // The card view inside the card: the cards 20px from its edges.
-    &__card &__list--cards {
-        padding: 0 20px 20px;
+    &__group-name {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
     }
 
     &__group-logo {
-        width: 16px;
-        height: 16px;
-        border-radius: var(--fe-radius-sm, 4px);
+        flex: none;
+        width: 24px;
+        height: 24px;
+        border-radius: 6px;
     }
 
     &__group-title {
         margin: 0;
-        font-size: var(--fe-text-base, 16px);
+        font-size: 16px;
         font-weight: 500;
-        color: var(--fe-primary-text, #19283a);
+        line-height: 24px;
+        letter-spacing: -0.176px;
+        color: var(--fe-primary-text, #0E121B);
     }
 
     &__group-count {
-        color: var(--fe-secondary-text, #525866);
-        font-variant-numeric: tabular-nums;
+        font-size: 14px;
+        font-weight: 500;
         line-height: 20px;
-        font-size: var(--fe-text-sm, 14px);
+        letter-spacing: -0.084px;
+        font-variant-numeric: tabular-nums;
+        color: var(--fe-tertiary-text, #99A0AE);
     }
 
+    &__group-description {
+        margin: 0;
+        font-size: 12px;
+        line-height: 16px;
+        color: var(--fe-secondary-text, #525866);
+    }
+
+    // The grid view inside the section: cards 20px from its edges, each the list's row as a bordered card. The
+    // square and name with the menu first, the visibility and counts next, Add Event last.
     &__list {
         margin: 0;
         padding: 0;
         list-style: none;
-        border: 1px solid var(--fe-primary-border, #eaecf0);
-        border-radius: var(--fe-radius, 8px);
-        background-color: var(--fe-primary-bg, #ffffff);
+    }
+
+    &__list--cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+        gap: 16px;
+        padding: 4px 20px 20px;
     }
 
     &__row {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) auto auto;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+            "main menu"
+            "stats stats"
+            "actions actions";
         align-items: center;
-        gap: var(--fe-space-4, 16px);
+        row-gap: 16px;
+        column-gap: 12px;
         margin: 0;
-        padding: var(--fe-space-3, 12px) var(--fe-space-4, 16px);
-        border-bottom: 1px solid var(--fe-primary-border, #eaecf0);
+        padding: 20px;
+        border: 1px solid var(--fe-primary-border, #E1E4EA);
+        border-radius: 12px;
+        background-color: var(--fe-surface, #FFFFFF);
         cursor: pointer;
-
-        &:last-child {
-            border-bottom: 0;
-        }
+        transition: border-color var(--fe-motion-fast, 150ms) var(--fe-ease, ease);
 
         &:hover {
-            background-color: var(--fe-hover-bg, #f9fafb);
+            border-color: var(--fe-secondary-border, #CACFD8);
         }
 
         // The status, counts and buttons don't open the calendar.
         [data-row-click="off"] {
             cursor: default;
         }
-
-        @media screen and (max-width: 782px) {
-            grid-template-columns: minmax(0, 1fr) auto;
-
-            .fe-calendars__row-stats {
-                grid-column: 1 / -1;
-                grid-row: 2;
-                gap: var(--fe-space-3, 12px);
-
-                > * {
-                    width: auto;
-                }
-            }
-        }
     }
 
-    &__list--cards {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
-        gap: var(--fe-space-4, 16px);
-        border: 0;
-        background-color: transparent;
-
-        .fe-calendars__row {
-            grid-template-columns: minmax(0, 1fr) auto;
-            row-gap: var(--fe-space-5, 20px);
-            padding: var(--fe-space-5, 20px);
-            border: 1px solid var(--fe-primary-border, #eaecf0);
-            border-radius: var(--fe-radius, 8px);
-            background-color: var(--fe-primary-bg, #ffffff);
-
-            &:last-child {
-                border-bottom: 1px solid var(--fe-primary-border, #eaecf0);
-            }
-        }
-
-        .fe-calendars__row-stats {
-            grid-column: 1 / -1;
-            grid-row: 2;
-            gap: var(--fe-space-3, 12px);
-
-            > * {
-                width: auto;
-            }
-        }
-    }
-
+    // As the table's name cell: the square 12px before the name over its slug.
     &__row-main {
-        display: grid;
-        gap: 2px;
+        grid-area: main;
+        display: flex;
+        align-items: center;
+        gap: 12px;
         min-width: 0;
     }
 
     &__row-name {
         display: flex;
-        align-items: center;
-        gap: var(--fe-space-2, 8px);
+        flex-direction: column;
+        gap: 2px;
         min-width: 0;
     }
 
-    &__swatch {
-        flex-shrink: 0;
-        width: 12px;
-        height: 12px;
-        border-radius: 3px;
+    &__row-menu {
+        grid-area: menu;
+        align-self: start;
     }
 
     &__row-link {
         overflow: hidden;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 20px;
+        letter-spacing: -0.084px;
         white-space: nowrap;
         text-overflow: ellipsis;
-        font-size: var(--fe-text-base, 16px);
-        font-weight: 500;
-        color: var(--fe-primary-text, #19283a);
+        color: var(--fe-primary-text, #0E121B);
         text-decoration: none;
 
         &:hover {
-            color: var(--fe-primary-text, #19283a);
+            color: var(--fe-primary-text, #0E121B);
             text-decoration: underline;
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--fe-accent-blue, #2653C7);
+            outline-offset: 2px;
         }
     }
 
     &__row-slug {
         overflow: hidden;
+        font-size: 12px;
+        line-height: 16px;
         white-space: nowrap;
         text-overflow: ellipsis;
-        font-size: var(--fe-text-xs, 12px);
-        color: var(--fe-tertiary-text, #6b7280);
+        color: var(--fe-secondary-text, #525866);
     }
 
     &__row-stats {
+        grid-area: stats;
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
+        gap: 8px 16px;
+        padding-top: 16px;
+        border-top: 1px solid var(--fe-primary-border, #E1E4EA);
+    }
+
+    &__row-stat {
+        font-size: 14px;
+        line-height: 20px;
+        letter-spacing: -0.084px;
+        font-variant-numeric: tabular-nums;
         white-space: nowrap;
         color: var(--fe-secondary-text, #525866);
     }
 
-    &__row-status {
-        width: 90px;
-    }
+    &__row-actions {
+        grid-area: actions;
 
-    &__status-tag {
-        cursor: pointer;
-        user-select: none;
-    }
-
-    &__status-arrow {
-        margin-left: 2px;
-        vertical-align: -1px;
-    }
-
-    // Element Plus loads after us, so the modifier repeats its base to outrank `.el-dropdown-menu__item`.
-    &__status-option.fe-calendars__status-option--active {
-        font-weight: 600;
-        color: var(--fe-primary-text, #19283a);
-    }
-
-    &__row-stat {
-        display: inline-flex;
-        align-items: center;
-        gap: var(--fe-space-1, 4px);
-        width: 110px;
-        font-variant-numeric: tabular-nums;
-        font-size: var(--fe-text-sm, 14px);
-        line-height: 20px;
-
-        .el-icon {
-            color: var(--fe-tertiary-text, #6b7280);
+        .el-button {
+            width: 100%;
         }
     }
+}
 
-    &__row-actions {
-        display: flex;
-        align-items: center;
-        gap: var(--fe-space-2, 8px);
+// A calendar's colour as a 20px square with 6px corners, before its name.
+.fe-calendar-mark {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+}
+
+// The visibility badge: the Guests chip, 2px 8px 2px 4px in, a 16px icon in place of its dot, 4px apart.
+.fe-guest-status.fe-calendar-status {
+    gap: 4px;
+    padding: 2px 8px 2px 4px;
+
+    &.fe-guest-status--not_going {
+        --fe-guest-status-text: var(--fe-calendar-draft-text, #222530);
     }
+}
+
+.fe-calendar-status__icon {
+    flex: none;
+    width: 16px;
+    height: 16px;
 }
 
 .fe-tabs {
@@ -1172,64 +1279,14 @@
     }
 }
 
-// The event's Settings card: a header with the title, description and Edit, then two columns
-// (Registration, Event Page) of icon-led rows, each value in a badge. Light and dark come from the tokens.
+// The Overview's "Registration & Event Page" card (Figma 1387:22075): one of its section cards, 8px corners, under
+// the section's heading. Two columns with a rule between them, 20px in at the sides and 8px above and below the
+// rows, which keep their own 12px, so the first sits 20px in. Values in its 20px badges, 2px 8px in, 6px corners,
+// 12/16 medium: plain on the soft fill, on in the success tint, off soft, each on/off one led by a dot.
 .fe-event-settings {
-    margin-bottom: var(--fe-space-5, 20px);
-    border-radius: var(--fe-radius-lg, 12px);
+    border-radius: 8px;
     background-color: var(--fe-surface, #ffffff);
-    box-shadow: var(--fe-card-shadow, 0 1px 2px rgba(10, 13, 20, 0.03));
 
-    &__header {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 14px 20px;
-        border-bottom: 1px solid var(--fe-primary-border, #E1E4EA);
-    }
-
-    &__heading {
-        flex: 1 1 auto;
-        min-width: 0;
-    }
-
-    &__title {
-        margin: 0;
-        font-size: 16px;
-        font-weight: 500;
-        line-height: 24px;
-        letter-spacing: -0.176px;
-        color: var(--fe-primary-text, #0E121B);
-    }
-
-    &__description {
-        margin: 0;
-        font-size: 14px;
-        line-height: 20px;
-        letter-spacing: -0.084px;
-        color: var(--fe-secondary-text, #525866);
-    }
-
-    // The page's secondary button at 32px: the pencil, then the label.
-    .el-button.fe-event-settings__edit {
-        flex: none;
-        height: 32px;
-        margin: 0;
-        padding: 0 10px 0 8px;
-        --el-button-text-color: var(--fe-primary-text, #0E121B);
-
-        > span {
-            gap: 6px;
-        }
-    }
-
-    &__edit-icon {
-        flex: none;
-        width: 18px;
-        height: 18px;
-    }
-
-    // Two equal columns with a rule between them, each 20px in from its edges.
     &__body {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1237,21 +1294,11 @@
 
     &__section {
         min-width: 0;
-        padding: 16px 20px 8px;
+        padding: 8px 20px;
 
         & + .fe-event-settings__section {
             border-left: 1px solid var(--fe-primary-border, #E1E4EA);
         }
-    }
-
-    &__section-title {
-        margin: 0;
-        font-size: 12px;
-        font-weight: 500;
-        line-height: 16px;
-        letter-spacing: 0.48px;
-        text-transform: uppercase;
-        color: var(--fe-tertiary-text, #99A0AE);
     }
 
     &__list {
@@ -1294,15 +1341,13 @@
         margin: 0;
     }
 
-    // A plain value sits in an outlined chip; an on/off value in its tint, led by a dot.
     &__badge {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
+        gap: 4px;
         box-sizing: border-box;
-        height: 24px;
-        padding: 0 8px;
-        border: 1px solid transparent;
+        height: 20px;
+        padding: 2px 8px;
         border-radius: 6px;
         font-size: 12px;
         font-weight: 500;
@@ -1310,19 +1355,20 @@
         white-space: nowrap;
 
         &.fe-event-settings__badge--plain {
-            border-color: var(--fe-primary-border, #E1E4EA);
-            background-color: var(--fe-surface, #ffffff);
+            background-color: var(--fe-tint-slate-bg, #F2F5F8);
             color: var(--fe-primary-text, #0E121B);
         }
 
         &.fe-event-settings__badge--on {
-            background-color: var(--fe-tint-green-bg, #E3F7EC);
-            color: var(--fe-tint-green-fg, #1A7544);
+            padding-left: 6px;
+            background-color: var(--fe-badge-success-bg, #C2F5DA);
+            color: var(--fe-badge-success-text, #0B4627);
         }
 
         &.fe-event-settings__badge--off {
+            padding-left: 6px;
             background-color: var(--fe-tint-slate-bg, #F2F5F8);
-            color: var(--fe-tint-slate-fg, #2B303B);
+            color: var(--fe-secondary-text, #525866);
         }
     }
 
@@ -1336,17 +1382,12 @@
 
     // One column under 783px: Event Page follows Registration, ruled off above instead of beside.
     @media screen and (max-width: 782px) {
-        &__header {
-            align-items: flex-start;
-            padding: 14px 16px;
-        }
-
         &__body {
             grid-template-columns: minmax(0, 1fr);
         }
 
         &__section {
-            padding: 16px 16px 8px;
+            padding: 8px 16px;
 
             & + .fe-event-settings__section {
                 border-top: 1px solid var(--fe-primary-border, #E1E4EA);
@@ -1473,7 +1514,7 @@
 
     // The trash icon before the label; a pale red while the title is not yet typed.
     .el-button.fe-danger-zone__delete {
-        height: 36px;
+        height: 32px;
         padding: 0 12px 0 10px;
         --el-button-bg-color: var(--fe-danger-action-bg, #D02533);
         --el-button-border-color: var(--fe-danger-action-bg, #D02533);
@@ -1684,33 +1725,6 @@
         font-size: 14px;
     }
 
-    .fe-event-create__back {
-        display: grid;
-        flex: none;
-        place-items: center;
-        width: 24px;
-        height: 24px;
-        padding: 0;
-        border: 0;
-        border-radius: 6px;
-        background-color: transparent;
-        color: var(--fe-primary-text, #0E121B);
-        cursor: pointer;
-
-        svg {
-            width: 20px;
-            height: 20px;
-        }
-
-        &:hover {
-            background-color: var(--fe-active-bg, #F0F3F5);
-        }
-
-        &:focus-visible {
-            outline: 2px solid var(--fe-accent-blue, #2653C7);
-            outline-offset: 2px;
-        }
-    }
 }
 
 .fe-event-editor {
@@ -1773,6 +1787,10 @@
         height: 14px;
         margin-top: 1px;
         color: var(--fe-secondary-text, #525866);
+
+        @media screen and (max-width: 600px) {
+            width: 100%;
+        }
     }
 
     &__field-icon {
@@ -1786,7 +1804,12 @@
     // and its line beside it, the radio at the right level with the title. Chosen, it takes the same edge as every
     // other choice card.
     .fe-form__choices.fe-event-editor__venue {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         margin-bottom: 20px;
+
+        @container fe-event-editor (max-width: 640px) {
+            grid-template-columns: minmax(0, 1fr);
+        }
 
         .el-radio.is-bordered {
             align-items: flex-start;
@@ -1806,6 +1829,19 @@
             min-width: 0;
             padding-left: 0;
         }
+    }
+
+    // Saved Venue / New Venue: the Visibility card's radios, side by side above the fields they switch.
+    &__checklist.el-radio-group.fe-event-editor__venue-source {
+        flex-direction: row;
+        flex-wrap: wrap;
+        column-gap: 24px;
+        margin-bottom: 20px;
+    }
+
+    // develop's City / ZIP / Country / Map Link grid, spaced like the fields above it when the meeting link follows.
+    .fe-venue-fields {
+        margin-bottom: 20px;
     }
 
     &__venue-icon {
@@ -2626,6 +2662,25 @@
         }
     }
 
+    // Filter tabs, as the Calendars page's status tabs: options 10px in, the rest in the secondary grey, the picked
+    // one on the soft slate fill in the strong text, all medium.
+    &.fe-switch--plain.fe-switch--tabs {
+        .fe-switch__indicator {
+            background-color: var(--fe-tint-slate-bg, #F2F5F8);
+        }
+
+        .fe-switch__option {
+            padding: 0 10px;
+            font-weight: 500;
+            color: var(--fe-secondary-text, #525866);
+
+            &:hover,
+            &.fe-switch__option--active {
+                color: var(--fe-primary-text, #0E121B);
+            }
+        }
+    }
+
     &__indicator {
         position: absolute;
         top: var(--fe-space-1, 4px);
@@ -2751,6 +2806,14 @@
         margin-bottom: var(--fe-space-2, 8px);
     }
 
+    // The back arrow's place, 24px.
+    &__back.el-skeleton__rect {
+        flex: none;
+        width: 24px;
+        height: 24px;
+        border-radius: 6px;
+    }
+
     &__tabs {
         display: flex;
         gap: var(--fe-space-2, 8px);
@@ -2834,7 +2897,7 @@
 
     &__button.el-skeleton__rect {
         width: 120px;
-        height: 36px;
+        height: 32px;
         border-radius: var(--fe-radius, 8px);
     }
 
@@ -3063,9 +3126,15 @@
 
 // The Events page's header (Figma): a 24px title, the period control and Add Event.
 .fe-events {
+    // Add Event at the page's 32px: 6px around the plus, the label 4px either side.
     .el-button.fe-events__add {
         gap: 0;
-        padding: 7px;
+        padding: 5px 6px;
+    }
+
+    // Where the events list puts its view switch, beside Add Event.
+    &__views {
+        display: flex;
     }
 
     &__add-icon {
@@ -3087,6 +3156,51 @@
         flex-wrap: wrap;
         gap: var(--fe-space-3, 12px);
         margin-bottom: var(--fe-space-6, 24px);
+    }
+
+    // The Events page's row (as the Calendars page's): its period tabs on the left, then the search and Filter at the
+    // right; the search 300px by 32 on the card surface with the field border, the text 6px after the 20px mark.
+    &__toolbar.fe-events-view__toolbar--split {
+        justify-content: space-between;
+
+        .fe-events-view__search {
+            width: 300px;
+            margin-right: 0;
+            margin-left: auto;
+
+            .el-input__wrapper {
+                height: 32px;
+                padding: 6px;
+                border-radius: 8px;
+                background-color: var(--fe-surface, #FFFFFF);
+                box-shadow: none;
+            }
+
+            .el-input__wrapper.is-focus {
+                border-color: var(--fe-primary-button, #222530);
+                box-shadow: none;
+            }
+
+            .el-input__prefix-inner > :last-child {
+                margin-right: 2px;
+            }
+
+            .fe-events-view__search-icon {
+                padding: 0;
+            }
+
+            // vendor.scss zeroes every input's padding with !important, so the 4px either side is margin.
+            .el-input__wrapper .el-input__inner {
+                margin: 0 4px;
+                font-size: 13px;
+                letter-spacing: -0.078px;
+            }
+
+            @media screen and (max-width: 782px) {
+                width: auto;
+                flex: 1 1 auto;
+            }
+        }
     }
 
     // Two classes, to out-rank Element Plus' own .el-input { width: 100% }.
@@ -3122,9 +3236,10 @@
         padding: 0;
     }
 
+    // A 32px square, like every icon button: 6px around the 20px funnel.
     .el-button.fe-events-view__filter-toggle {
-        width: var(--fe-control-height, 36px);
-        padding: 7px;
+        width: 32px;
+        padding: 6px;
     }
 
     &__filters {
@@ -4563,11 +4678,12 @@
         }
     }
 
+    // The back arrow 8px before the title, level with its first line when the title wraps (both 24px).
     &__heading {
         display: flex;
         flex: 1;
-        flex-direction: column;
-        gap: 4px;
+        align-items: flex-start;
+        gap: 8px;
         min-width: 0;
 
         @media screen and (max-width: 782px) {
@@ -4575,50 +4691,12 @@
         }
     }
 
-    &__breadcrumb {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        min-width: 0;
-        font-size: 14px;
-        font-weight: 500;
-        line-height: 20px;
-        letter-spacing: -0.084px;
-    }
-
-    &__crumb {
-        flex: none;
-        color: var(--fe-secondary-text, #525866);
-        text-decoration: none;
-
-        &:hover,
-        &:focus {
-            color: var(--fe-primary-text, #0E121B);
-        }
-
-        &.fe-event-page__crumb--current {
-            flex: 0 1 auto;
-            min-width: 0;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            color: var(--fe-secondary-text, #525866);
-        }
-    }
-
-    &__crumb-separator {
-        flex: none;
-        width: 20px;
-        height: 20px;
-        color: var(--fe-secondary-border, #CACFD8);
-    }
-
     &__title {
         margin: 0;
-        font-size: 24px;
-        font-weight: 600;
-        line-height: 32px;
-        letter-spacing: -0.36px;
+        font-size: 18px;
+        font-weight: 500;
+        line-height: 24px;
+        letter-spacing: -0.27px;
         overflow-wrap: anywhere;
         color: var(--fe-primary-text, #0E121B);
     }
@@ -4634,10 +4712,10 @@
         }
     }
 
-    // Figma's neutral button: 36px, 8px in from the icon, 12px past the label.
+    // Figma's neutral button: 32px, 8px in from the icon, 12px past the label.
     .el-button.fe-event-page__action {
         flex: none;
-        height: 36px;
+        height: 32px;
         padding: 0 12px 0 8px;
         --el-button-text-color: var(--fe-secondary-text, #525866);
 
@@ -4646,7 +4724,7 @@
         }
 
         &.fe-event-page__action--icon {
-            width: 36px;
+            width: 32px;
             padding: 0;
         }
     }
@@ -4934,7 +5012,7 @@
     }
 
     .el-button.fe-event-description__add {
-        height: 36px;
+        height: 32px;
         margin: 0;
         padding: 0 12px 0 10px;
         --el-button-text-color: var(--fe-primary-text, #0E121B);
@@ -4961,7 +5039,7 @@
     &__title {
         margin: 0;
         font-size: 18px;
-        font-weight: 600;
+        font-weight: 500;
         line-height: 24px;
         letter-spacing: -0.27px;
         color: var(--fe-primary-text, #0E121B);
@@ -5004,10 +5082,10 @@
 
     &__title {
         margin: 0;
-        font-size: 16px;
+        font-size: 14px;
         font-weight: 500;
-        line-height: 24px;
-        letter-spacing: -0.176px;
+        line-height: 20px;
+        letter-spacing: -0.084px;
         color: var(--fe-primary-text, #0E121B);
     }
 
@@ -5053,25 +5131,9 @@
         font-size: 14px;
         line-height: 20px;
         letter-spacing: -0.084px;
-        color: var(--fe-muted-text, #717784);
+        color: var(--fe-secondary-text, #525866);
     }
 
-    // Figma's soft button: no frame, 32px, 6px in from the icon.
-    .el-button.fe-event-visibility__change {
-        flex: none;
-        height: 32px;
-        padding: 0 10px 0 6px;
-        box-shadow: none;
-        --el-button-bg-color: var(--fe-tint-slate-bg, #F2F5F8);
-        --el-button-border-color: transparent;
-        --el-button-hover-border-color: transparent;
-        --el-button-active-border-color: transparent;
-        --el-button-text-color: var(--fe-secondary-text, #525866);
-
-        > span {
-            gap: 6px;
-        }
-    }
 }
 
 .fe-public-page {
@@ -5081,11 +5143,17 @@
 
     &__text {
         margin: 0;
-        font-size: 16px;
+        font-size: 14px;
         font-weight: 500;
-        line-height: 24px;
-        letter-spacing: -0.176px;
+        line-height: 20px;
+        letter-spacing: -0.084px;
         color: var(--fe-primary-text, #0E121B);
+
+        // No page to link to (Figma 1392:25635): the line alone, 14/20 regular in the secondary grey.
+        &.fe-public-page__text--note {
+            font-weight: 400;
+            color: var(--fe-secondary-text, #525866);
+        }
     }
 
     &__link {
@@ -5108,14 +5176,14 @@
         align-items: center;
         gap: 8px;
         min-width: 0;
-        height: 36px;
+        // 32px, level with the buttons beside it.
+        height: 32px;
         box-sizing: border-box;
         padding: 0 12px;
         border: 1px solid var(--fe-primary-border, #E1E4EA);
         border-radius: 8px;
-        font-size: 14px;
-        line-height: 20px;
-        letter-spacing: -0.084px;
+        font-size: 12px;
+        line-height: 16px;
         color: var(--fe-primary-text, #0E121B);
 
         @media screen and (max-width: 600px) {
@@ -5135,18 +5203,6 @@
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
-    }
-}
-
-// Insights: attendance beside the guest emails.
-.fe-event-insights {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-    gap: 24px;
-
-    @media screen and (max-width: 900px) {
-        grid-template-columns: minmax(0, 1fr);
     }
 }
 
@@ -6819,4 +6875,327 @@
         text-transform: uppercase;
         color: var(--fe-secondary-text, #525866);
     }
+}
+
+.fe-venue-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--fe-space-5, 20px);
+
+    .el-form-item {
+        margin-bottom: 0;
+    }
+
+    &__wide {
+        grid-column: 1 / -1;
+    }
+
+    &__hint {
+        display: block;
+        margin-top: var(--fe-space-1, 4px);
+        font-size: var(--fe-text-xs, 12px);
+        line-height: 1.5;
+        color: var(--fe-secondary-text, #525866);
+    }
+
+    @media screen and (max-width: 575px) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+// The Venues page as the design (Figma 1379:17482): one white card with 12px corners, the search across its top
+// (12px 20px in), the table's grey head band ruled above and below, then the rows or the empty state.
+.fe-venues {
+    &__card {
+        overflow: hidden;
+        border-radius: 12px;
+        background-color: var(--fe-surface, #FFFFFF);
+    }
+
+    &__toolbar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 20px;
+    }
+
+    &__search.el-input {
+        flex: 1 1 auto;
+        width: auto;
+
+        .el-input__wrapper {
+            height: 32px;
+            padding: 6px;
+            border: 0;
+            border-radius: 8px;
+            box-shadow: none;
+            background-color: var(--fe-secondary-bg, #F5F7FA);
+        }
+
+        // Element Plus puts 8px after the prefix; the design has 2px.
+        .el-input__prefix-inner > :last-child {
+            margin-right: 2px;
+        }
+
+        .el-input__wrapper.is-focus {
+            box-shadow: inset 0 0 0 1px var(--fe-primary-button, #222530);
+        }
+
+        .el-input__inner {
+            margin: 0 4px;
+            font-size: 13px;
+            letter-spacing: -0.078px;
+        }
+    }
+
+    &__search-icon {
+        width: 20px;
+        height: 20px;
+        color: var(--fe-tertiary-text, #99A0AE);
+    }
+
+    &__skeleton {
+        padding: 0 20px 20px;
+    }
+
+    &__row {
+        display: flex;
+        align-items: center;
+        gap: var(--fe-space-3, 12px);
+        min-height: 64px;
+        padding: 12px 20px;
+        box-sizing: border-box;
+        border-bottom: 1px solid var(--fe-primary-border, #E1E4EA);
+
+        &:last-of-type {
+            border-bottom: 0;
+        }
+    }
+
+    &__row.fe-venues__row--head {
+        min-height: 38px;
+        padding-top: 8px;
+        padding-bottom: 8px;
+        border-top: 1px solid var(--fe-primary-border, #E1E4EA);
+        border-bottom: 1px solid var(--fe-primary-border, #E1E4EA);
+        background-color: var(--fe-table-head-bg, #F9FAFB);
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 20px;
+        letter-spacing: -0.078px;
+        color: var(--fe-secondary-text, #525866);
+
+        .fe-venues__address {
+            font-size: inherit;
+            color: inherit;
+        }
+    }
+
+    &__name {
+        display: flex;
+        flex: 0 1 310px;
+        align-items: center;
+        gap: var(--fe-space-2, 8px);
+        min-width: 0;
+    }
+
+    &__name-text {
+        overflow: hidden;
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 20px;
+        letter-spacing: -0.084px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: var(--fe-primary-text, #19283a);
+    }
+
+    &__address {
+        flex: 1 1 0;
+        min-width: 0;
+        margin: 0;
+        overflow: hidden;
+        font-size: 14px;
+        line-height: 20px;
+        letter-spacing: -0.084px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: var(--fe-primary-text, #0E121B);
+    }
+
+    &__actions {
+        display: flex;
+        flex: 0 0 32px;
+        justify-content: flex-end;
+    }
+
+    // The row menu: a 32px button, the more-2 mark at 20px, as the design.
+    &__menu-trigger {
+        display: inline-flex;
+        font-size: 14px;
+        align-items: center;
+        justify-content: center;
+        margin: 0;
+        padding: 6px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--fe-secondary-text, #525866);
+        cursor: pointer;
+
+        &:hover,
+        &[aria-expanded="true"] {
+            background-color: var(--fe-active-bg, #F5F7FA);
+            color: var(--fe-primary-text, #0E121B);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--fe-accent-blue, #2653C7);
+            outline-offset: 2px;
+        }
+    }
+
+    &__menu-icon {
+        width: 20px;
+        height: 20px;
+    }
+
+    // The pagination's own row under the table, 12px 20px in.
+    &__footer {
+        padding: 12px 20px;
+        border-top: 1px solid var(--fe-primary-border, #E1E4EA);
+
+        .fe-pagination {
+            margin-top: 0;
+        }
+    }
+
+    // Nothing to list: the illustration (83×64, the page over its backdrop) and one 14/20 line in the soft text
+    // colour, 12px apart, 32px above and below.
+    &__empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        padding: 32px 20px;
+    }
+
+    &__empty-art {
+        position: relative;
+        width: 83px;
+        height: 64px;
+    }
+
+    &__empty-backdrop {
+        position: absolute;
+        inset: 0;
+        width: 83px;
+        height: 64px;
+    }
+
+    &__empty-document {
+        position: absolute;
+        top: 7.5%;
+        left: 18.48%;
+        width: 56.4925px;
+        height: 61.7955px;
+    }
+
+    &__empty-text {
+        margin: 0;
+        font-size: 14px;
+        line-height: 20px;
+        letter-spacing: -0.084px;
+        text-align: center;
+        color: var(--fe-tertiary-text, #99A0AE);
+    }
+
+    @media screen and (max-width: 782px) {
+        &__row {
+            flex-wrap: wrap;
+            row-gap: 4px;
+        }
+
+        &__name {
+            flex: 1 1 100%;
+        }
+
+        &__row.fe-venues__row--head {
+            display: none;
+        }
+    }
+}
+
+.fe-venue-select {
+    width: 100%;
+
+    &__name,
+    &__address {
+        display: block;
+        overflow: hidden;
+        line-height: 1.4;
+        text-overflow: ellipsis;
+    }
+
+    &__name {
+        font-weight: 500;
+        color: var(--fe-primary-text, #19283a);
+    }
+
+    &__address {
+        font-size: var(--fe-text-xs, 12px);
+        color: var(--fe-secondary-text, #525866);
+    }
+}
+
+.fe-venue-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 100%;
+    margin-top: var(--fe-space-2, 8px);
+    padding: var(--fe-space-3, 12px) var(--fe-space-4, 16px);
+    border: 1px solid var(--fe-primary-border, #eaecf0);
+    border-radius: var(--fe-radius, 8px);
+    background: var(--fe-secondary-bg, #f3f5fa);
+    font-style: normal;
+    line-height: 1.5;
+
+    // Dark secondary-bg is darker than the page; a panel reads as a hole there.
+    html.dark & {
+        background: var(--fe-active-bg, #253241);
+    }
+
+    &__name {
+        font-weight: 600;
+        color: var(--fe-primary-text, #19283a);
+    }
+
+    &__address {
+        font-size: var(--fe-text-sm, 14px);
+        color: var(--fe-secondary-text, #525866);
+    }
+
+    &__map {
+        display: inline-flex;
+        align-self: flex-start;
+        align-items: center;
+        gap: var(--fe-space-1, 4px);
+        margin-top: var(--fe-space-1, 4px);
+        font-size: var(--fe-text-sm, 14px);
+        color: var(--fe-primary-text, #19283a);
+        text-decoration: none;
+
+        &:hover,
+        &:focus-visible {
+            text-decoration: underline;
+        }
+    }
+}
+
+// Two lines per option, name over address; Element Plus sizes an option for one.
+.fe-venue-select__popper .el-select-dropdown__item {
+    height: auto;
+    padding-top: var(--fe-space-2, 8px);
+    padding-bottom: var(--fe-space-2, 8px);
 }

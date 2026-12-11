@@ -9,13 +9,15 @@
             <template v-else-if="event.id">
                 <header class="fe-event-page__header">
                     <div class="fe-event-page__heading">
-                        <nav class="fe-event-page__breadcrumb" :aria-label="$t('Breadcrumb')">
-                            <router-link class="fe-event-page__crumb" :to="{ name: 'events' }">{{ $t('Events') }}</router-link>
-
-                            <RiIcon name="arrow-right-s-line" class="fe-event-page__crumb-separator" />
-
-                            <span class="fe-event-page__crumb fe-event-page__crumb--current" aria-current="page">{{ tabLabel }}</span>
-                        </nav>
+                        <button
+                            type="button"
+                            class="fe-page__back"
+                            :aria-label="$t('Go Back')"
+                            :title="$t('Go Back')"
+                            @click="$goBack({ name: 'events' })"
+                        >
+                            <RiIcon name="arrow-left-line" />
+                        </button>
 
                         <h1 class="fe-event-page__title">{{ event.title }}</h1>
                     </div>
@@ -120,8 +122,27 @@
                                             </span>
 
                                             <span v-else class="fe-event-summary__fact-text">
-                                                <span class="fe-event-summary__fact-title">{{ event.meta?.venue || $t('No venue yet') }}</span>
-                                                <span class="fe-event-summary__fact-sub">{{ event.meta?.address || $t('In Person') }}</span>
+                                                <span class="fe-event-summary__fact-title">{{ event.location?.venue || $t('No venue yet') }}</span>
+                                                <span class="fe-event-summary__fact-sub">{{ location || (event.venue_type === 'hybrid' ? $t('Hybrid') : $t('In Person')) }}</span>
+                                                <a
+                                                    v-if="mapLink"
+                                                    class="fe-event-summary__fact-sub fe-event-summary__link"
+                                                    :href="mapLink"
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                >
+                                                    {{ $t('Open map') }}
+                                                </a>
+                                                <a
+                                                    v-if="event.venue_type === 'hybrid' && meetingUrl"
+                                                    class="fe-event-summary__fact-sub fe-event-summary__link"
+                                                    :href="meetingUrl"
+                                                    :title="meetingHint"
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                >
+                                                    {{ meetingLabel }}
+                                                </a>
                                             </span>
                                         </li>
 
@@ -178,11 +199,6 @@
 
                                         <p class="fe-event-visibility__hint">{{ statusHint }}</p>
                                     </div>
-
-                                    <el-button class="fe-event-visibility__change" @click="goToEdit">
-                                        <RiIcon name="eye-line" class="fe-event-page__action-icon" />
-                                        <span>{{ $t('Change Visibility') }}</span>
-                                    </el-button>
                                 </div>
                             </section>
 
@@ -190,7 +206,7 @@
                                 <h2 class="fe-event-section__title">{{ $t('Public page') }}</h2>
 
                                 <div class="fe-event-section__card fe-public-page">
-                                    <p class="fe-public-page__text">{{ publicPageText }}</p>
+                                    <p class="fe-public-page__text" :class="{ 'fe-public-page__text--note': !(hasPublicPage && publicUrl) }">{{ publicPageText }}</p>
 
                                     <div v-if="hasPublicPage && publicUrl" class="fe-public-page__link">
                                         <!-- Text, not a readonly input: other plugins force their own readonly-input background with !important. -->
@@ -218,6 +234,13 @@
                                     </div>
                                 </div>
                             </section>
+
+                            <!-- Registration and the event page at a glance, the Settings tab's columns under the Overview's own title. -->
+                            <section class="fe-event-section" aria-labelledby="fe-event-overview-settings">
+                                <h2 id="fe-event-overview-settings" class="fe-event-section__title">{{ $t('Registration & Event Page') }}</h2>
+
+                                <EventSettings :event="event" />
+                            </section>
                         </div>
                     </template>
 
@@ -237,33 +260,17 @@
                         </section>
                     </template>
 
-                    <template #insights>
-                        <div class="fe-event-insights">
-                            <EventAttendance
-                                ref="attendance"
-                                :event-id="event.id"
-                                :live="isLive"
-                                @check-in="checkIn"
-                            />
-
-                            <EventGuestEmails :waitlist="hasWaitlist" />
-                        </div>
-                    </template>
-
                     <template #guests>
                         <div class="fe-card fe-card--flush">
                             <EventGuests
                                 ref="guests"
                                 :event-id="event.id"
                                 :focus="guestFocus"
-                                :status="guestStatus"
                             />
                         </div>
                     </template>
 
                     <template #settings>
-                        <EventSettings :event="event" />
-
                         <EventDangerZone :event="event" @deleted="goToList" />
                     </template>
                 </Tabs>
@@ -287,13 +294,11 @@
     import Skeleton from '@/components/Skeleton.vue';
     import ErrorState from '@/components/ErrorState.vue';
     import EventGuests from './parts/EventGuests.vue';
-    import EventAttendance from './parts/EventAttendance.vue';
-    import EventGuestEmails from './parts/EventGuestEmails.vue';
     import EventDangerZone from './parts/EventDangerZone.vue';
     import EventSettings from './parts/EventSettings.vue';
     import EventShareModal from './parts/EventShareModal.vue';
 
-    const TABS = ['overview', 'description', 'guests', 'settings', 'insights'];
+    const TABS = ['overview', 'description', 'guests', 'settings'];
 
     // A UTC "Y-m-d H:i:s" from the API as a timestamp.
     const utcTime = value => Date.parse(`${String(value).replace(' ', 'T')}Z`);
@@ -306,8 +311,6 @@
             Skeleton,
             ErrorState,
             EventGuests,
-            EventAttendance,
-            EventGuestEmails,
             EventDangerZone,
             EventSettings,
             EventShareModal,
@@ -317,14 +320,13 @@
             return {
                 loading: true,
                 error: '',
-                // ?tab=guests (or description, settings, insights) opens straight on that tab.
+                // ?tab=guests (or description, settings) opens straight on that tab.
                 tab: TABS.includes(this.$route.query.tab) ? this.$route.query.tab : 'overview',
                 event: {},
                 publicUrl: '',
                 shortcode: '',
                 shareVisible: false,
                 // The stage the Guests tab shows; "Check in guests" asks for the guests going.
-                guestStatus: '',
             };
         },
         computed: {
@@ -334,12 +336,7 @@
                     { value: 'description', label: this.$t('Description') },
                     { value: 'guests', label: this.$t('Guests') },
                     { value: 'settings', label: this.$t('Settings') },
-                    { value: 'insights', label: this.$t('Insights') },
                 ];
-            },
-            // The breadcrumb's last step: the tab open.
-            tabLabel() {
-                return this.tabs.find(item => item.value === this.tab)?.label || '';
             },
             entryType() {
                 return this.event.meta?.entry_type || 'none';
@@ -355,9 +352,6 @@
             },
             takesRegistrations() {
                 return ['rsvp', 'open'].includes(this.entryType);
-            },
-            hasWaitlist() {
-                return this.takesRegistrations && (parseInt(this.event.meta?.capacity, 10) || 0) > 0 && this.event.meta?.waitlist === 'yes';
             },
             cloneRoute() {
                 return { name: 'event_create', query: { clone: this.event.slug } };
@@ -444,6 +438,12 @@
             meetingUrl() {
                 return this.$httpUrl(this.event.meta?.online_meeting_url);
             },
+            location() {
+                return this.event.location?.full_address || '';
+            },
+            mapLink() {
+                return this.$httpUrl(this.event.location?.map_url);
+            },
             // The link as people read it, without its scheme.
             meetingLabel() {
                 return this.meetingUrl.replace(/^https?:\/\//i, '').replace(/\/$/, '');
@@ -500,13 +500,6 @@
                     .then(() => this.$notifySuccess(this.$t('Link copied.')))
                     .catch(() => this.$notifyError(this.$t('The link could not be copied.')));
             },
-            // The Guests tab, showing the guests going: each one checks in from there. The list opens on
-            // the stage the first time; once open, it is told again, however its filter was left.
-            checkIn() {
-                this.guestStatus = 'going';
-                this.$refs.guests?.showStage('going');
-                this.tab = 'guests';
-            },
             goToEdit() {
                 this.$router.push({
                     name: 'event_edit',
@@ -522,12 +515,6 @@
             '$route.query.tab'(tab) {
                 if (TABS.includes(tab)) {
                     this.tab = tab;
-                }
-            },
-            // Back on the insights after the guest list: the attendance counts may have moved.
-            tab(tab, previous) {
-                if (tab === 'insights' && previous === 'guests') {
-                    this.$refs.attendance?.fetchCounts();
                 }
             },
         },

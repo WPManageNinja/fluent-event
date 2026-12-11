@@ -22,6 +22,7 @@
                 @click="toggle"
                 @keydown.enter="onTriggerKey"
                 @keydown.space="onTriggerKey"
+                @keydown.esc="onEscape"
             >
                 <slot name="trigger" :visible="visible">
                     <el-button
@@ -39,7 +40,7 @@
             </span>
         </template>
 
-        <div ref="menuRef" @keydown="onMenuKey">
+        <div ref="menuRef" @keydown="onMenuKey" @keydown.esc.capture="onEscape">
             <slot :hide="hide">
                 <ul class="fe-action-popover__menu" role="menu" aria-orientation="vertical">
                     <li
@@ -147,9 +148,17 @@
             },
             // A choice menu opens on its current choice; any other menu on its first item.
             focusFirstItem() {
-                const checked = this.menuItems().findIndex(item => item.getAttribute('aria-checked') === 'true');
+                if (this.menuItems().length) {
+                    const checked = this.menuItems().findIndex(item => item.getAttribute('aria-checked') === 'true');
 
-                this.focusItem(Math.max(checked, 0));
+                    this.focusItem(Math.max(checked, 0));
+                    return;
+                }
+
+                // A form popover (filters) has no menu items; move focus to its first control instead.
+                this.$refs.menuRef
+                    ?.querySelector('input:not([disabled]), button:not([disabled]), textarea, [tabindex]:not([tabindex="-1"])')
+                    ?.focus();
             },
             menuItems() {
                 return [...(this.$refs.menuRef?.querySelectorAll('[role="menuitem"], [role="menuitemradio"]') || [])];
@@ -158,6 +167,15 @@
                 const items = this.menuItems();
                 if (!items.length) return;
                 items[(index + items.length) % items.length].focus();
+            },
+            onEscape(e) {
+                if (!this.visible) return;
+                // Caught on the way down, as EP's select swallows every Escape; an open dropdown inside closes first.
+                if (this.$refs.menuRef?.querySelector('[aria-expanded="true"]')) return;
+
+                e.preventDefault();
+                e.stopPropagation();
+                this.hideAndFocusTrigger();
             },
             onMenuKey(e) {
                 const index = this.menuItems().indexOf(e.target);
@@ -169,10 +187,6 @@
                 } else if (e.key === 'ArrowUp') {
                     e.preventDefault();
                     this.focusItem(index - 1);
-                } else if (e.key === 'Escape') {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    this.hideAndFocusTrigger();
                 }
             },
             hideAndFocusTrigger() {
