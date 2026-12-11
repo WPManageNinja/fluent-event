@@ -184,19 +184,6 @@ JS;
                 'key'       => 'events',
                 'label'     => __('Events', 'fluent-event'),
                 'permalink' => $this->baseUrl . 'events',
-                // Child keys are route names: the open route's item is marked current.
-                'children'  => [
-                    [
-                        'key'       => 'events',
-                        'label'     => __('All Events', 'fluent-event'),
-                        'permalink' => $this->baseUrl . 'events',
-                    ],
-                    [
-                        'key'       => 'event_create',
-                        'label'     => __('Add New Event', 'fluent-event'),
-                        'permalink' => $this->baseUrl . 'events/new',
-                    ],
-                ],
             ],
             [
                 'key'       => 'calendars',

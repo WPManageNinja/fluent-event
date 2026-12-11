@@ -604,6 +604,54 @@ html.dark body.toplevel_page_fluent-event {
     --el-fill-color-lighter: #1C2732;
     --el-fill-color-extra-light: #1C2732;
     --el-fill-color-blank: #1C2732;
+
+    // The components added in the redesign, onto the same FluentCart scale (fluent-cart/resources/styles/tailwind):
+    // badge.scss — status badges are the 800 fill under white text, the neutral one gray-800;
+    --fe-guest-going-bg: #0158AA;
+    --fe-guest-going-text: #FFFFFF;
+    --fe-guest-going-dot: #0158AA;
+    --fe-guest-checked-bg: #116A53;
+    --fe-guest-checked-text: #FFFFFF;
+    --fe-guest-checked-dot: #116A53;
+    --fe-guest-waitlisted-bg: #AC6305;
+    --fe-guest-waitlisted-text: #FFFFFF;
+    --fe-guest-waitlisted-dot: #AC6305;
+    --fe-guest-cancelled-bg: #9B2406;
+    --fe-guest-cancelled-text: #FFFFFF;
+    --fe-guest-cancelled-dot: #9B2406;
+    --fe-guest-not-going-bg: #758195;
+    --fe-guest-not-going-text: #FFFFFF;
+    --fe-guest-not-going-dot: #FFFFFF;
+    --fe-guest-not-going-menu-dot: #758195;
+    --fe-badge-success-bg: #116A53;
+    --fe-badge-success-text: #FFFFFF;
+    --fe-tile-live-bg: #9B2406;
+    --fe-tile-live-text: #FFFFFF;
+    --fe-tile-live-ring: rgba(240, 68, 56, 0.24);
+    --fe-tile-warning-bg: #AC6305;
+    --fe-tile-warning-text: #FFFFFF;
+    --fe-tile-primary-bg: #0158AA;
+    --fe-tile-primary-text: #FFFFFF;
+    // tab.scss / filter-nav.scss — the picked tab or segment on dark-500;
+    --fe-seg-active-bg: #253241;
+    --fe-seg-on-bg: #253241;
+    // button.scss — a plain button is dark-600 on a dark-400 edge, white ink; the solid danger one stays red-500,
+    // red-700 on hover;
+    --fe-cover-action-bg: #1C2732;
+    --fe-cover-action-hover-bg: #1C2732;
+    --fe-cover-action-border: #2C3C4E;
+    --fe-cover-action-text: #FFFFFF;
+    --fe-danger-action-bg: #F04438;
+    --fe-danger-action-hover: #B12A07;
+    // popover.scss / dropdown.scss — menus are dark-600 on a dark-500 edge, an item dark-400 under the pointer;
+    --fe-popover-bg: #1C2732;
+    --fe-popover-border: #253241;
+    --fe-menu-hover-bg: #2C3C4E;
+    --fe-menu-shadow: 0 0 0 1px #253241, 0 16px 40px -8px rgba(0, 0, 0, 0.5);
+    // message-box.scss — the confirm box is dark-700 edge to edge;
+    --fe-message-box-border: #151D26;
+    // base.css — muted text is gray-500.
+    --fe-muted-text: #98A2B3;
 }
 
 // Reduced motion: every Fluent Events transition and animation reads the three durations, so zero turns them

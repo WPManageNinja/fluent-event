@@ -14,12 +14,9 @@ const menuEntries = (php) => [...php.matchAll(
     /'key'\s*=>\s*'(\w+)',\s*'label'\s*=>\s*__\([^)]*\),\s*'permalink'\s*=>\s*\$this->baseUrl(?:\s*\.\s*'([^']*)')?/g
 )].map(([, key, path]) => [key, path || '']);
 
-// The centre items; one of them (Events) carries a dropdown whose links are keyed by route name.
+// The centre items: each a single link, none with a dropdown.
 const centerBody = methodBody(menuHandler, 'getMenuItemsList');
-const childrenBlock = centerBody.match(/'children'\s*=>\s*\[([\s\S]*?)\n\s*\],\n\s*\],/)[1];
-const centerItems = menuEntries(centerBody.replace(childrenBlock, ''));
-const dropdownParent = centerBody.match(/'key'\s*=>\s*'(\w+)'[^\]]*?'children'\s*=>/)[1];
-const dropdownItems = menuEntries(childrenBlock);
+const centerItems = menuEntries(centerBody);
 const rightItems = menuEntries(methodBody(menuHandler, 'getRightMenuItemsList'));
 const wrapperItems = [...centerItems, ...rightItems];
 
@@ -36,8 +33,8 @@ describe('admin routes', () => {
         // Guards the regexes: a refactor of the PHP must fail here, not pass every test below vacuously.
         expect(centerItems.map(([key]) => key)).toEqual(['dashboard', 'events', 'calendars']);
         expect(rightItems.map(([key]) => key)).toEqual(['settings']);
-        expect(dropdownParent).toBe('events');
-        expect(dropdownItems.map(([key]) => key)).toEqual(['events', 'event_create']);
+        // Events is one link to the events page, like the others: no dropdown.
+        expect(centerBody).not.toContain("'children'");
     });
 
     it('gives every page an active_menu', () => {
@@ -58,13 +55,6 @@ describe('admin routes', () => {
     it('opens the page each topbar link points to under its own active_menu', () => {
         wrapperItems.forEach(([key, path]) => {
             expect(router.resolve(`/${path}`).meta.active_menu, key).toBe(key);
-        });
-    });
-
-    it('names each dropdown route after the link that highlights it', () => {
-        // start.js matches the dropdown link's data-key against to.name.
-        dropdownItems.forEach(([key, path]) => {
-            expect(router.resolve(`/${path}`).name).toBe(key);
         });
     });
 
