@@ -159,6 +159,10 @@ return [
             'Save a venue once, then pick it for any in-person event.' => __('Save a venue once, then pick it for any in-person event.', 'fluent-event'),
             'Saved Venue' => __('Saved Venue', 'fluent-event'),
             'Search by name or title' => __('Search by name or title', 'fluent-event'),
+            'Add filter' => __('Add filter', 'fluent-event'),
+            'Reset all filters' => __('Reset all filters', 'fluent-event'),
+            /* translators: %s is a filter name, such as Type or Date */
+            'Remove %s filter' => __('Remove %s filter', 'fluent-event'),
             'Search venues' => __('Search venues', 'fluent-event'),
             'Select Venue' => __('Select Venue', 'fluent-event'),
             'Show guest count' => __('Show guest count', 'fluent-event'),

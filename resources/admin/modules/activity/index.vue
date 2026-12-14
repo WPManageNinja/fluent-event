@@ -6,100 +6,7 @@
             </div>
 
             <div class="fe-card">
-                <div class="fe-activity__filters">
-                    <el-select
-                        :model-value="filters.object_type"
-                        class="fe-activity__filter"
-                        :aria-label="$t('Type')"
-                        :placeholder="$t('All types')"
-                        clearable
-                        @update:model-value="setObjectType"
-                    >
-                        <el-option v-for="type in objectTypes" :key="type.value" :label="type.label" :value="type.value" />
-                    </el-select>
-
-                    <el-select
-                        v-if="pickerType"
-                        :model-value="filters.object_id || null"
-                        class="fe-activity__filter fe-activity__filter--wide"
-                        :aria-label="pickerLabel"
-                        :placeholder="pickerLabel"
-                        filterable
-                        clearable
-                        :remote="pickerType === 'event'"
-                        :remote-method="searchEvents"
-                        :loading="loadingObjects"
-                        @update:model-value="value => setFilters({ object_id: value || 0, include_guests: value ? filters.include_guests : false })"
-                    >
-                        <el-option v-for="option in objectOptions" :key="option.id" :label="option.label" :value="option.id" />
-                    </el-select>
-
-                    <el-checkbox
-                        v-if="filters.object_type === 'event' && filters.object_id"
-                        :model-value="filters.include_guests"
-                        class="fe-activity__guests"
-                        @update:model-value="value => setFilters({ include_guests: value })"
-                    >{{ $t('Include guest activity') }}</el-checkbox>
-
-                    <el-select
-                        :model-value="filters.action"
-                        class="fe-activity__filter fe-activity__filter--wide"
-                        :aria-label="$t('Action')"
-                        :placeholder="$t('All actions')"
-                        filterable
-                        clearable
-                        @update:model-value="value => setFilters({ action: value || '' })"
-                    >
-                        <el-option v-for="action in actionOptions" :key="action" :label="actionLabel(action)" :value="action" />
-                    </el-select>
-
-                    <el-select
-                        :model-value="filters.actor || null"
-                        class="fe-activity__filter"
-                        :aria-label="$t('Person')"
-                        :placeholder="$t('Anyone')"
-                        filterable
-                        clearable
-                        remote
-                        :remote-method="searchUsers"
-                        :loading="loadingUsers"
-                        @update:model-value="value => setFilters({ actor: value || 0 })"
-                    >
-                        <el-option v-for="user in userOptions" :key="user.id" :label="user.name" :value="user.id" />
-                    </el-select>
-
-                    <el-select
-                        :model-value="filters.channel"
-                        class="fe-activity__filter"
-                        :aria-label="$t('Channel')"
-                        :placeholder="$t('All channels')"
-                        clearable
-                        @update:model-value="value => setFilters({ channel: value || '' })"
-                    >
-                        <el-option v-for="(label, value) in channels" :key="value" :label="label" :value="value" />
-                    </el-select>
-
-                    <el-date-picker
-                        :model-value="dateRange"
-                        class="fe-activity__dates"
-                        type="daterange"
-                        value-format="YYYY-MM-DD"
-                        :start-placeholder="$t('From')"
-                        :end-placeholder="$t('To')"
-                        :aria-label="$t('Date range')"
-                        @update:model-value="setDates"
-                    />
-
-                    <el-select
-                        :model-value="filters.sort"
-                        class="fe-activity__filter"
-                        :aria-label="$t('Sort')"
-                        @update:model-value="value => setFilters({ sort: value })"
-                    >
-                        <el-option :label="$t('Newest first')" value="desc" />
-                        <el-option :label="$t('Oldest first')" value="asc" />
-                    </el-select>
-
+                <div class="fe-activity__toolbar">
                     <SearchInput
                         v-model="searchText"
                         class="fe-activity__search"
@@ -107,6 +14,156 @@
                         type="search_on_enter"
                         @search="setSearch"
                     />
+
+                    <el-select
+                        :model-value="filters.sort"
+                        class="fe-activity__sort"
+                        :aria-label="$t('Sort')"
+                        @update:model-value="value => setFilters({ sort: value })"
+                    >
+                        <el-option :label="$t('Newest first')" value="desc" />
+                        <el-option :label="$t('Oldest first')" value="asc" />
+                    </el-select>
+
+                    <el-dropdown trigger="click" :disabled="!availableFilters.length" @command="addFilter">
+                        <el-button
+                            class="fe-activity__filter-btn"
+                            :class="{ 'fe-activity__filter-btn--active': shownFilters.length }"
+                            :aria-label="$t('Add filter')"
+                        >
+                            <el-icon><Filter /></el-icon>
+                        </el-button>
+                        <template #dropdown>
+                            <el-dropdown-menu>
+                                <el-dropdown-item v-for="item in availableFilters" :key="item.key" :command="item.key">{{ item.label }}</el-dropdown-item>
+                            </el-dropdown-menu>
+                        </template>
+                    </el-dropdown>
+                </div>
+
+                <div v-if="shownFilters.length" class="fe-activity__chips">
+                    <div v-for="item in shownFilters" :key="item.key" class="fe-filter-chip">
+                        <span class="fe-filter-chip__label">{{ item.label }}</span>
+
+                        <el-select
+                            v-if="item.key === 'type'"
+                            :ref="setFilterRef(item.key)"
+                            :model-value="filters.object_type || null"
+                            class="fe-filter-chip__control"
+                            :aria-label="item.label"
+                            :placeholder="$t('All types')"
+                            automatic-dropdown
+                            @update:model-value="setObjectType"
+                        >
+                            <el-option v-for="type in objectTypes" :key="type.value" :label="type.label" :value="type.value" />
+                        </el-select>
+
+                        <template v-else-if="item.key === 'object'">
+                            <el-select
+                                :ref="setFilterRef(item.key)"
+                                :model-value="filters.object_id || null"
+                                class="fe-filter-chip__control fe-filter-chip__control--wide"
+                                :aria-label="item.label"
+                                :placeholder="pickerLabel"
+                                filterable
+                                automatic-dropdown
+                                :remote="pickerType === 'event'"
+                                :remote-method="searchEvents"
+                                :loading="loadingObjects"
+                                @update:model-value="value => setFilters({ object_id: value || 0, include_guests: value ? filters.include_guests : false })"
+                            >
+                                <el-option v-for="option in objectOptions" :key="option.id" :label="option.label" :value="option.id" />
+                            </el-select>
+
+                            <el-checkbox
+                                v-if="pickerType === 'event' && filters.object_id"
+                                :model-value="filters.include_guests"
+                                class="fe-filter-chip__check"
+                                @update:model-value="value => setFilters({ include_guests: value })"
+                            >{{ $t('Include guest activity') }}</el-checkbox>
+                        </template>
+
+                        <el-select
+                            v-else-if="item.key === 'action'"
+                            :ref="setFilterRef(item.key)"
+                            :model-value="filters.action || null"
+                            class="fe-filter-chip__control fe-filter-chip__control--wide"
+                            :aria-label="item.label"
+                            :placeholder="$t('All actions')"
+                            filterable
+                            automatic-dropdown
+                            @update:model-value="value => setFilters({ action: value || '' })"
+                        >
+                            <el-option v-for="action in actionOptions" :key="action" :label="actionLabel(action)" :value="action" />
+                        </el-select>
+
+                        <el-select
+                            v-else-if="item.key === 'actor'"
+                            :ref="setFilterRef(item.key)"
+                            :model-value="filters.actor || null"
+                            class="fe-filter-chip__control"
+                            :aria-label="item.label"
+                            :placeholder="$t('Anyone')"
+                            filterable
+                            remote
+                            automatic-dropdown
+                            :remote-method="searchUsers"
+                            :loading="loadingUsers"
+                            @update:model-value="value => setFilters({ actor: value || 0 })"
+                        >
+                            <el-option v-for="user in userOptions" :key="user.id" :label="user.name" :value="user.id" />
+                        </el-select>
+
+                        <el-select
+                            v-else-if="item.key === 'channel'"
+                            :ref="setFilterRef(item.key)"
+                            :model-value="filters.channel || null"
+                            class="fe-filter-chip__control"
+                            :aria-label="item.label"
+                            :placeholder="$t('All channels')"
+                            automatic-dropdown
+                            @update:model-value="value => setFilters({ channel: value || '' })"
+                        >
+                            <el-option v-for="(label, value) in channels" :key="value" :label="label" :value="value" />
+                        </el-select>
+
+                        <el-date-picker
+                            v-else-if="item.key === 'dates'"
+                            :ref="setFilterRef(item.key)"
+                            :model-value="dateRange"
+                            class="fe-filter-chip__dates"
+                            type="daterange"
+                            :format="dateFormat"
+                            value-format="YYYY-MM-DD"
+                            :clearable="false"
+                            :start-placeholder="$t('From')"
+                            :end-placeholder="$t('To')"
+                            :aria-label="item.label"
+                            @update:model-value="setDates"
+                        />
+
+                        <button
+                            type="button"
+                            class="fe-filter-chip__remove"
+                            :aria-label="$t('Remove %s filter', item.label)"
+                            @click="removeFilter(item.key)"
+                        >
+                            <el-icon><Close /></el-icon>
+                        </button>
+                    </div>
+
+                    <el-dropdown v-if="availableFilters.length" trigger="click" @command="addFilter">
+                        <el-button class="fe-activity__add-filter" :aria-label="$t('Add filter')">
+                            <el-icon><Plus /></el-icon>
+                        </el-button>
+                        <template #dropdown>
+                            <el-dropdown-menu>
+                                <el-dropdown-item v-for="filter in availableFilters" :key="filter.key" :command="filter.key">{{ filter.label }}</el-dropdown-item>
+                            </el-dropdown-menu>
+                        </template>
+                    </el-dropdown>
+
+                    <el-button link class="fe-activity__reset" @click="resetFilters">{{ $t('Reset all filters') }}</el-button>
                 </div>
 
                 <el-skeleton v-if="loading && !fetched" :rows="6" animated />
@@ -169,6 +226,7 @@
 </template>
 
 <script type="text/javascript">
+    import { Close, Filter, Plus } from '@element-plus/icons-vue';
     import EmptyState from '@/components/EmptyState.vue';
     import ErrorState from '@/components/ErrorState.vue';
     import SearchInput from '@/components/SearchInput.vue';
@@ -205,6 +263,9 @@
     export default {
         name: 'Activity',
         components: {
+            Close,
+            Filter,
+            Plus,
             EmptyState,
             ErrorState,
             SearchInput,
@@ -227,6 +288,9 @@
                 viewId: 0,
                 objectOptions: [],
                 userOptions: [],
+                // Chips keep the order they were added in; pending ones have no value yet.
+                filterOrder: [],
+                pendingFilters: [],
             };
         },
         computed: {
@@ -254,6 +318,27 @@
                     calendar: this.$t('All calendars'),
                     venue: this.$t('All venues'),
                 }[this.pickerType];
+            },
+            filterKinds() {
+                return [
+                    { key: 'type', label: this.$t('Type'), set: !!this.filters.object_type },
+                    { key: 'object', label: this.objectTypeLabel(this.pickerType), set: !!this.filters.object_id, hidden: !this.pickerType },
+                    { key: 'action', label: this.$t('Action'), set: !!this.filters.action },
+                    { key: 'actor', label: this.$t('Person'), set: !!this.filters.actor },
+                    { key: 'channel', label: this.$t('Channel'), set: !!this.filters.channel },
+                    { key: 'dates', label: this.$t('Date'), set: !!this.filters.from },
+                ].filter(item => !item.hidden);
+            },
+            shownFilters() {
+                return this.filterOrder
+                    .map(key => this.filterKinds.find(item => item.key === key))
+                    .filter(item => item && (item.set || this.pendingFilters.includes(item.key)));
+            },
+            availableFilters() {
+                return this.filterKinds.filter(item => !this.shownFilters.includes(item));
+            },
+            dateFormat() {
+                return window.fluentEventAdmin?.date_format || 'MMM D, YYYY';
             },
             dateRange() {
                 return this.filters.from && this.filters.to ? [this.filters.from, this.filters.to] : null;
@@ -350,6 +435,13 @@
                 };
 
                 this.searchText = this.filters.search;
+
+                this.filterKinds.forEach(item => {
+                    if (item.set && !this.filterOrder.includes(item.key)) {
+                        this.filterOrder.push(item.key);
+                    }
+                });
+
                 this.viewId = toId(query.view);
             },
             buildQuery(filters, view) {
@@ -375,8 +467,52 @@
                 this.navigate({ ...this.filters, ...changes }, 0);
             },
             setObjectType(type) {
+                this.filterOrder = this.filterOrder.filter(key => key !== 'object' && key !== 'action');
+                this.pendingFilters = this.pendingFilters.filter(key => key !== 'object' && key !== 'action');
                 // What hangs off the old type can't carry over.
                 this.setFilters({ object_type: type || '', object_id: 0, include_guests: false, action: '' });
+            },
+            setFilterRef(key) {
+                return el => {
+                    this.filterRefs[key] = el;
+                };
+            },
+            addFilter(key) {
+                this.filterOrder = this.filterOrder.filter(item => item !== key).concat(key);
+                this.pendingFilters.push(key);
+
+                // Open the new chip's picker so a click on the menu goes straight to choosing a value.
+                this.$nextTick(() => {
+                    const control = this.filterRefs[key];
+
+                    if (control && control.handleOpen) {
+                        control.handleOpen();
+                    } else if (control) {
+                        control.focus();
+                    }
+                });
+            },
+            removeFilter(key) {
+                this.filterOrder = this.filterOrder.filter(item => item !== key);
+                this.pendingFilters = this.pendingFilters.filter(item => item !== key);
+
+                if (key === 'type') {
+                    this.setObjectType('');
+                    return;
+                }
+
+                this.setFilters({
+                    object: { object_id: 0, include_guests: false },
+                    action: { action: '' },
+                    actor: { actor: 0 },
+                    channel: { channel: '' },
+                    dates: { from: '', to: '' },
+                }[key]);
+            },
+            resetFilters() {
+                this.filterOrder = [];
+                this.pendingFilters = [];
+                this.setFilters({ ...DEFAULTS, sort: this.filters.sort, search: this.filters.search });
             },
             setDates(range) {
                 this.setFilters({ from: range ? range[0] : '', to: range ? range[1] : '' });
@@ -518,6 +654,10 @@
                     },
                 });
             },
+        },
+        created() {
+            // Picker instances, kept out of reactive data.
+            this.filterRefs = {};
         },
         mounted() {
             this.$changeTitle(this.$t('Activity'));

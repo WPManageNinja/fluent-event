@@ -3551,7 +3551,8 @@
 }
 
 .fe-activity {
-    &__filters {
+    &__toolbar,
+    &__chips {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
@@ -3559,21 +3560,28 @@
         margin-bottom: var(--fe-space-4, 16px);
     }
 
-    &__filter {
-        flex: 0 0 160px;
-    }
-
-    &__filter.fe-activity__filter--wide {
-        flex-basis: 220px;
-    }
-
-    &__dates.el-date-editor {
-        flex: 0 0 260px;
-    }
-
     &__search {
-        flex: 1 1 200px;
-        max-width: 300px;
+        flex: 1 1 240px;
+    }
+
+    &__sort.el-select {
+        flex: 0 0 150px;
+    }
+
+    &__filter-btn.el-button,
+    &__add-filter.el-button {
+        width: var(--fe-control-height, 36px);
+        padding: 0;
+    }
+
+    &__filter-btn.fe-activity__filter-btn--active {
+        color: var(--fe-primary-button, #2b2e33);
+        border-color: var(--fe-primary-button, #2b2e33);
+    }
+
+    &__reset.el-button {
+        margin-left: auto;
+        text-decoration: underline;
     }
 
     &__row {
@@ -3663,12 +3671,12 @@
     }
 
     @media screen and (max-width: 782px) {
-        &__filter,
-        &__filter.fe-activity__filter--wide,
-        &__dates.el-date-editor,
         &__search {
             flex: 1 1 100%;
-            max-width: none;
+        }
+
+        &__sort.el-select {
+            flex: 1 1 auto;
         }
 
         &__row {
@@ -3682,6 +3690,69 @@
 
         &__row--head {
             display: none;
+        }
+    }
+}
+
+.fe-filter-chip {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    height: var(--fe-control-height, 36px);
+    border: 1px solid var(--fe-primary-border, #eaecf0);
+    border-radius: var(--fe-radius, 8px);
+    background-color: var(--fe-primary-bg, #ffffff);
+
+    &:focus-within {
+        border-color: var(--fe-primary-button, #2b2e33);
+    }
+
+    &__label {
+        display: flex;
+        align-items: center;
+        align-self: stretch;
+        padding: 0 var(--fe-space-3, 12px);
+        border-right: 1px solid var(--fe-primary-border, #eaecf0);
+        font-size: 13px;
+        color: var(--fe-secondary-text, #525866);
+        white-space: nowrap;
+    }
+
+    &__control.el-select {
+        width: 170px;
+    }
+
+    &__control.fe-filter-chip__control--wide {
+        width: 230px;
+    }
+
+    // Wide enough for two dates in a long site format, such as "14th December, 2026".
+    &__dates.el-date-editor {
+        --el-date-editor-daterange-width: 340px;
+    }
+
+    &__check.el-checkbox {
+        margin: 0 var(--fe-space-2, 8px);
+    }
+
+    &__remove {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        align-self: stretch;
+        width: 32px;
+        padding: 0;
+        border: 0;
+        border-left: 1px solid var(--fe-primary-border, #eaecf0);
+        border-radius: 0 var(--fe-radius, 8px) var(--fe-radius, 8px) 0;
+        background: transparent;
+        color: var(--fe-secondary-text, #525866);
+        cursor: pointer;
+
+        &:hover,
+        &:focus-visible {
+            color: var(--fe-primary-text, #19283a);
+            background-color: var(--fe-active-bg, #f0f3f5);
         }
     }
 }
