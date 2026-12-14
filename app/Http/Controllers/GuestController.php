@@ -4,6 +4,7 @@ namespace FluentEvent\App\Http\Controllers;
 
 use FluentEvent\App\Models\Event;
 use FluentEvent\App\Models\Guest;
+use FluentEvent\App\Services\ActivityService;
 use FluentEvent\App\Services\EventReminderService;
 use FluentEvent\App\Http\Requests\GuestRequest;
 use FluentEvent\Framework\Support\Arr;
@@ -81,6 +82,7 @@ class GuestController extends Controller
         );
 
         $previousStatus = $guest->status;
+        $before = ActivityService::guestSnapshot($guest);
 
         // Partial: a field left out of the request keeps its value; an explicit null still clears user_id.
         $fields = Arr::only($data, ['name', 'email', 'user_id', 'status']);
@@ -99,7 +101,7 @@ class GuestController extends Controller
         $guest->fill($fields)->save();
         $status = $guest->status;
 
-        do_action('fluent_event/guest/updated', $guest, $previousStatus);
+        do_action('fluent_event/guest/updated', $guest, $previousStatus, $before);
 
         if ($status !== $previousStatus && $request->getSafe('send_email', 'rest_sanitize_boolean')) {
             $this->queueStatusEmail($guest);

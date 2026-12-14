@@ -5,6 +5,7 @@ namespace FluentEvent\App\Services;
 use FluentEvent\App\Models\Activity;
 use FluentEvent\App\Models\Calendar;
 use FluentEvent\App\Models\Event;
+use FluentEvent\App\Models\Guest;
 use FluentEvent\Framework\Support\Arr;
 use FluentEvent\Framework\Support\DateTime;
 
@@ -166,6 +167,16 @@ class ActivityService
             Arr::only($calendar->getAttributes(), ['title', 'slug', 'status']),
             array_filter((array) $calendar->meta, 'is_scalar')
         );
+    }
+
+    public static function guestSnapshot(Guest $guest)
+    {
+        return [
+            'name'    => $guest->name,
+            'email'   => $guest->email,
+            'user_id' => $guest->user_id ? (int) $guest->user_id : null,
+            'status'  => $guest->status,
+        ];
     }
 
     public static function venueSnapshot(\WP_Term $venue)
