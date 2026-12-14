@@ -31,11 +31,9 @@ class ActivityHandler
         add_action('fluent_event/venue/before_deleted', [$this, 'venueDeleting'], 1);
         add_action('fluent_event/venue/deleted', [$this, 'venueDeleted']);
 
-        foreach (['general', 'email', 'email_notifications'] as $group) {
-            add_action('fluent_event/settings/' . $group . '_updated', function ($settings, $before = []) use ($group) {
-                $this->settingsUpdated($group, $settings, $before);
-            }, 10, 2);
-        }
+        add_action('fluent_event/settings/general_updated', fn($settings, $before = []) => $this->settingsUpdated('general', $settings, $before), 10, 2);
+        add_action('fluent_event/settings/email_updated', fn($settings, $before = []) => $this->settingsUpdated('email', $settings, $before), 10, 2);
+        add_action('fluent_event/settings/email_notifications_updated', fn($settings, $before = []) => $this->settingsUpdated('email_notifications', $settings, $before), 10, 2);
     }
 
     public function eventCreated($event)
