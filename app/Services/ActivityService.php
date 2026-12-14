@@ -20,18 +20,6 @@ class ActivityService
     // A longer value is logged as `true` ("changed"), not copied: descriptions, email footers.
     const MAX_VALUE_LENGTH = 191;
 
-    const EVENT_META_FIELDS = [
-        'entry_type',
-        'capacity',
-        'waitlist',
-        'show_guest_count',
-        'show_spots_left',
-        'online_meeting_url',
-        'cover_url',
-        'start_display',
-        'description_md',
-    ];
-
     protected static $buffer = [];
 
     protected static $channel = null;
@@ -146,7 +134,8 @@ class ActivityService
         // The post's title changes outside the model; a relation loaded earlier would still hold the old one.
         $event->unsetRelation('post');
 
-        $meta = array_merge(Event::defaultMeta(), (array) $event->meta);
+        $defaults = Event::defaultMeta();
+        $meta = array_merge($defaults, (array) $event->meta);
 
         return array_merge([
             'title'       => $event->title,
@@ -157,7 +146,7 @@ class ActivityService
             'timezone'    => $event->timezone,
             'venue_type'  => $event->venue_type,
             'venue_id'    => (int) VenueService::eventVenueId($event->post_id),
-        ], Arr::only($meta, self::EVENT_META_FIELDS));
+        ], Arr::only($meta, array_keys($defaults)));
     }
 
     public static function calendarSnapshot(Calendar $calendar)
