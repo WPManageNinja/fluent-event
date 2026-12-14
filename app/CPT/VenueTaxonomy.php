@@ -36,6 +36,8 @@ class VenueTaxonomy
             'hierarchical'          => false,
             // Counts every linked event; the default counts published posts only, and events can be private or drafts.
             'update_count_callback' => '_update_generic_term_count',
+            // Admins only, like the post type: an editor could otherwise edit or delete a venue over XML-RPC.
+            'capabilities'          => array_fill_keys(['manage_terms', 'edit_terms', 'delete_terms', 'assign_terms'], 'manage_options'),
         ]);
     }
 
