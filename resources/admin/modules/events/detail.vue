@@ -41,6 +41,11 @@
                             <el-icon aria-hidden="true"><CopyDocument /></el-icon>
                             <span>{{ $t('Clone Event') }}</span>
                         </el-button>
+
+                        <el-button tag="router-link" :to="activityRoute">
+                            <el-icon aria-hidden="true"><Clock /></el-icon>
+                            <span>{{ $t('Activity') }}</span>
+                        </el-button>
                     </div>
                 </div>
 
@@ -208,7 +213,7 @@
 </template>
 
 <script type="text/javascript">
-    import { ArrowRight, CopyDocument, LocationInformation, Share, TopRight, VideoCamera } from '@element-plus/icons-vue';
+    import { ArrowRight, Clock, CopyDocument, LocationInformation, Share, TopRight, VideoCamera } from '@element-plus/icons-vue';
     import { daySpan, lastDay } from '@/utils/date';
     import Tabs from '@/components/Tabs.vue';
     import Skeleton from '@/components/Skeleton.vue';
@@ -223,6 +228,7 @@
         name: 'EventDetail',
         components: {
             ArrowRight,
+            Clock,
             CopyDocument,
             LocationInformation,
             Share,
@@ -269,6 +275,9 @@
             },
             isOnline() {
                 return this.event.venue_type === 'online';
+            },
+            activityRoute() {
+                return { name: 'activity', query: { object_type: 'event', object_id: String(this.event.id), include_guests: '1' } };
             },
             cloneRoute() {
                 return { name: 'event_create', query: { clone: this.event.slug } };
