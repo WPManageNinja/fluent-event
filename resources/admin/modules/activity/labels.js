@@ -1,4 +1,4 @@
-// Shared by the Activity page, the dashboard card and a guest's History; $t is the caller's.
+// Shared by the Activity page and a guest's History; $t is the caller's.
 
 export function actionLabel($t, action) {
     return {

@@ -125,6 +125,7 @@
                 history: null,
                 loadingHistory: false,
                 historyError: '',
+                historyToken: 0,
             };
         },
         watch: {
@@ -133,12 +134,14 @@
                 this.openPanels = [];
                 this.history = null;
                 this.historyError = '';
+                this.historyToken++;
             },
             modelValue(open) {
                 if (open) {
                     this.openPanels = [];
                     this.history = null;
                     this.historyError = '';
+                    this.historyToken++;
                 }
             },
         },
@@ -149,16 +152,22 @@
                 }
             },
             fetchHistory() {
-                const id = this.guest.id;
+                // A reply from an earlier open of this guest must not fill the fresh one.
+                const token = this.historyToken;
 
                 this.$requestServer({
                     path: 'activities',
-                    payload: { object_type: 'guest', object_id: id, per_page: 20 },
+                    payload: { object_type: 'guest', object_id: this.guest.id, per_page: 20 },
                     loadingState: 'loadingHistory',
-                    errorState: 'historyError',
+                    errorState: false,
                     onSuccess: response => {
-                        if (this.guest && this.guest.id === id) {
+                        if (token === this.historyToken) {
                             this.history = response.activities.data;
+                        }
+                    },
+                    onError: error => {
+                        if (token === this.historyToken) {
+                            this.historyError = error?.message || this.$t('Something went wrong');
                         }
                     },
                 });
