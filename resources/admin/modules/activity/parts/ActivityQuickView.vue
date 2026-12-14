@@ -191,6 +191,11 @@
                     return value ? this.$t('Yes') : this.$t('No');
                 }
 
+                // The editor saves a line's edge space as "&#x20;"; the event page drops it the same way.
+                if (field === 'description_md') {
+                    return String(value).replace(/&#x20;/g, ' ').trim();
+                }
+
                 return typeof value === 'object' ? JSON.stringify(value) : String(value);
             },
         },
