@@ -127,10 +127,11 @@ class VenueService
     // A deleted venue's events keep its details as their own, so they don't go blank.
     public static function delete(\WP_Term $venue)
     {
-        $postIds = get_objects_in_term($venue->term_id, VenueTaxonomy::TAXONOMY);
         $fields = self::eventFields($venue);
 
-        DB::transaction(function () use ($venue, $postIds, $fields) {
+        DB::transaction(function () use ($venue, $fields) {
+            $postIds = get_objects_in_term($venue->term_id, VenueTaxonomy::TAXONOMY);
+
             if (!is_wp_error($postIds) && $postIds) {
                 foreach (Event::query()->whereIn('post_id', $postIds)->get() as $event) {
                     $event->meta = array_merge((array) $event->meta, $fields);

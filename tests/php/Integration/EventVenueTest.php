@@ -324,4 +324,26 @@ class EventVenueTest extends IntegrationTestCase
         $this->assertNull($this->location($event)['venue_id']);
         $this->assertSame('London', $this->location($event)['city']);
     }
+
+    public function test_an_event_linked_while_the_venue_is_deleted_keeps_its_details()
+    {
+        $late = $this->createEvent();
+        $venueId = $this->venue['id'];
+        // Links the event while delete() reads the venue's details, before its transaction opens.
+        $linked = false;
+        $linkLate = function ($value, $termId) use ($late, $venueId, &$linked) {
+            if (!$linked && (int) $termId === (int) $venueId) {
+                $linked = true;
+                wp_set_object_terms($late->post_id, [(int) $venueId], 'fevent_venue');
+            }
+            return $value;
+        };
+        add_filter('get_term_metadata', $linkLate, 10, 2);
+
+        $this->rest('DELETE', "venues/{$venueId}");
+
+        remove_filter('get_term_metadata', $linkLate, 10);
+        $this->assertSame($this->venue['name'], $this->meta($late)['venue'] ?? null);
+        $this->assertSame('London', $this->location($late)['city']);
+    }
 }
