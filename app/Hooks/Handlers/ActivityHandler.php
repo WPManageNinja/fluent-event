@@ -2,6 +2,8 @@
 
 namespace FluentEvent\App\Hooks\Handlers;
 
+use FluentEvent\App\CPT\EventPost;
+use FluentEvent\App\Models\Event;
 use FluentEvent\App\Services\ActivityService;
 
 /**
@@ -20,6 +22,8 @@ class ActivityHandler
         // Before CleanupHandler (10) and the fcom bridge (5) remove the post and its links.
         add_action('fluent_event/event/before_deleted', [$this, 'eventDeleting'], 1);
         add_action('fluent_event/event/deleted', [$this, 'eventDeleted']);
+        // A post deleted outside the plugin is gone, venue link and all, before its event's before_deleted.
+        add_action('before_delete_post', [$this, 'eventPostDeleting'], 10, 2);
 
         add_action('fluent_event/calendar/created', [$this, 'calendarCreated']);
         add_action('fluent_event/calendar/updated', [$this, 'calendarUpdated'], 10, 2);
@@ -88,7 +92,20 @@ class ActivityHandler
 
     public function eventDeleting($event)
     {
-        $this->deleting['event'][$event->id] = ActivityService::eventSnapshot($event);
+        $this->deleting['event'][$event->id] ??= ActivityService::eventSnapshot($event);
+    }
+
+    public function eventPostDeleting($postId, $post)
+    {
+        if (!$post || $post->post_type !== EventPost::POST_TYPE) {
+            return;
+        }
+
+        $event = Event::query()->where('post_id', $postId)->first();
+
+        if ($event) {
+            $this->eventDeleting($event);
+        }
     }
 
     public function eventDeleted($event)

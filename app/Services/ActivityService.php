@@ -66,8 +66,8 @@ class ActivityService
             'source_id'   => Arr::get($data, 'source_id') ? (int) $data['source_id'] : null,
             'channel'     => self::channel(),
             'title'       => self::clip(Arr::get($data, 'title')),
-            'before_data' => Arr::get($data, 'before') ? wp_json_encode($data['before']) : null,
-            'after_data'  => Arr::get($data, 'after') ? wp_json_encode($data['after']) : null,
+            'before_data' => Arr::get($data, 'before') ? wp_json_encode(array_map([self::class, 'loggable'], $data['before'])) : null,
+            'after_data'  => Arr::get($data, 'after') ? wp_json_encode(array_map([self::class, 'loggable'], $data['after'])) : null,
             'created_at'  => DateTime::now()->format('Y-m-d H:i:s'),
         ];
 
@@ -105,7 +105,7 @@ class ActivityService
     }
 
     /**
-     * Only the fields that differ, the same keys on both sides. Long text is logged as `true`.
+     * Only the fields that differ, the same keys on both sides.
      *
      * @return array [before, after], both empty when nothing changed.
      */
@@ -122,8 +122,8 @@ class ActivityService
                 continue;
             }
 
-            $old[$key] = self::loggable($from);
-            $new[$key] = self::loggable($to);
+            $old[$key] = $from;
+            $new[$key] = $to;
         }
 
         return [$old, $new];

@@ -402,6 +402,7 @@ describe('CreateOrUpdateEventPage', () => {
                 status: 'private',
                 title: 'Night walk II',
                 description_md: '**Bring** a torch and boots',
+                channel: 'fcom',
                 start_at: '2026-11-20 18:30:00',
                 end_at: '2026-11-20 20:00:00',
                 timezone: 'Europe/London',

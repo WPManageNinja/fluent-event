@@ -182,6 +182,11 @@ class EventController extends Controller
         $calendarId         = (int) Arr::get($data, 'calendar_id');
         $before             = ActivityService::eventSnapshot($event);
 
+        // The FluentCommunity portal's edit page saves through this admin route.
+        if ($request->get('channel') === 'fcom') {
+            ActivityService::setChannel('fcom');
+        }
+
         try {
             DB::transaction(function () use ($event, $data, $timezone, $calendarId, $previousCalendarId) {
                 PostService::updateEventPost($event->post_id, $data);
