@@ -20,6 +20,8 @@ class ActivityLogTest extends IntegrationTestCase
         parent::setUp();
 
         $this->lastId = (int) Activity::query()->max('id');
+        // A request's channel is static; one test's must not reach the next.
+        ActivityService::setChannel(null);
         $this->adminId = $this->createAdmin();
         $this->actAs($this->adminId);
     }
@@ -169,5 +171,45 @@ class ActivityLogTest extends IntegrationTestCase
         $this->assertSame(200, $this->rest('DELETE', "events/{$event->id}")['status']);
 
         $this->assertSame(['event/deleted'], $this->actions($this->logged()));
+    }
+
+    public function test_an_edit_from_the_fcom_portal_is_logged_as_fcom()
+    {
+        $event = $this->createEvent();
+
+        $response = $this->rest('PATCH', "events/{$event->id}", $this->eventPayload($event, [
+            'title'   => 'Edited in the portal',
+            'channel' => 'fcom',
+        ]));
+        $this->assertSame(200, $response['status'], wp_json_encode($response['data']));
+
+        $rows = $this->logged();
+        $this->assertSame('event/updated', $rows[0]->action);
+        $this->assertSame('fcom', $rows[0]->channel);
+    }
+
+    public function test_a_created_and_deleted_event_flags_a_long_description()
+    {
+        $event = $this->createEvent([], ['description_md' => str_repeat('A long description. ', 12)]);
+
+        do_action('fluent_event/event/created', $event);
+        $this->assertSame(200, $this->rest('DELETE', "events/{$event->id}")['status']);
+
+        list($created, $deleted) = $this->logged();
+        $this->assertTrue($created->after_data['description_md']);
+        $this->assertTrue($deleted->before_data['description_md']);
+    }
+
+    public function test_an_event_post_deleted_outside_the_plugin_keeps_its_title()
+    {
+        $event = $this->createEvent(['title' => 'Deleted by WP-CLI']);
+
+        wp_delete_post($event->post_id, true);
+
+        $rows = $this->logged();
+        $this->assertCount(1, $rows);
+        $this->assertSame('event/deleted', $rows[0]->action);
+        $this->assertSame('Deleted by WP-CLI', $rows[0]->title);
+        $this->assertSame('Deleted by WP-CLI', $rows[0]->before_data['title']);
     }
 }

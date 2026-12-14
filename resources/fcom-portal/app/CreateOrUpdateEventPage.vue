@@ -773,6 +773,7 @@ export default {
                     calendar_id: this.loadedEvent.calendar_id,
                     status: this.loadedEvent.status,
                     description_md: this.getDescription(),
+                    channel: 'fcom',
                 });
 
                 ElNotification({ type: 'success', message: response.message });
