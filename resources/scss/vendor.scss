@@ -161,6 +161,21 @@
         height: var(--fe-control-height, 36px);
     }
 
+    // EP's own `.el-date-editor.el-input__wrapper` adds an inset shadow on top of our border.
+    .el-date-editor.el-input__wrapper {
+        height: var(--fe-control-height, 36px);
+
+        &,
+        &:hover,
+        &.is-active {
+            box-shadow: none;
+        }
+
+        &.is-active {
+            border-color: var(--fe-primary-button, #2b2e33);
+        }
+    }
+
     .el-select__popper.el-popper,
     .el-picker__popper.el-popper,
     .el-dropdown__popper.el-popper {
