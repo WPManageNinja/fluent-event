@@ -36,7 +36,9 @@
                     <section class="fe-dashboard__card">
                         <h2 class="fe-dashboard__card-title">{{ $t('Recent Activity') }}</h2>
 
-                        <template v-if="recentActivity.length">
+                        <ErrorState v-if="activityError" :message="activityError" @retry="fetchActivity" />
+
+                        <template v-else-if="recentActivity.length">
                             <router-link
                                 v-for="row in recentActivity"
                                 :key="`activity-${row.id}`"
@@ -137,6 +139,7 @@
                 topEvents: [],
                 recentActivity: [],
                 loadingActivity: false,
+                activityError: '',
             };
         },
         methods: {
@@ -158,7 +161,7 @@
                     path: 'activities',
                     payload: { per_page: 6 },
                     loadingState: 'loadingActivity',
-                    errorState: null,
+                    errorState: 'activityError',
                     onSuccess: response => {
                         this.recentActivity = response.activities;
                     },
