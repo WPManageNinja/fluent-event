@@ -170,4 +170,39 @@ class ActivityLogTest extends IntegrationTestCase
 
         $this->assertSame(['event/deleted'], $this->actions($this->logged()));
     }
+
+    public function test_the_activity_api_filters_an_event_with_its_guests_and_pages_by_cursor()
+    {
+        $event = $this->createEvent();
+        $other = $this->createEvent();
+        $guest = $this->createGuest($event, ['name' => 'Ada']);
+
+        foreach ([['event', $event->id, null], ['guest', $guest->id, $event->id], ['event', $other->id, null], ['event', $event->id, null]] as $i => [$type, $id, $source]) {
+            ActivityService::record($type, $id, 'updated', ['source_id' => $source, 'title' => 'Row ' . $i]);
+        }
+        ActivityService::flush();
+
+        $response = $this->rest('GET', 'activities', [
+            'object_type' => 'event', 'object_id' => $event->id, 'include_guests' => 1, 'per_page' => 2,
+        ]);
+        $this->assertSame(200, $response['status'], wp_json_encode($response['data']));
+        $this->assertSame(['Row 3', 'Row 1'], array_column($response['data']['activities'], 'title'));
+        $this->assertNotNull($response['data']['next_cursor']);
+
+        $next = $this->rest('GET', 'activities', [
+            'object_type' => 'event', 'object_id' => $event->id, 'include_guests' => 1, 'per_page' => 2,
+            'cursor' => $response['data']['next_cursor'],
+        ]);
+        $this->assertSame('Row 0', $next['data']['activities'][0]['title']);
+
+        $without = $this->rest('GET', 'activities', ['object_type' => 'event', 'object_id' => $event->id]);
+        $this->assertSame(['Row 3', 'Row 0'], array_column($without['data']['activities'], 'title'));
+
+        $searched = $this->rest('GET', 'activities', ['search' => 'Row 2']);
+        $this->assertSame(['Row 2'], array_column($searched['data']['activities'], 'title'));
+
+        $this->assertSame(422, $this->rest('GET', 'activities', ['channel' => 'email'])['status']);
+        $this->assertSame(200, $this->rest('GET', 'activities', ['from' => '14/12/2026'])['status']);
+        $this->assertSame([], $this->rest('GET', 'activities', ['from' => wp_date('Y-m-d', strtotime('+1 day'))])['data']['activities']);
+    }
 }
