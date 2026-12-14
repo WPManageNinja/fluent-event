@@ -1,0 +1,195 @@
+<?php
+
+namespace FluentEvent\App\Hooks\Handlers;
+
+use FluentEvent\App\Services\ActivityService;
+
+/**
+ * Turns the plugin's own hooks into activity rows. An update hook passes the record as it was
+ * before the save, so the row holds only the fields that changed.
+ */
+class ActivityHandler
+{
+    // Snapshots taken on before_deleted, while the post and term still exist, for the deleted hook.
+    protected $deleting = [];
+
+    public function register()
+    {
+        add_action('fluent_event/event/created', [$this, 'eventCreated']);
+        add_action('fluent_event/event/updated', [$this, 'eventUpdated'], 10, 2);
+        // Before CleanupHandler (10) and the fcom bridge (5) remove the post and its links.
+        add_action('fluent_event/event/before_deleted', [$this, 'eventDeleting'], 1);
+        add_action('fluent_event/event/deleted', [$this, 'eventDeleted']);
+
+        add_action('fluent_event/calendar/created', [$this, 'calendarCreated']);
+        add_action('fluent_event/calendar/updated', [$this, 'calendarUpdated'], 10, 2);
+        add_action('fluent_event/calendar/before_deleted', [$this, 'calendarDeleting'], 1);
+        add_action('fluent_event/calendar/deleted', [$this, 'calendarDeleted']);
+
+        add_action('fluent_event/venue/created', [$this, 'venueCreated']);
+        add_action('fluent_event/venue/updated', [$this, 'venueUpdated'], 10, 2);
+        add_action('fluent_event/venue/before_deleted', [$this, 'venueDeleting'], 1);
+        add_action('fluent_event/venue/deleted', [$this, 'venueDeleted']);
+
+        foreach (['general', 'email', 'email_notifications'] as $group) {
+            add_action('fluent_event/settings/' . $group . '_updated', function ($settings, $before = []) use ($group) {
+                $this->settingsUpdated($group, $settings, $before);
+            }, 10, 2);
+        }
+    }
+
+    public function eventCreated($event)
+    {
+        $snapshot = ActivityService::eventSnapshot($event);
+
+        ActivityService::record('event', $event->id, 'created', [
+            'source_id' => $event->calendar_id,
+            'title'     => $snapshot['title'],
+            'after'     => $snapshot,
+        ]);
+    }
+
+    public function eventUpdated($event, $before = null)
+    {
+        $snapshot = ActivityService::eventSnapshot($event);
+
+        if (!is_array($before)) {
+            ActivityService::record('event', $event->id, 'updated', [
+                'source_id' => $event->calendar_id,
+                'title'     => $snapshot['title'],
+            ]);
+
+            return;
+        }
+
+        list($old, $new) = ActivityService::diff($before, $snapshot);
+
+        // A move between calendars is its own row, so a calendar's history can show events leaving it.
+        if (array_key_exists('calendar_id', $new)) {
+            ActivityService::record('event', $event->id, 'calendar_changed', [
+                'source_id' => $event->calendar_id,
+                'title'     => $snapshot['title'],
+                'before'    => ['calendar_id' => $old['calendar_id']],
+                'after'     => ['calendar_id' => $new['calendar_id']],
+            ]);
+
+            unset($old['calendar_id'], $new['calendar_id']);
+        }
+
+        if (!$new) {
+            return;
+        }
+
+        ActivityService::record('event', $event->id, 'updated', [
+            'source_id' => $event->calendar_id,
+            'title'     => $snapshot['title'],
+            'before'    => $old,
+            'after'     => $new,
+        ]);
+    }
+
+    public function eventDeleting($event)
+    {
+        $this->deleting['event'][$event->id] = ActivityService::eventSnapshot($event);
+    }
+
+    public function eventDeleted($event)
+    {
+        $snapshot = $this->pull('event', $event->id);
+
+        ActivityService::record('event', $event->id, 'deleted', [
+            'source_id' => $event->calendar_id,
+            'title'     => $snapshot ? $snapshot['title'] : null,
+            'before'    => $snapshot,
+        ]);
+    }
+
+    public function calendarCreated($calendar)
+    {
+        ActivityService::record('calendar', $calendar->id, 'created', [
+            'title' => $calendar->title,
+            'after' => ActivityService::calendarSnapshot($calendar),
+        ]);
+    }
+
+    public function calendarUpdated($calendar, $before = null)
+    {
+        $this->recordUpdate('calendar', $calendar->id, $calendar->title, $before, ActivityService::calendarSnapshot($calendar));
+    }
+
+    public function calendarDeleting($calendar)
+    {
+        $this->deleting['calendar'][$calendar->id] = ActivityService::calendarSnapshot($calendar);
+    }
+
+    public function calendarDeleted($calendar)
+    {
+        ActivityService::record('calendar', $calendar->id, 'deleted', [
+            'title'  => $calendar->title,
+            'before' => $this->pull('calendar', $calendar->id),
+        ]);
+    }
+
+    public function venueCreated($venue)
+    {
+        ActivityService::record('venue', $venue->term_id, 'created', [
+            'title' => $venue->name,
+            'after' => ActivityService::venueSnapshot($venue),
+        ]);
+    }
+
+    public function venueUpdated($venue, $before = null)
+    {
+        $this->recordUpdate('venue', $venue->term_id, $venue->name, $before, ActivityService::venueSnapshot($venue));
+    }
+
+    public function venueDeleting($venue)
+    {
+        $this->deleting['venue'][$venue->term_id] = ActivityService::venueSnapshot($venue);
+    }
+
+    public function venueDeleted($venue)
+    {
+        ActivityService::record('venue', $venue->term_id, 'deleted', [
+            'title'  => $venue->name,
+            'before' => $this->pull('venue', $venue->term_id),
+        ]);
+    }
+
+    public function settingsUpdated($group, $settings, $before)
+    {
+        list($old, $new) = ActivityService::diff((array) $before, (array) $settings);
+
+        if (!$new) {
+            return;
+        }
+
+        ActivityService::record('settings', null, $group . '/updated', [
+            'before' => $old,
+            'after'  => $new,
+        ]);
+    }
+
+    protected function recordUpdate($type, $id, $title, $before, array $after)
+    {
+        $data = ['title' => $title];
+
+        if (is_array($before)) {
+            list($data['before'], $data['after']) = ActivityService::diff($before, $after);
+
+            if (!$data['after']) {
+                return;
+            }
+        }
+
+        ActivityService::record($type, $id, 'updated', $data);
+    }
+
+    protected function pull($type, $id)
+    {
+        $snapshot = $this->deleting[$type][$id] ?? null;
+        unset($this->deleting[$type][$id]);
+
+        return $snapshot;
+    }
+}

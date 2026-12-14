@@ -16,6 +16,7 @@ require_once __DIR__ . '/logoicon.php';
  */
 
 (new \FluentEvent\App\Hooks\Handlers\EmailNotificationHandler())->register();
+(new \FluentEvent\App\Hooks\Handlers\ActivityHandler())->register();
 
 $app->addAction('admin_menu', 'AdminMenuHandler');
 $app->addAction('in_admin_header', ['AdminMenuHandler', 'removeAdminNotices']);
