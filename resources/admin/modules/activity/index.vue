@@ -173,6 +173,7 @@
     import ErrorState from '@/components/ErrorState.vue';
     import SearchInput from '@/components/SearchInput.vue';
     import ActivityQuickView from './parts/ActivityQuickView.vue';
+    import { actionLabel, actorLabel, objectTypeLabel } from './labels';
 
     const ACTIONS = {
         event: ['event/created', 'event/updated', 'event/calendar_changed', 'event/deleted'],
@@ -285,48 +286,13 @@
         },
         methods: {
             actionLabel(action) {
-                return {
-                    'event/created': this.$t('Event created'),
-                    'event/updated': this.$t('Event updated'),
-                    'event/calendar_changed': this.$t('Event moved to another calendar'),
-                    'event/deleted': this.$t('Event deleted'),
-                    'guest/rsvp_going': this.$t('Said going'),
-                    'guest/registered': this.$t('Registered'),
-                    'guest/waitlisted': this.$t('Joined the waitlist'),
-                    'guest/left': this.$t('Said not going'),
-                    'guest/rejoined': this.$t('Came back'),
-                    'guest/created': this.$t('Guest added'),
-                    'guest/updated': this.$t('Guest details updated'),
-                    'guest/status_changed': this.$t('Guest status changed'),
-                    'guest/deleted': this.$t('Guest removed'),
-                    'guest/bulk_updated': this.$t('Guest status changed in bulk'),
-                    'guest/bulk_deleted': this.$t('Guest removed in bulk'),
-                    'calendar/created': this.$t('Calendar created'),
-                    'calendar/updated': this.$t('Calendar updated'),
-                    'calendar/deleted': this.$t('Calendar deleted'),
-                    'venue/created': this.$t('Venue created'),
-                    'venue/updated': this.$t('Venue updated'),
-                    'venue/deleted': this.$t('Venue deleted'),
-                    'settings/general/updated': this.$t('General settings updated'),
-                    'settings/email/updated': this.$t('Email settings updated'),
-                    'settings/email_notifications/updated': this.$t('Email notification settings updated'),
-                }[action] || action;
+                return actionLabel(this.$t, action);
             },
             objectTypeLabel(type) {
-                return {
-                    event: this.$t('Event'),
-                    guest: this.$t('Guest'),
-                    calendar: this.$t('Calendar'),
-                    venue: this.$t('Venue'),
-                    settings: this.$t('Settings'),
-                }[type] || type;
+                return objectTypeLabel(this.$t, type);
             },
             actorLabel(row) {
-                if (!row.actor_id && row.channel === 'system') {
-                    return this.$t('System');
-                }
-
-                return row.actor_id ? row.actor_name : this.$t('%s (visitor)', row.actor_name || '');
+                return actorLabel(this.$t, row);
             },
             // The URL is the filters' source of truth; anything it holds that isn't valid is dropped.
             readQuery() {
