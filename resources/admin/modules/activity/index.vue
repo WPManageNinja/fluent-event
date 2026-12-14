@@ -10,7 +10,7 @@
                     <SearchInput
                         v-model="searchText"
                         class="fe-activity__search"
-                        :placeholder="$t('Search by name or title')"
+                        :placeholder="$t('Search by person or item name')"
                         type="search_on_enter"
                         @search="setSearch"
                     />
