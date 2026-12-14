@@ -3550,6 +3550,196 @@
     }
 }
 
+.fe-activity {
+    &__filters {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--fe-space-2, 8px);
+        margin-bottom: var(--fe-space-4, 16px);
+    }
+
+    &__filter {
+        flex: 0 0 160px;
+    }
+
+    &__filter.fe-activity__filter--wide {
+        flex-basis: 220px;
+    }
+
+    &__dates.el-date-editor {
+        flex: 0 0 260px;
+    }
+
+    &__search {
+        flex: 1 1 200px;
+        max-width: 300px;
+    }
+
+    &__row {
+        display: flex;
+        align-items: center;
+        gap: var(--fe-space-3, 12px);
+        padding: var(--fe-space-3, 12px);
+        border-bottom: 1px solid var(--fe-primary-border, #eaecf0);
+        font-size: var(--fe-text-sm, 14px);
+        color: var(--fe-secondary-text, #525866);
+
+        &:last-of-type {
+            border-bottom: 0;
+        }
+    }
+
+    &__row--head {
+        padding-top: var(--fe-space-2, 8px);
+        padding-bottom: var(--fe-space-2, 8px);
+        border-bottom: 0;
+        background-color: var(--fe-active-bg, #f0f0f1);
+        font-size: var(--fe-text-xs, 12px);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+    }
+
+    &__when {
+        flex: 0 0 170px;
+    }
+
+    &__who {
+        flex: 0 0 160px;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &__what {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    &__open {
+        padding: 0;
+        border: 0;
+        background: none;
+        font: inherit;
+        font-weight: 500;
+        text-align: left;
+        color: var(--fe-primary-text, #19283a);
+        cursor: pointer;
+
+        &:hover,
+        &:focus-visible {
+            text-decoration: underline;
+        }
+    }
+
+    &__object {
+        display: flex;
+        flex: 1 1 0;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    &__title {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: var(--fe-primary-text, #19283a);
+    }
+
+    &__type {
+        font-size: var(--fe-text-xs, 12px);
+    }
+
+    &__channel {
+        flex: 0 0 110px;
+    }
+
+    &__more {
+        display: flex;
+        justify-content: center;
+        padding-top: var(--fe-space-4, 16px);
+    }
+
+    @media screen and (max-width: 782px) {
+        &__filter,
+        &__filter.fe-activity__filter--wide,
+        &__dates.el-date-editor,
+        &__search {
+            flex: 1 1 100%;
+            max-width: none;
+        }
+
+        &__row {
+            flex-wrap: wrap;
+        }
+
+        &__what {
+            flex: 1 1 100%;
+            order: -1;
+        }
+
+        &__row--head {
+            display: none;
+        }
+    }
+}
+
+.fe-activity-view {
+    &__meta {
+        display: grid;
+        grid-template-columns: max-content 1fr;
+        gap: var(--fe-space-2, 8px) var(--fe-space-4, 16px);
+        margin: 0 0 var(--fe-space-6, 24px);
+        font-size: var(--fe-text-sm, 14px);
+
+        dt {
+            color: var(--fe-secondary-text, #525866);
+        }
+
+        dd {
+            margin: 0;
+            color: var(--fe-primary-text, #19283a);
+        }
+    }
+
+    &__type {
+        margin-left: var(--fe-space-2, 8px);
+        font-size: var(--fe-text-xs, 12px);
+        color: var(--fe-secondary-text, #525866);
+    }
+
+    &__changes {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: var(--fe-text-sm, 14px);
+        table-layout: fixed;
+
+        th,
+        td {
+            padding: var(--fe-space-2, 8px);
+            border-bottom: 1px solid var(--fe-primary-border, #eaecf0);
+            text-align: left;
+            vertical-align: top;
+            overflow-wrap: anywhere;
+            color: var(--fe-primary-text, #19283a);
+        }
+
+        thead th {
+            font-size: var(--fe-text-xs, 12px);
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--fe-secondary-text, #525866);
+        }
+
+        tbody th {
+            font-weight: 500;
+            color: var(--fe-secondary-text, #525866);
+        }
+    }
+}
+
 .fe-guest-details {
     &__identity {
         display: flex;
