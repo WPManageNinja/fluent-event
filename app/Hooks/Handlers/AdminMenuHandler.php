@@ -77,6 +77,7 @@ class AdminMenuHandler
         $this->addSubmenu(__('Calendars', 'fluent-event'), 'calendars');
         $this->addSubmenu(__('Events', 'fluent-event'), 'events');
         $this->addSubmenu(__('Venues', 'fluent-event'), 'venues');
+        $this->addSubmenu(__('Activity', 'fluent-event'), 'activity');
         $this->addSubmenu(__('Settings', 'fluent-event'), 'settings');
     }
 
