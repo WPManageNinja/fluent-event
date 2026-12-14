@@ -155,7 +155,7 @@ return [
             'Said not going' => __('Said not going', 'fluent-event'),
             'Save a venue once, then pick it for any in-person event.' => __('Save a venue once, then pick it for any in-person event.', 'fluent-event'),
             'Saved Venue' => __('Saved Venue', 'fluent-event'),
-            'Search by name or title' => __('Search by name or title', 'fluent-event'),
+            'Search by person or item name' => __('Search by person or item name', 'fluent-event'),
             'On' => __('On', 'fluent-event'),
             'Add filter' => __('Add filter', 'fluent-event'),
             /* translators: %1$s is a person, %2$s the item's name */
