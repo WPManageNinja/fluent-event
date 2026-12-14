@@ -38,9 +38,9 @@ class ActivityHandler
         add_action('fluent_event/guest/bulk_updated', [$this, 'guestsBulkUpdated'], 10, 3);
         add_action('fluent_event/guest/bulk_deleted', [$this, 'guestsBulkDeleted'], 10, 2);
 
-        add_action('fluent_event/settings/general_updated', fn($settings, $before = []) => $this->settingsUpdated('general', $settings, $before), 10, 2);
-        add_action('fluent_event/settings/email_updated', fn($settings, $before = []) => $this->settingsUpdated('email', $settings, $before), 10, 2);
-        add_action('fluent_event/settings/email_notifications_updated', fn($settings, $before = []) => $this->settingsUpdated('email_notifications', $settings, $before), 10, 2);
+        add_action('fluent_event/settings/general_updated', [$this, 'generalSettingsUpdated'], 10, 2);
+        add_action('fluent_event/settings/email_updated', [$this, 'emailSettingsUpdated'], 10, 2);
+        add_action('fluent_event/settings/email_notifications_updated', [$this, 'emailNotificationsUpdated'], 10, 2);
     }
 
     public function eventCreated($event)
@@ -220,7 +220,22 @@ class ActivityHandler
         }
     }
 
-    public function settingsUpdated($group, $settings, $before)
+    public function generalSettingsUpdated($settings, $before = [])
+    {
+        $this->settingsUpdated('general', $settings, $before);
+    }
+
+    public function emailSettingsUpdated($settings, $before = [])
+    {
+        $this->settingsUpdated('email', $settings, $before);
+    }
+
+    public function emailNotificationsUpdated($settings, $before = [])
+    {
+        $this->settingsUpdated('email_notifications', $settings, $before);
+    }
+
+    protected function settingsUpdated($group, $settings, $before)
     {
         list($old, $new) = ActivityService::diff((array) $before, (array) $settings);
 
