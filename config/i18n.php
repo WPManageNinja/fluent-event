@@ -160,7 +160,51 @@ return [
             'Save a venue once, then pick it for any in-person event.' => __('Save a venue once, then pick it for any in-person event.', 'fluent-event'),
             'Saved Venue' => __('Saved Venue', 'fluent-event'),
             'Search by name or title' => __('Search by name or title', 'fluent-event'),
+            'Who' => __('Who', 'fluent-event'),
+            'On' => __('On', 'fluent-event'),
             'Add filter' => __('Add filter', 'fluent-event'),
+            /* translators: %1$s is a person, %2$s the item's name */
+            '%1$s created the event %2$s' => __('%1$s created the event %2$s', 'fluent-event'),
+            /* translators: %1$s is a person, %2$s the item's name */
+            '%1$s updated the event %2$s' => __('%1$s updated the event %2$s', 'fluent-event'),
+            /* translators: %1$s is a person, %2$s the item's name */
+            '%1$s moved the event %2$s to another calendar' => __('%1$s moved the event %2$s to another calendar', 'fluent-event'),
+            /* translators: %1$s is a person, %2$s the item's name */
+            '%1$s deleted the event %2$s' => __('%1$s deleted the event %2$s', 'fluent-event'),
+            /* translators: %1$s is a person, %2$s a guest and %3$s an event */
+            '%1$s added guest %2$s to %3$s' => __('%1$s added guest %2$s to %3$s', 'fluent-event'),
+            /* translators: %1$s is a person, %2$s a guest and %3$s an event */
+            '%1$s updated guest %2$s in %3$s' => __('%1$s updated guest %2$s in %3$s', 'fluent-event'),
+            /* translators: %1$s is a person, %2$s a guest, %3$s an event and %4$s the guest's new status */
+            '%1$s marked guest %2$s as %4$s in %3$s' => __('%1$s marked guest %2$s as %4$s in %3$s', 'fluent-event'),
+            /* translators: %1$s is a person, %2$s a guest and %3$s an event */
+            '%1$s removed guest %2$s from %3$s' => __('%1$s removed guest %2$s from %3$s', 'fluent-event'),
+            /* translators: %1$s is a person, %2$s the item's name */
+            '%1$s created the calendar %2$s' => __('%1$s created the calendar %2$s', 'fluent-event'),
+            /* translators: %1$s is a person, %2$s the item's name */
+            '%1$s updated the calendar %2$s' => __('%1$s updated the calendar %2$s', 'fluent-event'),
+            /* translators: %1$s is a person, %2$s the item's name */
+            '%1$s deleted the calendar %2$s' => __('%1$s deleted the calendar %2$s', 'fluent-event'),
+            /* translators: %1$s is a person, %2$s the item's name */
+            '%1$s created the venue %2$s' => __('%1$s created the venue %2$s', 'fluent-event'),
+            /* translators: %1$s is a person, %2$s the item's name */
+            '%1$s updated the venue %2$s' => __('%1$s updated the venue %2$s', 'fluent-event'),
+            /* translators: %1$s is a person, %2$s the item's name */
+            '%1$s deleted the venue %2$s' => __('%1$s deleted the venue %2$s', 'fluent-event'),
+            /* translators: %1$s is a person, %2$s the settings group */
+            '%1$s updated %2$s' => __('%1$s updated %2$s', 'fluent-event'),
+            /* translators: %1$s is the guest, %3$s the event */
+            '%1$s is going to %3$s' => __('%1$s is going to %3$s', 'fluent-event'),
+            /* translators: %1$s is the guest, %3$s the event */
+            '%1$s is registered for %3$s' => __('%1$s is registered for %3$s', 'fluent-event'),
+            /* translators: %1$s is the guest, %3$s the event */
+            '%1$s is on the waitlist for %3$s' => __('%1$s is on the waitlist for %3$s', 'fluent-event'),
+            /* translators: %1$s is the guest, %3$s the event */
+            '%1$s is not going to %3$s' => __('%1$s is not going to %3$s', 'fluent-event'),
+            'the general settings' => __('the general settings', 'fluent-event'),
+            'the email settings' => __('the email settings', 'fluent-event'),
+            'the email notification settings' => __('the email notification settings', 'fluent-event'),
+            'a deleted event' => __('a deleted event', 'fluent-event'),
             'Reset all filters' => __('Reset all filters', 'fluent-event'),
             /* translators: %s is a filter name, such as Type or Date */
             'Remove %s filter' => __('Remove %s filter', 'fluent-event'),
@@ -367,7 +411,6 @@ return [
             'Guest count' => __('Guest count', 'fluent-event'),
             'Spots left' => __('Spots left', 'fluent-event'),
             'Waitlist' => __('Waitlist', 'fluent-event'),
-            'On' => __('On', 'fluent-event'),
             'Off' => __('Off', 'fluent-event'),
             'Shown' => __('Shown', 'fluent-event'),
             'Hidden' => __('Hidden', 'fluent-event'),
@@ -584,7 +627,6 @@ return [
             'What the reply-to email is for' => __('What the reply-to email is for', 'fluent-event'),
             'When' => __('When', 'fluent-event'),
             'When the event starts and ends.' => __('When the event starts and ends.', 'fluent-event'),
-            'Who' => __('Who', 'fluent-event'),
             'WordPress Pages' => __('WordPress Pages', 'fluent-event'),
             'WordPress User' => __('WordPress User', 'fluent-event'),
             'WordPress user' => __('WordPress user', 'fluent-event'),
