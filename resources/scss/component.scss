@@ -3604,6 +3604,11 @@
         &:hover {
             background-color: var(--fe-active-bg, #f0f0f1);
         }
+
+        &:focus-visible {
+            outline: 2px solid var(--fe-primary-button, #2b2e33);
+            outline-offset: -2px;
+        }
     }
 
     &__row--head {
@@ -3622,60 +3627,9 @@
         flex: 0 0 170px;
     }
 
-    &__who {
-        flex: 0 0 160px;
-        min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
     &__what {
         flex: 1 1 0;
         min-width: 0;
-    }
-
-    &__open {
-        padding: 0;
-        border: 0;
-        background: none;
-        font: inherit;
-        font-weight: 500;
-        text-align: left;
-        color: var(--fe-primary-text, #19283a);
-        cursor: pointer;
-
-        &:focus-visible {
-            outline: 2px solid var(--fe-primary-button, #2b2e33);
-            outline-offset: 2px;
-        }
-    }
-
-    &__object {
-        display: flex;
-        flex: 1 1 0;
-        flex-direction: column;
-        min-width: 0;
-    }
-
-    &__title {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        color: var(--fe-primary-text, #19283a);
-        text-decoration: none;
-    }
-
-    a.fe-activity__title:hover,
-    a.fe-activity__title:focus-visible {
-        text-decoration: underline;
-    }
-
-    &__type {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        font-size: var(--fe-text-xs, 12px);
     }
 
     &__channel {
@@ -3766,6 +3720,18 @@
             color: var(--fe-primary-text, #19283a);
             background-color: var(--fe-active-bg, #f0f3f5);
         }
+    }
+}
+
+.fe-activity-sentence {
+    &__name {
+        font-weight: 600;
+        color: var(--fe-primary-text, #19283a);
+    }
+
+    a.fe-activity-sentence__name:hover,
+    a.fe-activity-sentence__name:focus-visible {
+        text-decoration: underline;
     }
 }
 

@@ -180,9 +180,7 @@
                     >
                         <div class="fe-activity__row fe-activity__row--head" role="row">
                             <span class="fe-activity__when" role="columnheader">{{ $t('When') }}</span>
-                            <span class="fe-activity__who" role="columnheader">{{ $t('Who') }}</span>
                             <span class="fe-activity__what" role="columnheader">{{ $t('Activity') }}</span>
-                            <span class="fe-activity__object" role="columnheader">{{ $t('On') }}</span>
                             <span class="fe-activity__channel" role="columnheader">{{ $t('Channel') }}</span>
                         </div>
 
@@ -191,19 +189,13 @@
                             :key="row.id"
                             class="fe-activity__row fe-activity__row--link"
                             role="row"
+                            tabindex="0"
                             @click="openView(row.id)"
+                            @keydown.enter.self="openView(row.id)"
                         >
                             <span class="fe-activity__when" role="cell">{{ $formatDateTime(row.created_at) }}</span>
-                            <span class="fe-activity__who" role="cell">{{ actorLabel(row) }}</span>
                             <span class="fe-activity__what" role="cell">
-                                <button type="button" class="fe-activity__open" @click.stop="openView(row.id)">{{ actionLabel(row.action) }}</button>
-                            </span>
-                            <span class="fe-activity__object" role="cell">
-                                <router-link v-if="objectRoute(row)" :to="objectRoute(row)" class="fe-activity__title" @click.stop>{{ objectTitle(row) }}</router-link>
-                                <span v-else class="fe-activity__title">{{ objectTitle(row) }}</span>
-                                <span class="fe-activity__type">
-                                    {{ objectTypeLabel(row.object_type) }}<template v-if="row.source_title"> · {{ row.source_title }}</template>
-                                </span>
+                                <ActivitySentence :row="row" :actor="actorLabel(row)" />
                             </span>
                             <span class="fe-activity__channel" role="cell">{{ channels[row.channel] || row.channel }}</span>
                         </div>
@@ -239,6 +231,7 @@
     import Pagination from '@/components/Pagination.vue';
     import SearchInput from '@/components/SearchInput.vue';
     import ActivityQuickView from './parts/ActivityQuickView.vue';
+    import ActivitySentence from './parts/ActivitySentence.vue';
 
     const ACTIONS = {
         event: ['event/created', 'event/updated', 'event/calendar_changed', 'event/deleted'],
@@ -280,6 +273,7 @@
             Pagination,
             SearchInput,
             ActivityQuickView,
+            ActivitySentence,
         },
         data() {
             return {
@@ -425,34 +419,6 @@
                 }
 
                 return row.actor_id ? row.actor_name : this.$t('%s (visitor)', row.actor_name || '');
-            },
-            objectTitle(row) {
-                if (row.object_type === 'settings') {
-                    return row.action === 'settings/general/updated' ? this.$t('General Settings') : this.$t('Email Notifications');
-                }
-
-                return row.title || this.objectTypeLabel(row.object_type);
-            },
-            // A guest opens its event; a gone item, or a guest whose event is gone, has nowhere to go.
-            objectRoute(row) {
-                if (!row.object_exists) {
-                    return null;
-                }
-
-                switch (row.object_type) {
-                    case 'event':
-                        return { name: 'event_detail', params: { id: row.object_id } };
-                    case 'calendar':
-                        return { name: 'calendar_detail', params: { id: row.object_id } };
-                    case 'guest':
-                        return row.source_title !== null ? { name: 'event_detail', params: { id: row.source_id } } : null;
-                    case 'venue':
-                        return { name: 'venues' };
-                    case 'settings':
-                        return { name: row.action === 'settings/general/updated' ? 'settings_general' : 'settings_email_notifications' };
-                    default:
-                        return null;
-                }
             },
             // The URL is the filters' source of truth; anything it holds that isn't valid is dropped.
             readQuery() {
