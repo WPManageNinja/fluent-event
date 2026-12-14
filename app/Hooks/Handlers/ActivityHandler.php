@@ -64,7 +64,7 @@ class ActivityHandler
 
         list($old, $new) = ActivityService::diff($before, $snapshot);
 
-        // A move between calendars is its own row, so a calendar's history can show events leaving it.
+        // A move between calendars is its own row; the calendar it left is only in before_data.
         if (array_key_exists('calendar_id', $new)) {
             ActivityService::record('event', $event->id, 'calendar_changed', [
                 'source_id' => $event->calendar_id,
