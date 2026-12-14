@@ -147,8 +147,11 @@ class ActivityController extends Controller
 
     public function getActivity(Request $request, $id)
     {
+        $activity = Activity::query()->findOrFail($id);
+        $this->addLinks([$activity]);
+
         return [
-            'activity' => Activity::query()->findOrFail($id),
+            'activity' => $activity,
         ];
     }
 }
