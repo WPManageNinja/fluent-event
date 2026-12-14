@@ -2,6 +2,7 @@
 
 namespace FluentEvent\Database;
 
+use FluentEvent\Database\Migrations\ActivitiesMigrator;
 use FluentEvent\Database\Migrations\CalendarsMigrator;
 use FluentEvent\Database\Migrations\EventDetailsMigrator;
 use FluentEvent\Database\Migrations\GuestsMigrator;
@@ -19,7 +20,8 @@ class DBMigrator
         GuestsMigrator::class,
         MetaMigrator::class,
         NotificationsMigrator::class,
-        NotificationUsersMigrator::class
+        NotificationUsersMigrator::class,
+        ActivitiesMigrator::class
     ];
 
     /**

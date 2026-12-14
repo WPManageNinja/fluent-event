@@ -100,6 +100,7 @@ class ComposerStaticInitadd0725c549f3f774957925fd356e3f5
         'FluentEvent\\App\\Utils\\Parsedown' => __DIR__ . '/../..' . '/app/Utils/Parsedown.php',
         'FluentEvent\\App\\Utils\\Utility' => __DIR__ . '/../..' . '/app/Utils/Utility.php',
         'FluentEvent\\Database\\DBMigrator' => __DIR__ . '/../..' . '/database/DBMigrator.php',
+        'FluentEvent\\Database\\Migrations\\ActivitiesMigrator' => __DIR__ . '/../..' . '/database/Migrations/ActivitiesMigrator.php',
         'FluentEvent\\Database\\Migrations\\CalendarsMigrator' => __DIR__ . '/../..' . '/database/Migrations/CalendarsMigrator.php',
         'FluentEvent\\Database\\Migrations\\EventDetailsMigrator' => __DIR__ . '/../..' . '/database/Migrations/EventDetailsMigrator.php',
         'FluentEvent\\Database\\Migrations\\GuestsMigrator' => __DIR__ . '/../..' . '/database/Migrations/GuestsMigrator.php',
