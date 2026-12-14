@@ -15,8 +15,8 @@ An event is a **CPT hybrid**. Identity lives in WordPress, typed columns live in
 - `wp_fevent_event_details` — 1:1 on `post_id`, NOT NULL. Dates, calendar, venue, `settings` JSON.
 - `wp_postmeta` — open-ended blobs only. Nothing queryable belongs here.
 
-Seven tables, all `wp_fevent_*`: `event_details`, `ticket_types`, `guests`, `calendars`,
-`notifications`, `notification_users`, `meta`.
+Eight tables, all `wp_fevent_*`: `event_details`, `ticket_types`, `guests`, `calendars`,
+`notifications`, `notification_users`, `meta`, `activities` (append-only activity log).
 
 Three things people get wrong:
 
