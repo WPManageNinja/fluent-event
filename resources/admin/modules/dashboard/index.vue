@@ -34,6 +34,27 @@
 
                 <el-col :md="8" :sm="24">
                     <section class="fe-dashboard__card">
+                        <h2 class="fe-dashboard__card-title">{{ $t('Recent Activity') }}</h2>
+
+                        <template v-if="recentActivity.length">
+                            <router-link
+                                v-for="row in recentActivity"
+                                :key="`activity-${row.id}`"
+                                :to="{ name: 'activity', query: { view: String(row.id) } }"
+                                class="fe-dashboard__event"
+                            >
+                                <span class="fe-dashboard__event-info">
+                                    <span class="fe-dashboard__event-title">{{ activityLine(row) }}</span>
+                                    <span class="fe-dashboard__event-meta">{{ actorLabel(row) }} · {{ $formatDateTime(row.created_at) }}</span>
+                                </span>
+                            </router-link>
+                        </template>
+                        <p v-else class="fe-dashboard__empty">
+                            {{ $t('Changes to events, calendars, venues, settings and guests show up here.') }}
+                        </p>
+                    </section>
+
+                    <section class="fe-dashboard__card">
                         <h2 class="fe-dashboard__card-title">{{ $t('Ongoing Events') }}</h2>
 
                         <template v-if="ongoingEvents.length">
@@ -94,6 +115,7 @@
     import GuestGrowth from './parts/GuestGrowth.vue';
     import StatGroups from './parts/StatGroups.vue';
     import EventListItem from './parts/EventListItem.vue';
+    import { actionLabel, actorLabel } from '@/modules/activity/labels';
 
     export default {
         name: 'Dashboard',
@@ -113,6 +135,8 @@
                 ongoingEvents: [],
                 upcomingEvents: [],
                 topEvents: [],
+                recentActivity: [],
+                loadingActivity: false,
             };
         },
         methods: {
@@ -128,6 +152,26 @@
                     },
                 });
             },
+            // Its own request: a slow or failed activity read never holds up the stats.
+            fetchActivity() {
+                this.$requestServer({
+                    path: 'activities',
+                    payload: { per_page: 6 },
+                    loadingState: 'loadingActivity',
+                    errorState: null,
+                    onSuccess: response => {
+                        this.recentActivity = response.activities;
+                    },
+                });
+            },
+            activityLine(row) {
+                const label = actionLabel(this.$t, row.action);
+
+                return row.title ? this.$t('%s: %s', label, row.title) : label;
+            },
+            actorLabel(row) {
+                return actorLabel(this.$t, row);
+            },
             formatEventDate(date) {
                 return this.$formatDate(date, 'MMM D, hh:mm A');
             },
@@ -140,6 +184,7 @@
         mounted() {
             this.$changeTitle(this.$t('Dashboard'));
             this.fetchStats();
+            this.fetchActivity();
         },
     };
 </script>
