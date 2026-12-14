@@ -4,6 +4,9 @@ namespace FluentEvent\App\Http\Controllers;
 
 use FluentEvent\App\Http\Requests\BaseRequest;
 use FluentEvent\App\Models\Activity;
+use FluentEvent\App\Models\Calendar;
+use FluentEvent\App\Models\Event;
+use FluentEvent\App\Models\Guest;
 use FluentEvent\App\Utils\DateTimeHelper;
 use FluentEvent\Framework\Http\Request\Request;
 
@@ -23,7 +26,6 @@ class ActivityController extends Controller
             'to'             => $request->getSafe('to', 'sanitize_text_field', ''),
             'search'         => trim($request->getSafe('search', 'sanitize_text_field', '')),
             'sort'           => $request->getSafe('sort', 'sanitize_key', 'desc') ?: 'desc',
-            'cursor'         => $request->getSafe('cursor', 'absint', 0),
         ];
 
         $this->validate($filters, [
@@ -94,26 +96,53 @@ class ActivityController extends Controller
             });
         }
 
-        // Keyset on the auto-increment id: a page never shifts when new rows land on top.
-        $desc = $filters['sort'] === 'desc';
+        // The auto-increment id follows the insert order, and its index keeps the sort cheap.
+        $activities = $query->orderBy('id', $filters['sort'] === 'asc' ? 'ASC' : 'DESC')->paginate(BaseRequest::perPage($request));
 
-        if ($filters['cursor']) {
-            $query->where('id', $desc ? '<' : '>', $filters['cursor']);
-        }
-
-        $perPage = BaseRequest::perPage($request);
-
-        $activities = $query->orderBy('id', $desc ? 'DESC' : 'ASC')->limit($perPage + 1)->get();
-        $hasMore = $activities->count() > $perPage;
-
-        if ($hasMore) {
-            $activities->pop();
-        }
+        $this->addLinks($activities->getCollection());
 
         return [
-            'activities'  => $activities,
-            'next_cursor' => $hasMore ? (int) $activities->last()->id : null,
+            'activities' => $activities,
         ];
+    }
+
+    // Whether each row's item still exists, and its parent's current title: a guest's event, an event's calendar.
+    protected function addLinks($activities)
+    {
+        $ids = [];
+
+        foreach ($activities as $activity) {
+            $ids[$activity->object_type][] = (int) $activity->object_id;
+
+            if ($activity->source_id) {
+                $ids[$activity->object_type === 'guest' ? 'event' : 'calendar'][] = (int) $activity->source_id;
+            }
+        }
+
+        $events = empty($ids['event']) ? [] : Event::query()->with('post')->whereIn('id', array_unique($ids['event']))->get()->pluck('title', 'id')->all();
+        $calendars = empty($ids['calendar']) ? [] : Calendar::query()->whereIn('id', array_unique($ids['calendar']))->pluck('title', 'id')->all();
+        $guests = empty($ids['guest']) ? [] : array_flip(Guest::query()->whereIn('id', array_unique($ids['guest']))->pluck('id')->all());
+        $venues = empty($ids['venue']) ? [] : get_terms([
+            'taxonomy'   => 'fevent_venue',
+            'include'    => array_unique($ids['venue']),
+            'fields'     => 'ids',
+            'hide_empty' => false,
+        ]);
+
+        $exists = [
+            'event'    => $events,
+            'calendar' => $calendars,
+            'guest'    => $guests,
+            'venue'    => is_array($venues) ? array_flip($venues) : [],
+        ];
+
+        foreach ($activities as $activity) {
+            $type = $activity->object_type;
+            $parents = $type === 'guest' ? $events : $calendars;
+
+            $activity->object_exists = $type === 'settings' || isset($exists[$type][$activity->object_id]);
+            $activity->source_title = $activity->source_id && isset($parents[$activity->source_id]) ? $parents[$activity->source_id] : null;
+        }
     }
 
     public function getActivity(Request $request, $id)

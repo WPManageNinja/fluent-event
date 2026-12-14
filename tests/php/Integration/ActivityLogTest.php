@@ -171,7 +171,27 @@ class ActivityLogTest extends IntegrationTestCase
         $this->assertSame(['event/deleted'], $this->actions($this->logged()));
     }
 
-    public function test_the_activity_api_filters_an_event_with_its_guests_and_pages_by_cursor()
+    public function test_the_activity_api_marks_gone_items_and_names_a_guests_event()
+    {
+        $event = $this->createEvent();
+        $guest = $this->createGuest($event, ['name' => 'Ada']);
+
+        ActivityService::record('guest', $guest->id, 'updated', ['source_id' => $event->id, 'title' => 'Ada']);
+        ActivityService::record('guest', 999999, 'deleted', ['source_id' => 999998, 'title' => 'Gone']);
+        ActivityService::record('settings', null, 'general/updated', []);
+        ActivityService::flush();
+
+        $rows = $this->rest('GET', 'activities', ['per_page' => 3])['data']['activities']['data'];
+        $byTitle = array_column($rows, null, 'title');
+
+        $this->assertTrue($byTitle['Ada']['object_exists']);
+        $this->assertSame($event->title, $byTitle['Ada']['source_title']);
+        $this->assertFalse($byTitle['Gone']['object_exists']);
+        $this->assertNull($byTitle['Gone']['source_title']);
+        $this->assertTrue($byTitle['']['object_exists']);
+    }
+
+    public function test_the_activity_api_filters_an_event_with_its_guests_and_pages()
     {
         $event = $this->createEvent();
         $other = $this->createEvent();
@@ -186,23 +206,22 @@ class ActivityLogTest extends IntegrationTestCase
             'object_type' => 'event', 'object_id' => $event->id, 'include_guests' => 1, 'per_page' => 2,
         ]);
         $this->assertSame(200, $response['status'], wp_json_encode($response['data']));
-        $this->assertSame(['Row 3', 'Row 1'], array_column($response['data']['activities'], 'title'));
-        $this->assertNotNull($response['data']['next_cursor']);
+        $this->assertSame(['Row 3', 'Row 1'], array_column($response['data']['activities']['data'], 'title'));
+        $this->assertSame(3, (int) $response['data']['activities']['total']);
 
         $next = $this->rest('GET', 'activities', [
-            'object_type' => 'event', 'object_id' => $event->id, 'include_guests' => 1, 'per_page' => 2,
-            'cursor' => $response['data']['next_cursor'],
+            'object_type' => 'event', 'object_id' => $event->id, 'include_guests' => 1, 'per_page' => 2, 'page' => 2,
         ]);
-        $this->assertSame('Row 0', $next['data']['activities'][0]['title']);
+        $this->assertSame(['Row 0'], array_column($next['data']['activities']['data'], 'title'));
 
         $without = $this->rest('GET', 'activities', ['object_type' => 'event', 'object_id' => $event->id]);
-        $this->assertSame(['Row 3', 'Row 0'], array_column($without['data']['activities'], 'title'));
+        $this->assertSame(['Row 3', 'Row 0'], array_column($without['data']['activities']['data'], 'title'));
 
         $searched = $this->rest('GET', 'activities', ['search' => 'Row 2']);
-        $this->assertSame(['Row 2'], array_column($searched['data']['activities'], 'title'));
+        $this->assertSame(['Row 2'], array_column($searched['data']['activities']['data'], 'title'));
 
         $this->assertSame(422, $this->rest('GET', 'activities', ['channel' => 'email'])['status']);
         $this->assertSame(200, $this->rest('GET', 'activities', ['from' => '14/12/2026'])['status']);
-        $this->assertSame([], $this->rest('GET', 'activities', ['from' => wp_date('Y-m-d', strtotime('+1 day'))])['data']['activities']);
+        $this->assertSame([], $this->rest('GET', 'activities', ['from' => wp_date('Y-m-d', strtotime('+1 day'))])['data']['activities']['data']);
     }
 }

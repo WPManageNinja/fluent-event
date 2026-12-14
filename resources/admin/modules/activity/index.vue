@@ -186,23 +186,30 @@
                             <span class="fe-activity__channel" role="columnheader">{{ $t('Channel') }}</span>
                         </div>
 
-                        <div v-for="row in activities" :key="row.id" class="fe-activity__row" role="row">
+                        <div
+                            v-for="row in activities"
+                            :key="row.id"
+                            class="fe-activity__row fe-activity__row--link"
+                            role="row"
+                            @click="openView(row.id)"
+                        >
                             <span class="fe-activity__when" role="cell">{{ $formatDateTime(row.created_at) }}</span>
                             <span class="fe-activity__who" role="cell">{{ actorLabel(row) }}</span>
                             <span class="fe-activity__what" role="cell">
-                                <button type="button" class="fe-activity__open" @click="openView(row.id)">{{ actionLabel(row.action) }}</button>
+                                <button type="button" class="fe-activity__open" @click.stop="openView(row.id)">{{ actionLabel(row.action) }}</button>
                             </span>
                             <span class="fe-activity__object" role="cell">
-                                <span class="fe-activity__title">{{ row.title || objectTypeLabel(row.object_type) }}</span>
-                                <span class="fe-activity__type">{{ objectTypeLabel(row.object_type) }}</span>
+                                <router-link v-if="objectRoute(row)" :to="objectRoute(row)" class="fe-activity__title" @click.stop>{{ objectTitle(row) }}</router-link>
+                                <span v-else class="fe-activity__title">{{ objectTitle(row) }}</span>
+                                <span class="fe-activity__type">
+                                    {{ objectTypeLabel(row.object_type) }}<template v-if="row.source_title"> · {{ row.source_title }}</template>
+                                </span>
                             </span>
                             <span class="fe-activity__channel" role="cell">{{ channels[row.channel] || row.channel }}</span>
                         </div>
                     </div>
 
-                    <div v-if="nextCursor" class="fe-activity__more">
-                        <el-button :loading="loadingMore" @click="loadMore">{{ $t('Load more') }}</el-button>
-                    </div>
+                    <Pagination :pagination="pagination" hide_on_single @fetch="fetchActivities" />
                 </template>
 
                 <EmptyState
@@ -229,6 +236,7 @@
     import { Close, Filter, Plus } from '@element-plus/icons-vue';
     import EmptyState from '@/components/EmptyState.vue';
     import ErrorState from '@/components/ErrorState.vue';
+    import Pagination from '@/components/Pagination.vue';
     import SearchInput from '@/components/SearchInput.vue';
     import ActivityQuickView from './parts/ActivityQuickView.vue';
 
@@ -256,7 +264,6 @@
         search: '',
     };
 
-    const PER_PAGE = 20;
     const isDate = value => /^\d{4}-\d{2}-\d{2}$/.test(value || '');
     const toId = value => (/^\d+$/.test(String(value || '')) ? Number(value) : 0);
 
@@ -268,20 +275,24 @@
             Plus,
             EmptyState,
             ErrorState,
+            Pagination,
             SearchInput,
             ActivityQuickView,
         },
         data() {
             return {
                 loading: false,
-                loadingMore: false,
                 loadingObjects: false,
                 loadingUsers: false,
                 fetched: false,
                 error: '',
                 activities: [],
-                nextCursor: null,
-                // Bumped by every fresh list, so a "Load more" answer for the old filters is dropped.
+                pagination: {
+                    total: 0,
+                    per_page: 20,
+                    current_page: 1,
+                },
+                // Bumped by every request, so an answer for an older page or filter is dropped.
                 listVersion: 0,
                 filters: { ...DEFAULTS },
                 searchText: '',
@@ -355,6 +366,7 @@
                     this.readQuery();
 
                     if (JSON.stringify(this.filters) !== previous || !this.fetched) {
+                        this.pagination.current_page = 1;
                         this.fetchActivities();
                     }
                 },
@@ -412,6 +424,34 @@
                 }
 
                 return row.actor_id ? row.actor_name : this.$t('%s (visitor)', row.actor_name || '');
+            },
+            objectTitle(row) {
+                if (row.object_type === 'settings') {
+                    return row.action === 'settings/general/updated' ? this.$t('General Settings') : this.$t('Email Notifications');
+                }
+
+                return row.title || this.objectTypeLabel(row.object_type);
+            },
+            // A guest opens its event; a gone item, or a guest whose event is gone, has nowhere to go.
+            objectRoute(row) {
+                if (!row.object_exists) {
+                    return null;
+                }
+
+                switch (row.object_type) {
+                    case 'event':
+                        return { name: 'event_detail', params: { id: row.object_id } };
+                    case 'calendar':
+                        return { name: 'calendar_detail', params: { id: row.object_id } };
+                    case 'guest':
+                        return row.source_title !== null ? { name: 'event_detail', params: { id: row.source_id } } : null;
+                    case 'venue':
+                        return { name: 'venues' };
+                    case 'settings':
+                        return { name: row.action === 'settings/general/updated' ? 'settings_general' : 'settings_email_notifications' };
+                    default:
+                        return null;
+                }
             },
             // The URL is the filters' source of truth; anything it holds that isn't valid is dropped.
             readQuery() {
@@ -526,51 +566,29 @@
             closeView() {
                 this.navigate(this.filters, 0, true);
             },
-            payload(cursor) {
-                const payload = { ...this.buildQuery(this.filters), per_page: PER_PAGE };
-
-                if (cursor) {
-                    payload.cursor = cursor;
-                }
-
-                return payload;
-            },
             fetchActivities() {
-                this.listVersion += 1;
-                this.loadingMore = false;
+                const version = ++this.listVersion;
 
                 this.$requestServer({
                     path: 'activities',
-                    payload: this.payload(),
-                    onSuccess: response => {
-                        this.fetched = true;
-                        this.activities = response.activities;
-                        this.nextCursor = response.next_cursor;
-                        this.rememberActors(response.activities);
+                    payload: {
+                        ...this.buildQuery(this.filters),
+                        page: this.pagination.current_page,
+                        per_page: this.pagination.per_page,
                     },
-                    onError: () => {
-                        this.activities = [];
-                        this.nextCursor = null;
-                    },
-                });
-            },
-            loadMore() {
-                const version = this.listVersion;
-
-                this.$requestServer({
-                    path: 'activities',
-                    payload: this.payload(this.nextCursor),
-                    loadingState: 'loadingMore',
-                    errorState: null,
-                    errorNotify: true,
                     onSuccess: response => {
                         if (version !== this.listVersion) {
                             return;
                         }
 
-                        this.activities = this.activities.concat(response.activities);
-                        this.nextCursor = response.next_cursor;
-                        this.rememberActors(response.activities);
+                        this.fetched = true;
+                        this.activities = response.activities.data;
+                        this.pagination.total = response.activities.total;
+                        this.rememberActors(this.activities);
+                    },
+                    onError: () => {
+                        this.activities = [];
+                        this.pagination.total = 0;
                     },
                 });
             },
