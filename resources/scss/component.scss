@@ -3736,11 +3736,11 @@
 }
 
 .fe-activity-view {
-    &__meta {
+    &__props {
         display: grid;
-        grid-template-columns: max-content 1fr;
-        gap: var(--fe-space-2, 8px) var(--fe-space-4, 16px);
-        margin: 0 0 var(--fe-space-6, 24px);
+        grid-template-columns: 90px 1fr;
+        gap: var(--fe-space-2, 8px) var(--fe-space-3, 12px);
+        margin: 0;
         font-size: var(--fe-text-sm, 14px);
 
         dt {
@@ -3748,26 +3748,46 @@
         }
 
         dd {
+            min-width: 0;
             margin: 0;
             color: var(--fe-primary-text, #19283a);
+            overflow-wrap: anywhere;
         }
     }
 
-    &__type {
-        margin-left: var(--fe-space-2, 8px);
-        font-size: var(--fe-text-xs, 12px);
-        color: var(--fe-secondary-text, #525866);
+    &__link {
+        font-weight: 600;
+        color: var(--fe-primary-text, #19283a);
     }
 
-    &__changes {
+    a.fe-activity-view__link:hover,
+    a.fe-activity-view__link:focus-visible {
+        text-decoration: underline;
+    }
+
+    &__heading {
+        margin: var(--fe-space-5, 20px) 0 var(--fe-space-2, 8px);
+        font-size: var(--fe-text-xs, 12px);
+        font-weight: 600;
+        color: var(--fe-secondary-text, #525866);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+
+    // `separate` so the rounded border holds; `collapse` ignores border-radius.
+    &__table {
         width: 100%;
-        border-collapse: collapse;
+        border: 1px solid var(--fe-primary-border, #eaecf0);
+        border-radius: var(--fe-radius, 8px);
+        border-collapse: separate;
+        border-spacing: 0;
+        overflow: hidden;
         font-size: var(--fe-text-sm, 14px);
         table-layout: fixed;
 
         th,
         td {
-            padding: var(--fe-space-2, 8px);
+            padding: var(--fe-space-2, 8px) var(--fe-space-3, 12px);
             border-bottom: 1px solid var(--fe-primary-border, #eaecf0);
             text-align: left;
             vertical-align: top;
@@ -3775,17 +3795,27 @@
             color: var(--fe-primary-text, #19283a);
         }
 
+        tbody tr:last-child > th,
+        tbody tr:last-child > td {
+            border-bottom: 0;
+        }
+
         thead th {
+            background-color: var(--fe-active-bg, #f0f0f1);
             font-size: var(--fe-text-xs, 12px);
             font-weight: 600;
-            text-transform: uppercase;
             color: var(--fe-secondary-text, #525866);
         }
 
         tbody th {
+            width: 32%;
             font-weight: 500;
             color: var(--fe-secondary-text, #525866);
         }
+    }
+
+    &__table td.fe-activity-view__old {
+        color: var(--fe-secondary-text, #525866);
     }
 }
 

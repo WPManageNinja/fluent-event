@@ -10,40 +10,57 @@
         <ErrorState v-else-if="error" :message="error" @retry="fetchActivity" />
 
         <div v-else-if="activity" class="fe-activity-view">
-            <dl class="fe-activity-view__meta">
+            <dl class="fe-activity-view__props">
                 <dt>{{ $t('When') }}</dt>
                 <dd>{{ $formatDateTime(activity.created_at) }}</dd>
 
-                <dt>{{ $t('Who') }}</dt>
+                <dt>{{ $t('By') }}</dt>
                 <dd>{{ actorLabel(activity) }}</dd>
 
-                <dt>{{ $t('On') }}</dt>
+                <dt>{{ $t('Type') }}</dt>
+                <dd>{{ objectTypeLabel(activity.object_type) }}</dd>
+
+                <dt>{{ $t('Item') }}</dt>
                 <dd>
-                    <router-link v-if="objectLink" :to="objectLink">{{ objectTitle }}</router-link>
-                    <span v-else>{{ objectTitle }}</span>
-                    <span class="fe-activity-view__type">{{ objectTypeLabel(activity.object_type) }}</span>
+                    <router-link v-if="itemLink" :to="itemLink" class="fe-activity-view__link">{{ itemTitle }}</router-link>
+                    <span v-else>{{ itemTitle }}</span>
                 </dd>
+
+                <template v-if="activity.object_type === 'guest'">
+                    <dt>{{ $t('Event') }}</dt>
+                    <dd>
+                        <router-link v-if="activity.source_title" :to="{ name: 'event_detail', params: { id: activity.source_id } }" class="fe-activity-view__link">{{ activity.source_title }}</router-link>
+                        <span v-else>{{ $t('a deleted event') }}</span>
+                    </dd>
+                </template>
 
                 <dt>{{ $t('Channel') }}</dt>
                 <dd>{{ channels[activity.channel] || activity.channel }}</dd>
             </dl>
 
-            <table v-if="fields.length" class="fe-activity-view__changes">
-                <thead>
-                    <tr>
-                        <th scope="col">{{ $t('Field') }}</th>
-                        <th v-if="activity.before_data" scope="col">{{ $t('Before') }}</th>
-                        <th v-if="activity.after_data" scope="col">{{ $t('After') }}</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr v-for="field in fields" :key="field">
-                        <th scope="row">{{ fieldLabel(field) }}</th>
-                        <td v-if="activity.before_data">{{ displayValue(field, activity.before_data[field]) }}</td>
-                        <td v-if="activity.after_data">{{ displayValue(field, activity.after_data[field]) }}</td>
-                    </tr>
-                </tbody>
-            </table>
+            <template v-if="fields.length">
+                <h3 class="fe-activity-view__heading">{{ heading }}</h3>
+
+                <table class="fe-activity-view__table">
+                    <thead v-if="isChange">
+                        <tr>
+                            <th scope="col">{{ $t('Field') }}</th>
+                            <th scope="col">{{ $t('Before') }}</th>
+                            <th scope="col">{{ $t('After') }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="field in fields" :key="field">
+                            <th scope="row">{{ fieldLabel(field) }}</th>
+                            <template v-if="isChange">
+                                <td class="fe-activity-view__old">{{ displayValue(field, activity.before_data[field]) }}</td>
+                                <td>{{ displayValue(field, activity.after_data[field]) }}</td>
+                            </template>
+                            <td v-else>{{ displayValue(field, (activity.after_data || activity.before_data)[field]) }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </template>
         </div>
     </Drawer>
 </template>
@@ -51,6 +68,7 @@
 <script type="text/javascript">
     import Drawer from '@/components/Drawer.vue';
     import ErrorState from '@/components/ErrorState.vue';
+    import { itemRoute, statusLabel } from '../sentence';
 
     // Logged as `true` when too long to copy into the row, so `true` there means "changed", not "yes".
     const LONG_TEXT = ['description_md', 'email_footer'];
@@ -83,23 +101,22 @@
 
                 return [...new Set([...Object.keys(before || {}), ...Object.keys(after || {})])];
             },
-            objectTitle() {
-                return this.activity.title || this.objectTypeLabel(this.activity.object_type);
+            // Both sides logged means an edit; one side is a record created or removed.
+            isChange() {
+                return !!(this.activity.before_data && this.activity.after_data);
             },
-            objectLink() {
-                const { object_type: type, object_id: id, source_id: sourceId, action } = this.activity;
-
-                if (action.endsWith('/deleted')) {
-                    return null;
+            heading() {
+                if (this.isChange) {
+                    return this.$t('Changes');
                 }
 
-                return {
-                    event: id && { name: 'event_detail', params: { id } },
-                    guest: sourceId && { name: 'event_detail', params: { id: sourceId } },
-                    calendar: id && { name: 'calendar_detail', params: { id } },
-                    venue: { name: 'venues' },
-                    settings: { name: 'settings_general' },
-                }[type] || null;
+                return this.activity.after_data ? this.$t('Details') : this.$t('Details when deleted');
+            },
+            itemTitle() {
+                return this.activity.title || this.objectTypeLabel(this.activity.object_type);
+            },
+            itemLink() {
+                return itemRoute(this.activity);
             },
         },
         watch: {
@@ -150,7 +167,7 @@
                     slug: this.$t('Slug'),
                     theme_color: this.$t('Theme color'),
                     address: this.$t('Address'),
-                }[field] || field.replace(/_/g, ' ');
+                }[field] || (field.charAt(0).toUpperCase() + field.slice(1)).replace(/_/g, ' ');
             },
             displayValue(field, value) {
                 if (value === true && LONG_TEXT.includes(field)) {
@@ -159,6 +176,10 @@
 
                 if (value === null || value === undefined || value === '') {
                     return '—';
+                }
+
+                if (field === 'status') {
+                    return statusLabel(this.$t, value);
                 }
 
                 if (typeof value === 'boolean') {

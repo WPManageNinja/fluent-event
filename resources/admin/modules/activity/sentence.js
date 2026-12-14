@@ -38,7 +38,7 @@ function itemTitle($t, row) {
     }[row.action] || row.title || '';
 }
 
-function statusLabel($t, status) {
+export function statusLabel($t, status) {
     return {
         going: $t('Going'),
         not_going: $t('Not Going'),
@@ -49,7 +49,7 @@ function statusLabel($t, status) {
 }
 
 // A gone item has nowhere to go; a guest opens its event.
-function itemRoute(row) {
+export function itemRoute(row) {
     if (!row.object_exists) {
         return null;
     }
