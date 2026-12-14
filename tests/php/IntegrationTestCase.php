@@ -7,6 +7,7 @@ use FluentEvent\App\Models\Calendar;
 use FluentEvent\App\Models\Event;
 use FluentEvent\App\Models\Guest;
 use FluentEvent\App\Services\EventService;
+use FluentEvent\App\Services\ActivityService;
 use FluentEvent\App\Services\Settings;
 use FluentEvent\Framework\Http\Request\Request;
 use PHPUnit\Framework\TestCase as BaseTestCase;
@@ -324,6 +325,8 @@ abstract class IntegrationTestCase extends BaseTestCase
     private function resetStaticCaches()
     {
         $this->resetStaticProperty(Settings::class, 'stored');
+        $this->resetStaticProperty(ActivityService::class, 'buffer');
+        $this->resetStaticProperty(ActivityService::class, 'channel');
     }
 
     private function resetStaticProperty($class, $property)
