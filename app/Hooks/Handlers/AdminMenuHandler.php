@@ -191,6 +191,11 @@ JS;
                 'label'     => __('Events', 'fluent-event'),
                 'permalink' => $this->baseUrl . 'events',
             ],
+            [
+                'key'       => 'activity',
+                'label'     => __('Activity', 'fluent-event'),
+                'permalink' => $this->baseUrl . 'activity',
+            ],
         ];
     }
 
