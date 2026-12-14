@@ -150,7 +150,6 @@ return [
             'Person' => __('Person', 'fluent-event'),
             'Portal' => __('Portal', 'fluent-event'),
             'Public page' => __('Public page', 'fluent-event'),
-            'Recent Activity' => __('Recent Activity', 'fluent-event'),
             'Registered' => __('Registered', 'fluent-event'),
             'Said going' => __('Said going', 'fluent-event'),
             'Said not going' => __('Said not going', 'fluent-event'),
