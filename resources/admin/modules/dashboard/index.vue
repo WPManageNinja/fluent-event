@@ -163,7 +163,7 @@
                     loadingState: 'loadingActivity',
                     errorState: 'activityError',
                     onSuccess: response => {
-                        this.recentActivity = response.activities;
+                        this.recentActivity = response.activities.data;
                     },
                 });
             },

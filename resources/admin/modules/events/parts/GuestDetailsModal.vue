@@ -158,7 +158,7 @@
                     errorState: 'historyError',
                     onSuccess: response => {
                         if (this.guest && this.guest.id === id) {
-                            this.history = response.activities;
+                            this.history = response.activities.data;
                         }
                     },
                 });
