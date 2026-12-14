@@ -166,7 +166,12 @@
                     description_md: this.$t('Description'),
                     slug: this.$t('Slug'),
                     theme_color: this.$t('Theme color'),
+                    venue: this.$t('Venue Name'),
                     address: this.$t('Address'),
+                    city: this.$t('City'),
+                    zip_code: this.$t('ZIP Code'),
+                    country: this.$t('Country'),
+                    map_url: this.$t('Map Link'),
                 }[field] || (field.charAt(0).toUpperCase() + field.slice(1)).replace(/_/g, ' ');
             },
             displayValue(field, value) {
