@@ -209,7 +209,7 @@
                         </div>
                     </div>
 
-                    <Pagination :pagination="pagination" hide_on_single @fetch="fetchActivities" />
+                    <Pagination :pagination="pagination" hide_on_single @fetch="changePage" />
                 </template>
 
                 <EmptyState
@@ -265,6 +265,8 @@
         search: '',
     };
 
+    const PER_PAGE = 20;
+    const PAGE_SIZES = [10, 20, 50, 80, 100];
     const isDate = value => /^\d{4}-\d{2}-\d{2}$/.test(value || '');
     const toId = value => (/^\d+$/.test(String(value || '')) ? Number(value) : 0);
 
@@ -290,11 +292,12 @@
                 activities: [],
                 pagination: {
                     total: 0,
-                    per_page: 20,
+                    per_page: PER_PAGE,
                     current_page: 1,
                 },
                 // Bumped by every request, so an answer for an older page or filter is dropped.
                 listVersion: 0,
+                fetchedKey: '',
                 filters: { ...DEFAULTS },
                 searchText: '',
                 viewId: 0,
@@ -363,11 +366,9 @@
                         return;
                     }
 
-                    const previous = JSON.stringify(this.filters);
                     this.readQuery();
 
-                    if (JSON.stringify(this.filters) !== previous || !this.fetched) {
-                        this.pagination.current_page = 1;
+                    if (this.listKey() !== this.fetchedKey) {
                         this.fetchActivities();
                     }
                 },
@@ -449,8 +450,10 @@
                 });
 
                 this.viewId = toId(query.view);
+                this.pagination.current_page = toId(query.page) || 1;
+                this.pagination.per_page = PAGE_SIZES.includes(toId(query.per_page)) ? toId(query.per_page) : PER_PAGE;
             },
-            buildQuery(filters, view) {
+            buildQuery(filters, view, page = 1) {
                 const query = {};
 
                 Object.keys(DEFAULTS).forEach(key => {
@@ -459,6 +462,14 @@
                     }
                 });
 
+                if (page > 1) {
+                    query.page = String(page);
+                }
+
+                if (this.pagination.per_page !== PER_PAGE) {
+                    query.per_page = String(this.pagination.per_page);
+                }
+
                 if (view) {
                     query.view = String(view);
                 }
@@ -466,8 +477,14 @@
                 return query;
             },
             // A filter is a step back can undo; the search box and the quick view only replace the entry.
-            navigate(filters, view, replace = false) {
-                this.$router[replace ? 'replace' : 'push']({ name: 'activity', query: this.buildQuery(filters, view) });
+            navigate(filters, view, replace = false, page = 1) {
+                this.$router[replace ? 'replace' : 'push']({ name: 'activity', query: this.buildQuery(filters, view, page) });
+            },
+            changePage() {
+                this.navigate(this.filters, 0, false, this.pagination.current_page);
+            },
+            listKey() {
+                return JSON.stringify([this.filters, this.pagination.current_page, this.pagination.per_page]);
             },
             setFilters(changes) {
                 this.navigate({ ...this.filters, ...changes }, 0);
@@ -527,13 +544,14 @@
                 this.navigate({ ...this.filters, search: this.searchText.trim() }, 0, true);
             },
             openView(id) {
-                this.navigate(this.filters, id, true);
+                this.navigate(this.filters, id, true, this.pagination.current_page);
             },
             closeView() {
-                this.navigate(this.filters, 0, true);
+                this.navigate(this.filters, 0, true, this.pagination.current_page);
             },
             fetchActivities() {
                 const version = ++this.listVersion;
+                this.fetchedKey = this.listKey();
 
                 this.$requestServer({
                     path: 'activities',
