@@ -154,7 +154,7 @@ class ActivityLogTest extends IntegrationTestCase
         $this->createPublicPages();
         $this->actAs(0);
         $event = $this->createEvent([], ['entry_type' => 'open']);
-        $name = str_repeat('b', 255);
+        $name = str_repeat('b', 191);
 
         $response = $this->rest('POST', "portal/events/{$event->id}/register-guest", [
             'name' => $name, 'email' => 'long@example.test', 'nonce' => wp_create_nonce('fevent_portal_register_' . $event->id),
@@ -210,9 +210,10 @@ class ActivityLogTest extends IntegrationTestCase
     {
         $event = $this->createEvent();
         $guest = $this->createGuest($event, ['name' => 'Ada']);
-        $name = str_repeat('a', 255);
+        $name = str_repeat('a', 191);
 
         $this->assertSame(200, $this->rest('PATCH', "events/{$event->id}/guests/{$guest->id}", ['name' => $name])['status']);
+        $this->assertSame(422, $this->rest('PATCH', "events/{$event->id}/guests/{$guest->id}", ['name' => $name . 'a'])['status']);
 
         $this->assertSame(['name' => $name], $this->logged()[0]->after_data);
     }

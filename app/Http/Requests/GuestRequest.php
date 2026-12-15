@@ -31,7 +31,7 @@ class GuestRequest extends BaseRequest
         'guest_ids.*' => 'absint',
     ];
     const RULES = [
-        'name'   => 'required|string|max:255',
+        'name'   => 'required|string|max:191',
         'email'  => 'required|email|max:191',
         'status' => 'nullable|string|in:' . Guest::STATUSES,
         'user_id' => 'nullable|integer|exists:users,ID',
@@ -49,7 +49,7 @@ class GuestRequest extends BaseRequest
     {
         // Updates are partial, so name and email are required only when sent.
         return array_merge(self::RULES, [
-            'name'    => 'sometimes|required|string|max:255',
+            'name'    => 'sometimes|required|string|max:191',
             'email'   => 'sometimes|required|email|max:191|unique:fevent_guests,email,' . $currentGuestId . ',id,event_id,' . $eventId,
             'user_id' => 'nullable|integer|exists:users,ID|unique:fevent_guests,user_id,' . $currentGuestId . ',id,event_id,' . $eventId,
         ]);
@@ -74,7 +74,7 @@ class GuestRequest extends BaseRequest
         return [
             'name.required'  => __('Name is required.', 'fluent-event'),
             'name.string'    => __('Name must be text.', 'fluent-event'),
-            'name.max'       => __('Name cannot exceed 255 characters.', 'fluent-event'),
+            'name.max'       => __('Name cannot exceed 191 characters.', 'fluent-event'),
             'email.required' => __('Email is required.', 'fluent-event'),
             'email.email'    => __('Please provide a valid email address.', 'fluent-event'),
             'email.max'      => __('Email cannot exceed 191 characters.', 'fluent-event'),
