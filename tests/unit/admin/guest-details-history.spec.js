@@ -1,0 +1,34 @@
+import { describe, it, expect } from 'vitest';
+import { shallowMount } from '@vue/test-utils';
+import GuestDetailsModal from '@/modules/events/parts/GuestDetailsModal.vue';
+
+const mountModal = () => {
+    const requests = [];
+    const wrapper = shallowMount(GuestDetailsModal, {
+        props: { modelValue: true, guest: { id: 7, name: 'Lucas', email: 'l@example.com', status: 'going' } },
+        global: { mocks: { $t: s => s, $formatDateTime: s => s, $requestServer: req => requests.push(req) } }
+    });
+    return { wrapper, requests };
+};
+
+const reopen = async wrapper => {
+    await wrapper.setProps({ modelValue: false });
+    await wrapper.setProps({ modelValue: true });
+};
+
+describe('GuestDetailsModal History', () => {
+    // A reply from before a close and reopen of the same guest would show old rows and block the fresh read.
+    it('ignores a History reply that lands after the same guest is opened again', async () => {
+        const { wrapper, requests } = mountModal();
+        wrapper.vm.loadHistory(['history']);
+        await reopen(wrapper);
+
+        requests[0].onSuccess({ activities: { data: [{ id: 1 }] } });
+        expect(wrapper.vm.history).toBe(null);
+
+        wrapper.vm.loadHistory(['history']);
+        expect(requests).toHaveLength(2);
+        requests[1].onSuccess({ activities: { data: [{ id: 2 }] } });
+        expect(wrapper.vm.history).toEqual([{ id: 2 }]);
+    });
+});

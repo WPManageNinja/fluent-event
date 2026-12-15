@@ -72,6 +72,23 @@
                     </dd>
                 </div>
             </dl>
+
+            <el-collapse v-model="openPanels" class="fe-guest-details__history" @change="loadHistory">
+                <el-collapse-item :title="$t('History')" name="history">
+                    <el-skeleton v-if="loadingHistory && !history" :rows="3" animated />
+
+                    <ErrorState v-else-if="historyError" :message="historyError" @retry="fetchHistory" />
+
+                    <ol v-else-if="history && history.length" class="fe-guest-details__timeline">
+                        <li v-for="row in history" :key="row.id" class="fe-guest-details__event">
+                            <span class="fe-guest-details__event-what">{{ actionLabel(row) }}</span>
+                            <span class="fe-guest-details__event-meta">{{ actorLabel(row) }} · {{ $formatDateTime(row.created_at) }}</span>
+                        </li>
+                    </ol>
+
+                    <p v-else-if="history" class="fe-guest-details__empty">{{ $t('No history yet.') }}</p>
+                </el-collapse-item>
+            </el-collapse>
         </div>
 
         <template #footer>
@@ -83,8 +100,14 @@
 </template>
 
 <script type="text/javascript">
+    import ErrorState from '@/components/ErrorState.vue';
+    import { actionLabel, actorLabel } from '@/modules/activity/labels';
+
     export default {
         name: 'GuestDetailsModal',
+        components: {
+            ErrorState,
+        },
         props: {
             modelValue: {
                 type: Boolean,
@@ -96,5 +119,65 @@
             },
         },
         emits: ['update:modelValue'],
+        data() {
+            return {
+                openPanels: [],
+                history: null,
+                loadingHistory: false,
+                historyError: '',
+                historyToken: 0,
+            };
+        },
+        watch: {
+            // Another guest, or the same one opened again: closed, and read fresh when opened.
+            'guest.id'() {
+                this.openPanels = [];
+                this.history = null;
+                this.historyError = '';
+                this.historyToken++;
+            },
+            modelValue(open) {
+                if (open) {
+                    this.openPanels = [];
+                    this.history = null;
+                    this.historyError = '';
+                    this.historyToken++;
+                }
+            },
+        },
+        methods: {
+            loadHistory(panels) {
+                if (panels.includes('history') && !this.history) {
+                    this.fetchHistory();
+                }
+            },
+            fetchHistory() {
+                // A reply from an earlier open of this guest must not fill the fresh one.
+                const token = this.historyToken;
+
+                this.$requestServer({
+                    path: 'activities',
+                    payload: { object_type: 'guest', object_id: this.guest.id, per_page: 20 },
+                    loadingState: 'loadingHistory',
+                    errorState: false,
+                    onSuccess: response => {
+                        if (token === this.historyToken) {
+                            this.history = response.activities.data;
+                        }
+                    },
+                    onError: error => {
+                        if (token === this.historyToken) {
+                            this.historyError = error?.message || this.$t('Something went wrong');
+                        }
+                    },
+                });
+            },
+            actionLabel(row) {
+                return actionLabel(this.$t, row.action);
+            },
+            actorLabel(row) {
+                return actorLabel(this.$t, row);
+            },
+        },
     };
 </script>

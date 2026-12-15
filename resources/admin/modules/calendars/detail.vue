@@ -66,6 +66,10 @@
                     </div>
 
                     <div class="fe-calendar-detail__actions">
+                        <el-button tag="router-link" :to="{ name: 'activity', query: { object_type: 'calendar', object_id: String(calendarId) } }">
+                            <el-icon aria-hidden="true"><Clock /></el-icon>
+                            <span>{{ $t('Activity') }}</span>
+                        </el-button>
                         <el-button @click="goToEdit">
                             {{ $t('Edit') }}
                         </el-button>
@@ -102,7 +106,7 @@
 </template>
 
 <script type="text/javascript">
-    import { ArrowRight } from '@element-plus/icons-vue';
+    import { ArrowRight, Clock } from '@element-plus/icons-vue';
     import Tabs from '@/components/Tabs.vue';
     import Skeleton from '@/components/Skeleton.vue';
     import ErrorState from '@/components/ErrorState.vue';
@@ -115,6 +119,7 @@
         name: 'CalendarDetail',
         components: {
             ArrowRight,
+            Clock,
             Tabs,
             Skeleton,
             ErrorState,

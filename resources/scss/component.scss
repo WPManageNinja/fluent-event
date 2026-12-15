@@ -3820,6 +3820,40 @@
 }
 
 .fe-guest-details {
+    &__history.el-collapse {
+        margin-top: var(--fe-space-4, 16px);
+    }
+
+    &__timeline {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__event {
+        display: flex;
+        flex-direction: column;
+        padding: var(--fe-space-2, 8px) 0;
+        border-bottom: 1px solid var(--fe-primary-border, #eaecf0);
+
+        &:last-child {
+            border-bottom: 0;
+        }
+    }
+
+    &__event-what {
+        font-size: var(--fe-text-sm, 14px);
+        font-weight: 500;
+        color: var(--fe-primary-text, #19283a);
+    }
+
+    &__event-meta,
+    &__empty {
+        margin: 0;
+        font-size: var(--fe-text-xs, 12px);
+        color: var(--fe-secondary-text, #525866);
+    }
+
     &__identity {
         display: flex;
         align-items: center;
