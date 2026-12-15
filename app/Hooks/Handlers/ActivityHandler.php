@@ -187,14 +187,14 @@ class ActivityHandler
     {
         $snapshot = ActivityService::guestSnapshot($guest);
 
-        $this->recordGuest($guest, $this->bySelf() ? $this->selfAction($guest, null) : 'created', [
+        $this->recordGuest($guest, in_array(ActivityService::channel(), ['public', 'fcom'], true) ? $this->selfAction($guest, null) : 'created', [
             'after' => $snapshot,
         ]);
     }
 
     public function guestUpdated($guest, $previousStatus = null, $before = null)
     {
-        if ($this->bySelf()) {
+        if (in_array(ActivityService::channel(), ['public', 'fcom'], true)) {
             $this->recordGuest($guest, $this->selfAction($guest, $previousStatus), [
                 'before' => ['status' => $previousStatus],
                 'after'  => ['status' => $guest->status],
@@ -269,12 +269,6 @@ class ActivityHandler
             'before' => $old,
             'after'  => $new,
         ]);
-    }
-
-    // A guest answering for themselves, on the public page or in the community portal (fcom).
-    protected function bySelf()
-    {
-        return in_array(ActivityService::channel(), ['public', 'fcom'], true);
     }
 
     protected function selfAction($guest, $previousStatus)
