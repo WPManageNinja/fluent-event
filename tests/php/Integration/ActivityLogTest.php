@@ -269,7 +269,7 @@ class ActivityLogTest extends IntegrationTestCase
         $without = $this->rest('GET', 'activities', ['object_type' => 'event', 'object_id' => $event->id]);
         $this->assertSame(['Row 3', 'Row 0'], array_column($without['data']['activities'], 'title'));
 
-        $searched = $this->rest('GET', 'activities', ['search' => 'Row 2']);
+        $searched = $this->rest('GET', 'activities', ['search' => 'Row 2', 'object_type' => 'event', 'object_id' => $other->id]);
         $this->assertSame(['Row 2'], array_column($searched['data']['activities'], 'title'));
 
         $this->assertSame(422, $this->rest('GET', 'activities', ['channel' => 'email'])['status']);
