@@ -130,10 +130,15 @@ class VenueService
         $fields = self::eventFields($venue);
 
         DB::transaction(function () use ($venue, $fields) {
-            $postIds = get_objects_in_term($venue->term_id, VenueTaxonomy::TAXONOMY);
+            // Locking reads see the latest commit and hold the links and events until the term is gone, so a
+            // concurrent event edit is neither undone nor overwritten after it moved the event elsewhere.
+            $postIds = DB::table('term_relationships')
+                ->where('term_taxonomy_id', $venue->term_taxonomy_id)
+                ->lockForUpdate()
+                ->pluck('object_id')
+                ->all();
 
-            if (!is_wp_error($postIds) && $postIds) {
-                // Locking read: a plain one reuses the snapshot the term read fixed and would undo a concurrent edit.
+            if ($postIds) {
                 foreach (Event::query()->whereIn('post_id', $postIds)->lockForUpdate()->get() as $event) {
                     $event->meta = array_merge((array) $event->meta, $fields);
                     $event->save();
