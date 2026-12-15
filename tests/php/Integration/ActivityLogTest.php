@@ -30,8 +30,6 @@ class ActivityLogTest extends IntegrationTestCase
 
     private function logged()
     {
-        ActivityService::flush();
-
         return Activity::query()->where('id', '>', $this->lastId)->orderBy('id')->get()->all();
     }
 
