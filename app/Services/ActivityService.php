@@ -152,7 +152,7 @@ class ActivityService
     public static function calendarSnapshot(Calendar $calendar)
     {
         return array_merge(
-            Arr::only($calendar->getAttributes(), ['title', 'slug', 'status']),
+            ['title' => $calendar->title, 'slug' => $calendar->slug, 'status' => $calendar->status],
             array_filter((array) $calendar->meta, 'is_scalar')
         );
     }

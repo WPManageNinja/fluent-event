@@ -3,8 +3,11 @@
 namespace FluentEvent\Tests\Integration;
 
 use FluentEvent\App\Models\Activity;
+use FluentEvent\App\Models\Meta;
 use FluentEvent\App\Services\ActivityService;
 use FluentEvent\App\Services\Settings;
+use FluentEvent\Modules\FluentCommunity\CommunityEvents;
+use FluentEvent\Modules\FluentCommunity\FeedHandler;
 use FluentEvent\Tests\IntegrationTestCase;
 
 class ActivityLogTest extends IntegrationTestCase
@@ -147,5 +150,40 @@ class ActivityLogTest extends IntegrationTestCase
         $this->assertSame('event/deleted', $rows[0]->action);
         $this->assertSame('Deleted by WP-CLI', $rows[0]->title);
         $this->assertSame('Deleted by WP-CLI', $rows[0]->before_data['title']);
+    }
+
+    public function test_a_calendar_title_is_logged_as_entered_not_escaped()
+    {
+        $calendar = $this->createCalendar();
+
+        $response = $this->rest('PATCH', "calendars/{$calendar->id}", [
+            'title'       => 'Seats < 10 & up',
+            'slug'        => $calendar->slug,
+            'status'      => $calendar->status,
+            'theme_color' => $calendar->meta['theme_color'],
+        ]);
+        $this->assertSame(200, $response['status'], wp_json_encode($response['data']));
+
+        $this->assertSame('Seats < 10 & up', $this->logged()[0]->after_data['title']);
+    }
+
+    public function test_deleting_the_post_of_a_draft_event_logs_the_unlink()
+    {
+        $event = $this->createEvent(['status' => 'draft']);
+        Meta::create([
+            'object_type' => Meta::OBJECT_TYPE_EVENT,
+            'object_id'   => $event->id,
+            'meta_key'    => CommunityEvents::FEED_META_KEY,
+            'value'       => 987654,
+        ]);
+
+        (new FeedHandler())->parkEvent((object) ['id' => 987654, 'meta' => ['event_id' => $event->id]]);
+
+        $rows = $this->logged();
+        $this->assertCount(1, $rows);
+        $this->assertSame('event/updated', $rows[0]->action);
+        $this->assertSame('fcom', $rows[0]->channel);
+        $this->assertSame(['community_post_id' => 987654], $rows[0]->before_data);
+        $this->assertSame(['community_post_id' => null], $rows[0]->after_data);
     }
 }

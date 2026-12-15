@@ -293,7 +293,8 @@ class FeedHandler
         }
 
         ActivityService::setChannel('fcom');
-        $before = ActivityService::eventSnapshot($event);
+        // The post link is not in the snapshot; listing it here logs the unlink even when the event is already a draft.
+        $before = ActivityService::eventSnapshot($event) + ['community_post_id' => (int) $feed->id];
 
         DB::transaction(function () use ($event) {
             CommunityEvents::parkEvent($event);
