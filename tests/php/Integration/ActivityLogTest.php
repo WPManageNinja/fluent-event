@@ -184,7 +184,6 @@ class ActivityLogTest extends IntegrationTestCase
         ActivityService::record('guest', $guest->id, 'updated', ['source_id' => $event->id, 'title' => 'Ada']);
         ActivityService::record('guest', 999999, 'deleted', ['source_id' => 999998, 'title' => 'Gone']);
         ActivityService::record('settings', null, 'general/updated', []);
-        ActivityService::flush();
 
         $rows = $this->rest('GET', 'activities', ['per_page' => 3])['data']['activities']['data'];
         $byTitle = array_column($rows, null, 'title');
