@@ -7,6 +7,7 @@ use FluentEvent\App\Models\Guest;
 use FluentEvent\App\Services\ActivityService;
 use FluentEvent\App\Services\EventReminderService;
 use FluentEvent\App\Http\Requests\GuestRequest;
+use FluentEvent\Facade\DB;
 use FluentEvent\Framework\Support\Arr;
 use FluentEvent\Framework\Http\Request\Request;
 
@@ -145,62 +146,66 @@ class GuestController extends Controller
         $data = GuestRequest::sanitize($request->all());
         $this->validate($data, GuestRequest::bulkRules($data), GuestRequest::messages());
 
-        $guests = Guest::query()
-            ->where('event_id', $event->id)
-            ->whereIn('id', $data['guest_ids'])
-            ->get();
+        // Row locks: another admin's change waits, so the statuses read here are the ones this update replaces.
+        return DB::transaction(function () use ($request, $event, $data) {
+            $guests = Guest::query()
+                ->where('event_id', $event->id)
+                ->whereIn('id', $data['guest_ids'])
+                ->lockForUpdate()
+                ->get();
 
-        // No email on delete: a queued job can't load a deleted row, and sending inline would loop wp_mail on the request.
-        if ($data['action'] === 'delete') {
-            if ($guests->isNotEmpty()) {
-                do_action('fluent_event/guest/before_bulk_deleted', $event, $guests);
+            // No email on delete: a queued job can't load a deleted row, and sending inline would loop wp_mail on the request.
+            if ($data['action'] === 'delete') {
+                if ($guests->isNotEmpty()) {
+                    do_action('fluent_event/guest/before_bulk_deleted', $event, $guests);
 
-                Guest::query()->whereIn('id', $guests->modelKeys())->delete();
+                    Guest::query()->whereIn('id', $guests->modelKeys())->delete();
 
-                do_action('fluent_event/guest/bulk_deleted', $event, $guests);
+                    do_action('fluent_event/guest/bulk_deleted', $event, $guests);
+                }
+
+                return [
+                    /* translators: %d is the number of guests deleted */
+                    'message' => sprintf(_n('%d guest has been deleted.', '%d guests have been deleted.', count($guests), 'fluent-event'), count($guests)),
+                ];
             }
 
-            return [
-                /* translators: %d is the number of guests deleted */
-                'message' => sprintf(_n('%d guest has been deleted.', '%d guests have been deleted.', count($guests), 'fluent-event'), count($guests)),
-            ];
-        }
+            $changed = $guests->filter(function ($guest) use ($data) {
+                return $guest->status !== $data['status'];
+            })->values();
 
-        $changed = $guests->filter(function ($guest) use ($data) {
-            return $guest->status !== $data['status'];
-        })->values();
+            if ($changed->isNotEmpty()) {
+                $previousStatuses = $changed->pluck('status', 'id')->all();
 
-        if ($changed->isNotEmpty()) {
-            $previousStatuses = $changed->pluck('status', 'id')->all();
+                // Guests already checked in were filtered out above, so every one here gets a fresh time.
+                $values = [
+                    'status'        => $data['status'],
+                    'checked_in_at' => $data['status'] === 'checked_in' ? current_time('mysql') : null,
+                ];
 
-            // Guests already checked in were filtered out above, so every one here gets a fresh time.
-            $values = [
-                'status'        => $data['status'],
-                'checked_in_at' => $data['status'] === 'checked_in' ? current_time('mysql') : null,
-            ];
+                Guest::query()->whereIn('id', $changed->modelKeys())->update($values);
 
-            Guest::query()->whereIn('id', $changed->modelKeys())->update($values);
-
-            foreach ($changed as $guest) {
-                $guest->fill($values);
-            }
-
-            do_action('fluent_event/guest/bulk_updated', $event, $changed, $previousStatuses);
-
-            if ($request->getSafe('send_email', 'rest_sanitize_boolean')) {
                 foreach ($changed as $guest) {
-                    $this->queueStatusEmail($guest);
+                    $guest->fill($values);
+                }
+
+                do_action('fluent_event/guest/bulk_updated', $event, $changed, $previousStatuses);
+
+                if ($request->getSafe('send_email', 'rest_sanitize_boolean')) {
+                    foreach ($changed as $guest) {
+                        $this->queueStatusEmail($guest);
+                    }
                 }
             }
-        }
 
-        cache_users(array_filter($changed->pluck('user_id')->all()));
+            cache_users(array_filter($changed->pluck('user_id')->all()));
 
-        return [
-            /* translators: %d is the number of guests whose status changed */
-            'message' => sprintf(_n('%d guest has been updated.', '%d guests have been updated.', count($changed), 'fluent-event'), count($changed)),
-            'guests'  => $changed,
-        ];
+            return [
+                /* translators: %d is the number of guests whose status changed */
+                'message' => sprintf(_n('%d guest has been updated.', '%d guests have been updated.', count($changed), 'fluent-event'), count($changed)),
+                'guests'  => $changed,
+            ];
+        });
     }
 
     // Each email is its own background job, so a bulk change never sends in a loop on the request.
