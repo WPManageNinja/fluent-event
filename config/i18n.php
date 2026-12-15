@@ -108,6 +108,7 @@ return [
             'Choose a saved venue' => __('Choose a saved venue', 'fluent-event'),
             'City' => __('City', 'fluent-event'),
             'Community' => __('Community', 'fluent-event'),
+            'Community post' => __('Community post', 'fluent-event'),
             'Country' => __('Country', 'fluent-event'),
             'Cover image' => __('Cover image', 'fluent-event'),
             'Delete venue' => __('Delete venue', 'fluent-event'),

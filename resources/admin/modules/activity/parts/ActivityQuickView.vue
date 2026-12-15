@@ -151,6 +151,7 @@
                     status: this.$t('Status'),
                     user_id: this.$t('WordPress user'),
                     calendar_id: this.$t('Calendar'),
+                    community_post_id: this.$t('Community post'),
                     start_at: this.$t('Starts'),
                     end_at: this.$t('Ends'),
                     timezone: this.$t('Timezone'),
