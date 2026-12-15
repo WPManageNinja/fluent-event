@@ -209,6 +209,32 @@ ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8mb4;
 
 
+-- -----------------------------------------------------
+-- Table `default_schema`.`wp_fevent_activities`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `default_schema`.`wp_fevent_activities` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `object_type` VARCHAR(50) NOT NULL COMMENT 'event | guest | calendar | venue | settings',
+  `object_id` BIGINT UNSIGNED NULL DEFAULT NULL COMMENT 'the record acted on, NULL for settings',
+  `action` VARCHAR(100) NOT NULL COMMENT '<object>/<verb>, e.g. guest/registered',
+  `actor_id` BIGINT UNSIGNED NULL DEFAULT NULL COMMENT 'wp_users.ID, NULL for visitors and system',
+  `actor_name` VARCHAR(255) NULL DEFAULT NULL COMMENT 'display name, visitor name, or system',
+  `source_id` BIGINT UNSIGNED NULL DEFAULT NULL COMMENT 'direct parent: guest -> event, event -> calendar',
+  `channel` VARCHAR(20) NULL DEFAULT NULL COMMENT 'admin | portal | public | fcom | system',
+  `title` VARCHAR(255) NULL DEFAULT NULL COMMENT 'name of the object at the time of the action',
+  `before_data` LONGTEXT NULL DEFAULT NULL COMMENT 'JSON of the changed fields before',
+  `after_data` LONGTEXT NULL DEFAULT NULL COMMENT 'JSON of the changed fields after',
+  `created_at` TIMESTAMP NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  INDEX `idx_act_object` (`object_type` ASC, `object_id` ASC, `id` ASC) VISIBLE,
+  INDEX `idx_act_source` (`object_type` ASC, `source_id` ASC, `id` ASC) VISIBLE,
+  INDEX `idx_act_actor` (`actor_id` ASC, `id` ASC) VISIBLE,
+  INDEX `idx_act_action` (`action` ASC, `id` ASC) VISIBLE,
+  INDEX `idx_act_created` (`created_at` ASC) VISIBLE)
+ENGINE = InnoDB
+DEFAULT CHARACTER SET = utf8mb4;
+
+
 SET SQL_MODE=@OLD_SQL_MODE;
 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;
 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS;

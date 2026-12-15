@@ -4,6 +4,7 @@ namespace FluentEvent\Tests\Unit\Models;
 
 use FluentEvent\App\Http\Requests\CalendarRequest;
 use FluentEvent\App\Http\Requests\EventRequest;
+use FluentEvent\App\Models\Activity;
 use FluentEvent\App\Models\Calendar;
 use FluentEvent\App\Models\Event;
 use FluentEvent\App\Models\Guest;
@@ -64,6 +65,7 @@ class ModelContractTest extends TestCase
         $this->assertSame('fevent_calendars', (new Calendar())->getTable());
         $this->assertSame('fevent_guests', (new Guest())->getTable());
         $this->assertSame('fevent_meta', (new Meta())->getTable());
+        $this->assertSame('fevent_activities', (new Activity())->getTable());
     }
 
     public function test_calendars_use_the_event_statuses_except_unlisted()
