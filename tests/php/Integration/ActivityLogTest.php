@@ -4,8 +4,13 @@ namespace FluentEvent\Tests\Integration;
 
 use FluentEvent\App\Models\Activity;
 use FluentEvent\App\Models\Guest;
+use FluentEvent\App\Models\Meta;
 use FluentEvent\App\Services\ActivityService;
 use FluentEvent\App\Services\Settings;
+use FluentEvent\Modules\FluentCommunity\CommunityEvents;
+use FluentEvent\Modules\FluentCommunity\FeedHandler;
+use FluentEvent\Modules\FluentCommunity\SpaceHandler;
+use FluentEvent\App\Services\CalendarService;
 use FluentEvent\Tests\IntegrationTestCase;
 
 class ActivityLogTest extends IntegrationTestCase
@@ -28,8 +33,6 @@ class ActivityLogTest extends IntegrationTestCase
 
     private function logged()
     {
-        ActivityService::flush();
-
         return Activity::query()->where('id', '>', $this->lastId)->orderBy('id')->get()->all();
     }
 
@@ -182,7 +185,6 @@ class ActivityLogTest extends IntegrationTestCase
         foreach ([['event', $event->id, null], ['guest', $guest->id, $event->id], ['event', $other->id, null], ['event', $event->id, null]] as $i => [$type, $id, $source]) {
             ActivityService::record($type, $id, 'updated', ['source_id' => $source, 'title' => 'Row ' . $i]);
         }
-        ActivityService::flush();
 
         $response = $this->rest('GET', 'activities', [
             'object_type' => 'event', 'object_id' => $event->id, 'include_guests' => 1, 'per_page' => 2,
@@ -208,19 +210,19 @@ class ActivityLogTest extends IntegrationTestCase
         $this->assertSame([], $this->rest('GET', 'activities', ['from' => wp_date('Y-m-d', strtotime('+1 day'))])['data']['activities']);
     }
 
-    public function test_an_edit_from_the_fcom_portal_is_logged_as_fcom()
+    public function test_a_request_cannot_choose_the_channel_of_an_admin_edit()
     {
         $event = $this->createEvent();
 
         $response = $this->rest('PATCH', "events/{$event->id}", $this->eventPayload($event, [
-            'title'   => 'Edited in the portal',
+            'title'   => 'Edited through the API',
             'channel' => 'fcom',
         ]));
         $this->assertSame(200, $response['status'], wp_json_encode($response['data']));
 
         $rows = $this->logged();
         $this->assertSame('event/updated', $rows[0]->action);
-        $this->assertSame('fcom', $rows[0]->channel);
+        $this->assertSame('admin', $rows[0]->channel);
     }
 
     public function test_a_created_and_deleted_event_flags_a_long_description()
@@ -246,5 +248,71 @@ class ActivityLogTest extends IntegrationTestCase
         $this->assertSame('event/deleted', $rows[0]->action);
         $this->assertSame('Deleted by WP-CLI', $rows[0]->title);
         $this->assertSame('Deleted by WP-CLI', $rows[0]->before_data['title']);
+    }
+
+    public function test_a_calendar_title_is_logged_as_entered_not_escaped()
+    {
+        $calendar = $this->createCalendar();
+
+        $response = $this->rest('PATCH', "calendars/{$calendar->id}", [
+            'title'       => 'Seats < 10 & up',
+            'slug'        => $calendar->slug,
+            'status'      => $calendar->status,
+            'theme_color' => $calendar->meta['theme_color'],
+        ]);
+        $this->assertSame(200, $response['status'], wp_json_encode($response['data']));
+
+        $this->assertSame('Seats < 10 & up', $this->logged()[0]->after_data['title']);
+    }
+
+    public function test_deleting_the_post_of_a_draft_event_logs_the_unlink()
+    {
+        $event = $this->createEvent(['status' => 'draft']);
+        Meta::create([
+            'object_type' => Meta::OBJECT_TYPE_EVENT,
+            'object_id'   => $event->id,
+            'meta_key'    => CommunityEvents::FEED_META_KEY,
+            'value'       => 987654,
+        ]);
+
+        (new FeedHandler())->parkEvent((object) ['id' => 987654, 'meta' => ['event_id' => $event->id]]);
+
+        $rows = $this->logged();
+        $this->assertCount(1, $rows);
+        $this->assertSame('event/updated', $rows[0]->action);
+        $this->assertSame('fcom', $rows[0]->channel);
+        $this->assertSame(['community_post_id' => 987654], $rows[0]->before_data);
+        $this->assertSame(['community_post_id' => null], $rows[0]->after_data);
+    }
+
+    public function test_a_venue_title_is_logged_as_entered_not_escaped()
+    {
+        $response = $this->rest('POST', 'venues', ['name' => 'Bar & Grill', 'address' => '1 High Street']);
+        $this->assertSame(200, $response['status'], wp_json_encode($response['data']));
+
+        $row = $this->logged()[0];
+        $this->assertSame('venue/created', $row->action);
+        $this->assertSame('Bar & Grill', $row->title);
+    }
+
+    public function test_deleting_a_space_logs_the_unlink_of_its_draft_events()
+    {
+        $calendar = $this->createCalendar(['meta' => [CalendarService::SPACE_META_KEY => 987650]]);
+        $event = $this->createEvent(['calendar_id' => $calendar->id, 'status' => 'draft']);
+        Meta::create([
+            'object_type' => Meta::OBJECT_TYPE_EVENT,
+            'object_id'   => $event->id,
+            'meta_key'    => CommunityEvents::FEED_META_KEY,
+            'value'       => 987651,
+        ]);
+
+        (new SpaceHandler())->parkCalendar((object) ['id' => 987650]);
+
+        $rows = array_values(array_filter($this->logged(), function ($row) {
+            return $row->object_type === 'event';
+        }));
+        $this->assertCount(1, $rows);
+        $this->assertSame(['community_post_id' => 987651], $rows[0]->before_data);
+        $this->assertSame(['community_post_id' => null], $rows[0]->after_data);
     }
 }

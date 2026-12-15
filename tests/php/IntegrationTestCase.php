@@ -325,7 +325,6 @@ abstract class IntegrationTestCase extends BaseTestCase
     private function resetStaticCaches()
     {
         $this->resetStaticProperty(Settings::class, 'stored');
-        $this->resetStaticProperty(ActivityService::class, 'buffer');
         $this->resetStaticProperty(ActivityService::class, 'channel');
     }
 
