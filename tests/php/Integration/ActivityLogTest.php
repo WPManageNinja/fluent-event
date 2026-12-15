@@ -277,6 +277,18 @@ class ActivityLogTest extends IntegrationTestCase
         $this->assertSame([], $this->rest('GET', 'activities', ['from' => wp_date('Y-m-d', strtotime('+1 day'))])['data']['activities']);
     }
 
+    public function test_a_search_with_a_less_than_sign_finds_plain_and_escaped_titles()
+    {
+        // Event and venue titles keep a literal "<"; calendar and guest names are saved sanitized, as "&lt;".
+        ActivityService::record('calendar', 999001, 'updated', ['title' => 'Seats < 10 & up']);
+        ActivityService::record('calendar', 999001, 'updated', ['title' => sanitize_text_field('Seats < 10 & up')]);
+
+        $response = $this->rest('GET', 'activities', ['search' => 'Seats < 10', 'object_type' => 'calendar', 'object_id' => 999001]);
+
+        $this->assertSame(200, $response['status'], wp_json_encode($response['data']));
+        $this->assertCount(2, $response['data']['activities']);
+    }
+
     public function test_a_request_cannot_choose_the_channel_of_an_admin_edit()
     {
         $event = $this->createEvent();

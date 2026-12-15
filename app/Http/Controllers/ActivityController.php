@@ -21,7 +21,8 @@ class ActivityController extends Controller
             'channel'        => $request->getSafe('channel', 'sanitize_key', ''),
             'from'           => $request->getSafe('from', 'sanitize_text_field', ''),
             'to'             => $request->getSafe('to', 'sanitize_text_field', ''),
-            'search'         => trim($request->getSafe('search', 'sanitize_text_field', '')),
+            // Not sanitize_text_field: it turns "<" into "&lt;". The value only reaches a prepared LIKE.
+            'search'         => trim(wp_strip_all_tags((string) $request->get('search', ''))),
             'sort'           => $request->getSafe('sort', 'sanitize_key', 'desc') ?: 'desc',
             'cursor'         => $request->getSafe('cursor', 'absint', 0),
         ];
@@ -87,10 +88,15 @@ class ActivityController extends Controller
 
         if ($filters['search'] !== '') {
             global $wpdb;
-            $like = '%' . $wpdb->esc_like($filters['search']) . '%';
+            // Event and venue titles keep a literal "<"; calendar and guest names are stored sanitized ("&lt;").
+            $likes = array_map(function ($term) use ($wpdb) {
+                return '%' . $wpdb->esc_like($term) . '%';
+            }, array_unique([$filters['search'], sanitize_text_field($filters['search'])]));
 
-            $query->where(function ($query) use ($like) {
-                $query->where('title', 'LIKE', $like)->orWhere('actor_name', 'LIKE', $like);
+            $query->where(function ($query) use ($likes) {
+                foreach ($likes as $like) {
+                    $query->orWhere('title', 'LIKE', $like)->orWhere('actor_name', 'LIKE', $like);
+                }
             });
         }
 
