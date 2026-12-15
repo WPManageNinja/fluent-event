@@ -271,10 +271,10 @@ class ActivityHandler
         ]);
     }
 
-    // A guest answering for themselves, on the public page or in the community portal.
+    // A guest answering for themselves, on the public page or in the community portal (fcom).
     protected function bySelf()
     {
-        return in_array(ActivityService::channel(), ['public', 'portal', 'fcom'], true);
+        return in_array(ActivityService::channel(), ['public', 'fcom'], true);
     }
 
     protected function selfAction($guest, $previousStatus)
