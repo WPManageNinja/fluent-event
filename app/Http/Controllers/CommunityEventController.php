@@ -144,7 +144,7 @@ class CommunityEventController extends Controller
 
         // An open event's form lets the member change their name; their email is the account's.
         $name = $entryType === 'open' ? $request->getSafe('name', 'sanitize_text_field') : '';
-        $this->validate(['name' => $name], ['name' => 'nullable|string|max:191'], GuestRequest::messages());
+        $this->validate(['name' => $name], ['name' => 'nullable|string|max:255'], GuestRequest::messages());
 
         $registered = RegistrationService::registerMember($event, wp_get_current_user(), $status, $name, [
             'source'    => 'fluent_community',
