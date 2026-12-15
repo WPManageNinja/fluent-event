@@ -287,6 +287,13 @@ class ActivityLogTest extends IntegrationTestCase
 
         $this->assertSame(200, $response['status'], wp_json_encode($response['data']));
         $this->assertCount(2, $response['data']['activities']);
+
+        // Tag-shaped text is searched as typed, not stripped to nothing.
+        ActivityService::record('calendar', 999002, 'updated', ['title' => '<3> Party']);
+        ActivityService::record('calendar', 999002, 'updated', ['title' => 'Party time']);
+
+        $tagged = $this->rest('GET', 'activities', ['search' => '<3>', 'object_type' => 'calendar', 'object_id' => 999002]);
+        $this->assertSame(['<3> Party'], array_column($tagged['data']['activities'], 'title'));
     }
 
     public function test_a_request_cannot_choose_the_channel_of_an_admin_edit()

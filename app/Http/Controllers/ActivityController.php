@@ -21,8 +21,8 @@ class ActivityController extends Controller
             'channel'        => $request->getSafe('channel', 'sanitize_key', ''),
             'from'           => $request->getSafe('from', 'sanitize_text_field', ''),
             'to'             => $request->getSafe('to', 'sanitize_text_field', ''),
-            // Not sanitize_text_field: it turns "<" into "&lt;". The value only reaches a prepared LIKE.
-            'search'         => trim(wp_strip_all_tags((string) $request->get('search', ''))),
+            // As typed: sanitizing would turn "<" into "&lt;" or strip "<3>". The value only reaches a prepared LIKE.
+            'search'         => trim((string) $request->get('search', '')),
             'sort'           => $request->getSafe('sort', 'sanitize_key', 'desc') ?: 'desc',
             'cursor'         => $request->getSafe('cursor', 'absint', 0),
         ];
@@ -91,7 +91,7 @@ class ActivityController extends Controller
             // Event and venue titles keep a literal "<"; calendar and guest names are stored sanitized ("&lt;").
             $likes = array_map(function ($term) use ($wpdb) {
                 return '%' . $wpdb->esc_like($term) . '%';
-            }, array_unique([$filters['search'], sanitize_text_field($filters['search'])]));
+            }, array_unique(array_filter([$filters['search'], sanitize_text_field($filters['search'])], 'strlen')));
 
             $query->where(function ($query) use ($likes) {
                 foreach ($likes as $like) {
