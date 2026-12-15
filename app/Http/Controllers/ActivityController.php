@@ -91,7 +91,7 @@ class ActivityController extends Controller
             // Event and venue titles keep a literal "<"; calendar and guest names are stored sanitized ("&lt;").
             $likes = array_map(function ($term) use ($wpdb) {
                 return '%' . $wpdb->esc_like($term) . '%';
-            }, array_unique(array_filter([$filters['search'], sanitize_text_field($filters['search'])], 'strlen')));
+            }, array_unique(array_filter([$filters['search'], esc_html($filters['search'])], 'strlen')));
 
             $query->where(function ($query) use ($likes) {
                 foreach ($likes as $like) {

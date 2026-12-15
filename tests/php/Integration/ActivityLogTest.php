@@ -294,6 +294,9 @@ class ActivityLogTest extends IntegrationTestCase
 
         $tagged = $this->rest('GET', 'activities', ['search' => '<3>', 'object_type' => 'calendar', 'object_id' => 999002]);
         $this->assertSame(['<3> Party'], array_column($tagged['data']['activities'], 'title'));
+
+        $phrase = $this->rest('GET', 'activities', ['search' => '<3> Party', 'object_type' => 'calendar', 'object_id' => 999002]);
+        $this->assertSame(['<3> Party'], array_column($phrase['data']['activities'], 'title'));
     }
 
     public function test_a_request_cannot_choose_the_channel_of_an_admin_edit()
