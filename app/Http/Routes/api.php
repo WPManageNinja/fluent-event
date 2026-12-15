@@ -2,6 +2,7 @@
 
 /** @var \FluentEvent\Framework\Http\Router $router */
 
+use FluentEvent\App\Http\Controllers\ActivityController;
 use FluentEvent\App\Http\Controllers\EventController;
 use FluentEvent\App\Http\Controllers\GuestController;
 use FluentEvent\App\Http\Controllers\UserController;
@@ -14,6 +15,11 @@ use FluentEvent\App\Http\Controllers\PortalEventController;
 
 $router->withDefaultPolicy()->group(function ($router) {
     $router->get('/dashboard', 'DashboardController@get');
+});
+
+$router->prefix('activities')->withDefaultPolicy()->group(function ($router) {
+    $router->get('/', [ActivityController::class, 'getActivities']);
+    $router->get('/{id}', [ActivityController::class, 'getActivity'])->int('id');
 });
 
 $router->prefix('users')->withDefaultPolicy()->group(function ($router) {

@@ -14,6 +14,7 @@ class AdminAccessTest extends IntegrationTestCase
     {
         return [
             'dashboard'      => ['GET', 'dashboard'],
+            'activity'       => ['GET', 'activities'],
             'reports'        => ['GET', 'reports'],
             'user search'    => ['GET', 'users'],
             'settings'       => ['GET', 'settings/general'],

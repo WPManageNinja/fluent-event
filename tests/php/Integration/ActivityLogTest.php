@@ -243,6 +243,67 @@ class ActivityLogTest extends IntegrationTestCase
         $this->assertSame(['event/deleted'], $this->actions($this->logged()));
     }
 
+    public function test_the_activity_api_filters_an_event_with_its_guests_and_pages_by_cursor()
+    {
+        $event = $this->createEvent();
+        $other = $this->createEvent();
+        $guest = $this->createGuest($event, ['name' => 'Ada']);
+
+        foreach ([['event', $event->id, null], ['guest', $guest->id, $event->id], ['event', $other->id, null], ['event', $event->id, null]] as $i => [$type, $id, $source]) {
+            ActivityService::record($type, $id, 'updated', ['source_id' => $source, 'title' => 'Row ' . $i]);
+        }
+
+        $response = $this->rest('GET', 'activities', [
+            'object_type' => 'event', 'object_id' => $event->id, 'include_guests' => 1, 'per_page' => 2,
+        ]);
+        $this->assertSame(200, $response['status'], wp_json_encode($response['data']));
+        $this->assertSame(['Row 3', 'Row 1'], array_column($response['data']['activities'], 'title'));
+        $this->assertNotNull($response['data']['next_cursor']);
+
+        $next = $this->rest('GET', 'activities', [
+            'object_type' => 'event', 'object_id' => $event->id, 'include_guests' => 1, 'per_page' => 2,
+            'cursor' => $response['data']['next_cursor'],
+        ]);
+        $this->assertSame('Row 0', $next['data']['activities'][0]['title']);
+
+        $without = $this->rest('GET', 'activities', ['object_type' => 'event', 'object_id' => $event->id]);
+        $this->assertSame(['Row 3', 'Row 0'], array_column($without['data']['activities'], 'title'));
+
+        $searched = $this->rest('GET', 'activities', ['search' => 'Row 2', 'object_type' => 'event', 'object_id' => $other->id]);
+        $this->assertSame(['Row 2'], array_column($searched['data']['activities'], 'title'));
+
+        $this->assertSame(422, $this->rest('GET', 'activities', ['channel' => 'email'])['status']);
+        $this->assertSame(200, $this->rest('GET', 'activities', ['from' => '14/12/2026'])['status']);
+        $this->assertSame([], $this->rest('GET', 'activities', ['from' => wp_date('Y-m-d', strtotime('+1 day'))])['data']['activities']);
+    }
+
+    public function test_a_search_finds_names_however_their_source_escaped_them()
+    {
+        // Every form a source may hand over: raw (event, venue), sanitize_text_field (calendar, guest), fully escaped.
+        $names = ['Seats < 10 & up', 'Tom & Jerry < 3', "Bob's < 5 \"x\""];
+        foreach ($names as $i => $name) {
+            foreach ([$name, sanitize_text_field($name), esc_html($name)] as $stored) {
+                ActivityService::record('calendar', 999001 + $i, 'updated', ['title' => $stored, 'actor_name' => $stored]);
+            }
+        }
+
+        foreach ($names as $i => $name) {
+            $response = $this->rest('GET', 'activities', ['search' => $name, 'object_type' => 'calendar', 'object_id' => 999001 + $i]);
+
+            $this->assertSame(200, $response['status'], wp_json_encode($response['data']));
+            $this->assertSame([$name, $name, $name], array_column($response['data']['activities'], 'title'), $name);
+        }
+
+        // Tag-shaped text is searched as typed: never stripped to nothing, never narrowed to its last word.
+        ActivityService::record('calendar', 999009, 'updated', ['title' => '<3> Party']);
+        ActivityService::record('calendar', 999009, 'updated', ['title' => 'Party time']);
+
+        foreach (['<3>', '<3> Party'] as $search) {
+            $tagged = $this->rest('GET', 'activities', ['search' => $search, 'object_type' => 'calendar', 'object_id' => 999009]);
+            $this->assertSame(['<3> Party'], array_column($tagged['data']['activities'], 'title'), $search);
+        }
+    }
+
     public function test_a_request_cannot_choose_the_channel_of_an_admin_edit()
     {
         $event = $this->createEvent();

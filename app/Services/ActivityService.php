@@ -156,6 +156,7 @@ class ActivityService
             return null;
         }
 
-        return mb_substr((string) $value, 0, self::MAX_VALUE_LENGTH);
+        // Sources store names escaped in different ways ("&lt;" or a raw "<"); one plain form keeps search and display exact.
+        return mb_substr(wp_specialchars_decode((string) $value, ENT_QUOTES), 0, self::MAX_VALUE_LENGTH);
     }
 }
