@@ -56,7 +56,7 @@ class ActivityService
             'object_id'   => $objectId ? (int) $objectId : null,
             'action'      => $objectType . '/' . $verb,
             'actor_id'    => $user->ID ? (int) $user->ID : null,
-            'actor_name'  => self::clip($actorName ?: Activity::SYSTEM_ACTOR),
+            'actor_name'  => self::clip($actorName) ?? Activity::SYSTEM_ACTOR,
             'source_id'   => Arr::get($data, 'source_id') ? (int) $data['source_id'] : null,
             'channel'     => self::channel(),
             'title'       => self::clip(Arr::get($data, 'title')),

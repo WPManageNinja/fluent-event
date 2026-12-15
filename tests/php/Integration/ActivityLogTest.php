@@ -166,6 +166,20 @@ class ActivityLogTest extends IntegrationTestCase
         $this->assertSame($name, $row->title);
     }
 
+    public function test_a_visitor_named_zero_is_logged_by_that_name()
+    {
+        $this->createPublicPages();
+        $this->actAs(0);
+        $event = $this->createEvent([], ['entry_type' => 'open']);
+
+        $response = $this->rest('POST', "portal/events/{$event->id}/register-guest", [
+            'name' => '0', 'email' => 'zero@example.test', 'nonce' => wp_create_nonce('fevent_portal_register_' . $event->id),
+        ]);
+        $this->assertSame(200, $response['status'], wp_json_encode($response['data']));
+
+        $this->assertSame('0', $this->logged()[0]->actor_name);
+    }
+
     public function test_a_returning_visitor_is_saved_and_logged_under_the_name_they_give()
     {
         $this->createPublicPages();
