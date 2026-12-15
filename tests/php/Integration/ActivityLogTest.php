@@ -165,6 +165,17 @@ class ActivityLogTest extends IntegrationTestCase
         $this->assertSame('admin', $rows[1]->channel);
     }
 
+    public function test_a_guest_renamed_to_a_long_valid_name_logs_the_name()
+    {
+        $event = $this->createEvent();
+        $guest = $this->createGuest($event, ['name' => 'Ada']);
+        $name = str_repeat('a', 255);
+
+        $this->assertSame(200, $this->rest('PATCH', "events/{$event->id}/guests/{$guest->id}", ['name' => $name])['status']);
+
+        $this->assertSame(['name' => $name], $this->logged()[0]->after_data);
+    }
+
     public function test_a_deleted_event_logs_itself_not_each_guest()
     {
         $event = $this->createEvent();
@@ -193,7 +204,7 @@ class ActivityLogTest extends IntegrationTestCase
 
     public function test_a_created_and_deleted_event_flags_a_long_description()
     {
-        $event = $this->createEvent([], ['description_md' => str_repeat('A long description. ', 12)]);
+        $event = $this->createEvent([], ['description_md' => str_repeat('A long description. ', 20)]);
 
         do_action('fluent_event/event/created', $event);
         $this->assertSame(200, $this->rest('DELETE', "events/{$event->id}")['status']);
