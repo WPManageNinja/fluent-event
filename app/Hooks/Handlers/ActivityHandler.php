@@ -147,15 +147,19 @@ class ActivityHandler
 
     public function venueCreated($venue)
     {
+        $snapshot = ActivityService::venueSnapshot($venue);
+
         ActivityService::record('venue', $venue->term_id, 'created', [
-            'title' => $venue->name,
-            'after' => ActivityService::venueSnapshot($venue),
+            'title' => $snapshot['name'],
+            'after' => $snapshot,
         ]);
     }
 
     public function venueUpdated($venue, $before = null)
     {
-        $this->recordUpdate('venue', $venue->term_id, $venue->name, $before, ActivityService::venueSnapshot($venue));
+        $snapshot = ActivityService::venueSnapshot($venue);
+
+        $this->recordUpdate('venue', $venue->term_id, $snapshot['name'], $before, $snapshot);
     }
 
     public function venueDeleting($venue)
@@ -165,9 +169,11 @@ class ActivityHandler
 
     public function venueDeleted($venue)
     {
+        $snapshot = $this->pull('venue', $venue->term_id);
+
         ActivityService::record('venue', $venue->term_id, 'deleted', [
-            'title'  => $venue->name,
-            'before' => $this->pull('venue', $venue->term_id),
+            'title'  => $snapshot ? $snapshot['name'] : $venue->name,
+            'before' => $snapshot,
         ]);
     }
 

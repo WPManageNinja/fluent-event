@@ -75,6 +75,11 @@ class SpaceHandler
 
         foreach ($events as $event) {
             $before[$event->id] = ActivityService::eventSnapshot($event);
+
+            // As in FeedHandler::parkEvent(): the link is not in the snapshot, so a draft's unlink would log nothing.
+            if ($feedId = CommunityEvents::feedIdOf($event)) {
+                $before[$event->id]['community_post_id'] = $feedId;
+            }
         }
 
         DB::transaction(function () use ($calendar, $events) {
