@@ -15,7 +15,7 @@ use FluentEvent\Framework\Support\DateTime;
 class ActivityService
 {
     // A longer value is logged as `true` ("changed"), not copied: descriptions, email footers.
-    // 255 = the longest a guest name may be, so a valid name is always kept.
+    // 255 = the longest a guest name may be, so a valid name is always kept; actor_name and title fit it too.
     const MAX_VALUE_LENGTH = 255;
 
     protected static $channel = null;
@@ -156,6 +156,6 @@ class ActivityService
             return null;
         }
 
-        return mb_substr((string) $value, 0, 191);
+        return mb_substr((string) $value, 0, 255);
     }
 }

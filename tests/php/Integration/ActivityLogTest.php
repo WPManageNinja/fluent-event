@@ -149,6 +149,23 @@ class ActivityLogTest extends IntegrationTestCase
         $this->assertSame(['status' => 'not_going'], $rows[1]->before_data);
     }
 
+    public function test_a_visitor_with_a_long_valid_name_is_logged_in_full()
+    {
+        $this->createPublicPages();
+        $this->actAs(0);
+        $event = $this->createEvent([], ['entry_type' => 'open']);
+        $name = str_repeat('b', 255);
+
+        $response = $this->rest('POST', "portal/events/{$event->id}/register-guest", [
+            'name' => $name, 'email' => 'long@example.test', 'nonce' => wp_create_nonce('fevent_portal_register_' . $event->id),
+        ]);
+        $this->assertSame(200, $response['status'], wp_json_encode($response['data']));
+
+        $row = $this->logged()[0];
+        $this->assertSame($name, $row->actor_name);
+        $this->assertSame($name, $row->title);
+    }
+
     public function test_an_admin_status_change_and_edit_are_told_apart()
     {
         $event = $this->createEvent();
