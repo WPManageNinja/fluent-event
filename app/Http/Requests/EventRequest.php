@@ -236,20 +236,20 @@ class EventRequest extends BaseRequest
             $formatted['description'] = Utility::mdToHtml($data['description_md']);
         }
 
-        $venueId = self::hasVenue($data) ? Arr::get($data, 'venue_id') : null;
-        $venue = $venueId ? VenueService::find($venueId) : null;
+        // Kept even if the venue is gone by now: VenueService::linkEvent() refuses it under the venue lock.
+        $venueId = self::hasVenue($data) ? (int) Arr::get($data, 'venue_id') : 0;
 
         $formatted['meta'] = array_merge(
             Event::defaultMeta(),
             (array) $existingMeta,
-            self::meta($data, $venue)
+            self::meta($data, $venueId)
         );
-        $formatted['venue_id'] = $venue ? $venue->term_id : null;
+        $formatted['venue_id'] = $venueId ?: null;
 
         return $formatted;
     }
 
-    protected static function meta($data, $venue = null)
+    protected static function meta($data, $venueId = 0)
     {
         $meta = Arr::only($data, self::META_KEYS);
 
@@ -263,7 +263,7 @@ class EventRequest extends BaseRequest
         }
 
         // A linked event keeps only the reference; its place is read from the venue.
-        if ($venue) {
+        if ($venueId) {
             foreach (['venue', 'address', 'city', 'zip_code', 'country', 'map_url'] as $key) {
                 $meta[$key] = '';
             }

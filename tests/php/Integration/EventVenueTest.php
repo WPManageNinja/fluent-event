@@ -258,6 +258,29 @@ class EventVenueTest extends IntegrationTestCase
         $this->assertSame('Old Hall', $this->location($event)['venue']);
     }
 
+    public function test_a_venue_deleted_right_after_validation_fails_the_save_and_keeps_the_old_details()
+    {
+        $event = $this->createEvent([], ['venue' => 'Old Hall', 'address' => '1 Old Road']);
+        $venueId = (int) $this->venue['id'];
+        $deleted = false;
+        // Validation reads the venue first; deleting it during that read leaves it gone for the rest of the save.
+        $deleteOnRead = function ($term) use ($venueId, &$deleted) {
+            if (!$deleted && $term instanceof \WP_Term && (int) $term->term_id === $venueId) {
+                $deleted = true;
+                wp_delete_term($venueId, 'fevent_venue');
+            }
+            return $term;
+        };
+        add_filter('get_term', $deleteOnRead);
+
+        $response = $this->pick($event);
+
+        remove_filter('get_term', $deleteOnRead);
+        $this->assertTrue($deleted);
+        $this->assertSame(422, $response['status'], wp_json_encode($response['data']));
+        $this->assertSame('Old Hall', $this->location($event)['venue']);
+    }
+
     public function test_an_old_event_sent_back_untouched_as_new_venue_keeps_its_details()
     {
         $event = $this->createEvent([], ['venue' => 'Old Hall', 'address' => '']);
