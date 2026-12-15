@@ -3,6 +3,7 @@
 namespace FluentEvent\Tests\Integration;
 
 use FluentEvent\App\Models\Activity;
+use FluentEvent\App\Models\Guest;
 use FluentEvent\App\Models\Meta;
 use FluentEvent\App\Services\ActivityService;
 use FluentEvent\App\Services\Settings;
@@ -112,6 +113,136 @@ class ActivityLogTest extends IntegrationTestCase
         $this->assertTrue($rows[0]->after_data['email_footer']);
     }
 
+    private function actions(array $rows)
+    {
+        return array_map(function ($row) {
+            return $row->action;
+        }, $rows);
+    }
+
+    public function test_a_visitor_registering_and_coming_back_is_logged_by_their_own_name()
+    {
+        $this->createPublicPages();
+        $this->actAs(0);
+        $event = $this->createEvent([], ['entry_type' => 'open']);
+        $nonce = wp_create_nonce('fevent_portal_register_' . $event->id);
+
+        $response = $this->rest('POST', "portal/events/{$event->id}/register-guest", [
+            'name' => 'Walk-in Visitor', 'email' => 'visitor@example.test', 'nonce' => $nonce,
+        ]);
+        $this->assertSame(200, $response['status'], wp_json_encode($response['data']));
+
+        $guest = Guest::query()->where('event_id', $event->id)->first();
+        $guest->fill(['status' => 'not_going'])->save();
+
+        $this->rest('POST', "portal/events/{$event->id}/register-guest", [
+            'name' => 'Walk-in Visitor', 'email' => 'visitor@example.test', 'nonce' => $nonce,
+        ]);
+
+        $rows = $this->logged();
+        $this->assertSame(['guest/registered', 'guest/rejoined'], $this->actions($rows));
+        $this->assertSame((int) $guest->id, $rows[0]->object_id);
+        $this->assertSame((int) $event->id, $rows[0]->source_id);
+        $this->assertNull($rows[0]->actor_id);
+        $this->assertSame('Walk-in Visitor', $rows[0]->actor_name);
+        $this->assertSame('public', $rows[0]->channel);
+        $this->assertSame(['status' => 'not_going'], $rows[1]->before_data);
+    }
+
+    public function test_a_visitor_with_a_long_valid_name_is_logged_in_full()
+    {
+        $this->createPublicPages();
+        $this->actAs(0);
+        $event = $this->createEvent([], ['entry_type' => 'open']);
+        $name = str_repeat('b', 255);
+
+        $response = $this->rest('POST', "portal/events/{$event->id}/register-guest", [
+            'name' => $name, 'email' => 'long@example.test', 'nonce' => wp_create_nonce('fevent_portal_register_' . $event->id),
+        ]);
+        $this->assertSame(200, $response['status'], wp_json_encode($response['data']));
+
+        $row = $this->logged()[0];
+        $this->assertSame($name, $row->actor_name);
+        $this->assertSame($name, $row->title);
+    }
+
+    public function test_a_visitor_named_zero_is_logged_by_that_name()
+    {
+        $this->createPublicPages();
+        $this->actAs(0);
+        $event = $this->createEvent([], ['entry_type' => 'open']);
+
+        $response = $this->rest('POST', "portal/events/{$event->id}/register-guest", [
+            'name' => '0', 'email' => 'zero@example.test', 'nonce' => wp_create_nonce('fevent_portal_register_' . $event->id),
+        ]);
+        $this->assertSame(200, $response['status'], wp_json_encode($response['data']));
+
+        $this->assertSame('0', $this->logged()[0]->actor_name);
+    }
+
+    public function test_a_returning_visitor_is_saved_and_logged_under_the_name_they_give()
+    {
+        $this->createPublicPages();
+        $this->actAs(0);
+        $event = $this->createEvent([], ['entry_type' => 'open']);
+        $nonce = wp_create_nonce('fevent_portal_register_' . $event->id);
+
+        $this->rest('POST', "portal/events/{$event->id}/register-guest", [
+            'name' => 'Walk-in Visitor', 'email' => 'visitor@example.test', 'nonce' => $nonce,
+        ]);
+        $guest = Guest::query()->where('event_id', $event->id)->first();
+        $guest->fill(['status' => 'not_going'])->save();
+
+        $response = $this->rest('POST', "portal/events/{$event->id}/register-guest", [
+            'name' => 'Renamed Visitor', 'email' => 'visitor@example.test', 'nonce' => $nonce,
+        ]);
+        $this->assertSame(200, $response['status'], wp_json_encode($response['data']));
+
+        $this->assertSame('Renamed Visitor', Guest::query()->find($guest->id)->name);
+        $rows = $this->logged();
+        $this->assertSame('guest/rejoined', $rows[1]->action);
+        $this->assertSame('Renamed Visitor', $rows[1]->actor_name);
+    }
+
+    public function test_an_admin_status_change_and_edit_are_told_apart()
+    {
+        $event = $this->createEvent();
+        $guest = $this->createGuest($event, ['name' => 'Ada']);
+
+        $this->assertSame(200, $this->rest('PATCH', "events/{$event->id}/guests/{$guest->id}", ['status' => 'cancelled'])['status']);
+        $this->assertSame(200, $this->rest('PATCH', "events/{$event->id}/guests/{$guest->id}", ['name' => 'Ada L'])['status']);
+
+        $rows = $this->logged();
+        $this->assertSame(['guest/status_changed', 'guest/updated'], $this->actions($rows));
+        $this->assertSame(['status' => 'cancelled'], $rows[0]->after_data);
+        $this->assertSame(['name' => 'Ada L'], $rows[1]->after_data);
+        $this->assertSame($this->adminId, $rows[1]->actor_id);
+        $this->assertSame('admin', $rows[1]->channel);
+    }
+
+    public function test_a_guest_renamed_to_a_long_valid_name_logs_the_name()
+    {
+        $event = $this->createEvent();
+        $guest = $this->createGuest($event, ['name' => 'Ada']);
+        $name = str_repeat('a', 255);
+
+        $this->assertSame(200, $this->rest('PATCH', "events/{$event->id}/guests/{$guest->id}", ['name' => $name])['status']);
+        $this->assertSame(422, $this->rest('PATCH', "events/{$event->id}/guests/{$guest->id}", ['name' => $name . 'a'])['status']);
+
+        $this->assertSame(['name' => $name], $this->logged()[0]->after_data);
+    }
+
+    public function test_a_deleted_event_logs_itself_not_each_guest()
+    {
+        $event = $this->createEvent();
+        $this->createGuest($event);
+        $this->createGuest($event);
+
+        $this->assertSame(200, $this->rest('DELETE', "events/{$event->id}")['status']);
+
+        $this->assertSame(['event/deleted'], $this->actions($this->logged()));
+    }
+
     public function test_a_request_cannot_choose_the_channel_of_an_admin_edit()
     {
         $event = $this->createEvent();
@@ -129,7 +260,7 @@ class ActivityLogTest extends IntegrationTestCase
 
     public function test_a_created_and_deleted_event_flags_a_long_description()
     {
-        $event = $this->createEvent([], ['description_md' => str_repeat('A long description. ', 12)]);
+        $event = $this->createEvent([], ['description_md' => str_repeat('A long description. ', 20)]);
 
         do_action('fluent_event/event/created', $event);
         $this->assertSame(200, $this->rest('DELETE', "events/{$event->id}")['status']);

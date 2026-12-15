@@ -4,8 +4,10 @@ namespace FluentEvent\App\Http\Controllers;
 
 use FluentEvent\App\Models\Event;
 use FluentEvent\App\Models\Guest;
+use FluentEvent\App\Services\ActivityService;
 use FluentEvent\App\Services\EventReminderService;
 use FluentEvent\App\Http\Requests\GuestRequest;
+use FluentEvent\Facade\DB;
 use FluentEvent\Framework\Support\Arr;
 use FluentEvent\Framework\Http\Request\Request;
 
@@ -81,6 +83,7 @@ class GuestController extends Controller
         );
 
         $previousStatus = $guest->status;
+        $before = ActivityService::guestSnapshot($guest);
 
         // Partial: a field left out of the request keeps its value; an explicit null still clears user_id.
         $fields = Arr::only($data, ['name', 'email', 'user_id', 'status']);
@@ -99,7 +102,7 @@ class GuestController extends Controller
         $guest->fill($fields)->save();
         $status = $guest->status;
 
-        do_action('fluent_event/guest/updated', $guest, $previousStatus);
+        do_action('fluent_event/guest/updated', $guest, $previousStatus, $before);
 
         if ($status !== $previousStatus && $request->getSafe('send_email', 'rest_sanitize_boolean')) {
             $this->queueStatusEmail($guest);
@@ -143,9 +146,18 @@ class GuestController extends Controller
         $data = GuestRequest::sanitize($request->all());
         $this->validate($data, GuestRequest::bulkRules($data), GuestRequest::messages());
 
+        // Row locks: another admin's change waits, so the statuses read here are the ones this update replaces.
+        return DB::transaction(function () use ($request, $event, $data) {
+            return $this->applyBulkAction($request, $event, $data);
+        });
+    }
+
+    protected function applyBulkAction(Request $request, $event, array $data)
+    {
         $guests = Guest::query()
             ->where('event_id', $event->id)
             ->whereIn('id', $data['guest_ids'])
+            ->lockForUpdate()
             ->get();
 
         // No email on delete: a queued job can't load a deleted row, and sending inline would loop wp_mail on the request.

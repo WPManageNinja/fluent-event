@@ -5,6 +5,7 @@ namespace FluentEvent\App\Services;
 use FluentEvent\App\Models\Activity;
 use FluentEvent\App\Models\Calendar;
 use FluentEvent\App\Models\Event;
+use FluentEvent\App\Models\Guest;
 use FluentEvent\Framework\Support\Arr;
 use FluentEvent\Framework\Support\DateTime;
 
@@ -14,7 +15,8 @@ use FluentEvent\Framework\Support\DateTime;
 class ActivityService
 {
     // A longer value is logged as `true` ("changed"), not copied: descriptions, email footers.
-    const MAX_VALUE_LENGTH = 191;
+    // 255 = the longest a guest name may be (GuestRequest) and the actor_name/title column size.
+    const MAX_VALUE_LENGTH = 255;
 
     protected static $channel = null;
 
@@ -54,7 +56,7 @@ class ActivityService
             'object_id'   => $objectId ? (int) $objectId : null,
             'action'      => $objectType . '/' . $verb,
             'actor_id'    => $user->ID ? (int) $user->ID : null,
-            'actor_name'  => self::clip($actorName ?: Activity::SYSTEM_ACTOR),
+            'actor_name'  => self::clip($actorName) ?? Activity::SYSTEM_ACTOR,
             'source_id'   => Arr::get($data, 'source_id') ? (int) $data['source_id'] : null,
             'channel'     => self::channel(),
             'title'       => self::clip(Arr::get($data, 'title')),
@@ -124,6 +126,16 @@ class ActivityService
         );
     }
 
+    public static function guestSnapshot(Guest $guest)
+    {
+        return [
+            'name'    => $guest->name,
+            'email'   => $guest->email,
+            'user_id' => $guest->user_id ? (int) $guest->user_id : null,
+            'status'  => $guest->status,
+        ];
+    }
+
     public static function venueSnapshot(\WP_Term $venue)
     {
         return Arr::except(VenueService::format($venue), ['id', 'full_address']);
@@ -144,6 +156,6 @@ class ActivityService
             return null;
         }
 
-        return mb_substr((string) $value, 0, 191);
+        return mb_substr((string) $value, 0, self::MAX_VALUE_LENGTH);
     }
 }

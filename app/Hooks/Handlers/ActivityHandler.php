@@ -35,6 +35,12 @@ class ActivityHandler
         add_action('fluent_event/venue/before_deleted', [$this, 'venueDeleting'], 1);
         add_action('fluent_event/venue/deleted', [$this, 'venueDeleted']);
 
+        add_action('fluent_event/guest/created', [$this, 'guestCreated']);
+        add_action('fluent_event/guest/updated', [$this, 'guestUpdated'], 10, 3);
+        add_action('fluent_event/guest/deleted', [$this, 'guestDeleted']);
+        add_action('fluent_event/guest/bulk_updated', [$this, 'guestsBulkUpdated'], 10, 3);
+        add_action('fluent_event/guest/bulk_deleted', [$this, 'guestsBulkDeleted'], 10, 2);
+
         add_action('fluent_event/settings/general_updated', [$this, 'generalSettingsUpdated'], 10, 2);
         add_action('fluent_event/settings/email_updated', [$this, 'emailSettingsUpdated'], 10, 2);
         add_action('fluent_event/settings/email_notifications_updated', [$this, 'emailNotificationsUpdated'], 10, 2);
@@ -177,6 +183,65 @@ class ActivityHandler
         ]);
     }
 
+    public function guestCreated($guest)
+    {
+        $snapshot = ActivityService::guestSnapshot($guest);
+
+        $this->recordGuest($guest, in_array(ActivityService::channel(), ['public', 'fcom'], true) ? $this->selfAction($guest, null) : 'created', [
+            'after' => $snapshot,
+        ]);
+    }
+
+    public function guestUpdated($guest, $previousStatus = null, $before = null)
+    {
+        if (in_array(ActivityService::channel(), ['public', 'fcom'], true)) {
+            $this->recordGuest($guest, $this->selfAction($guest, $previousStatus), [
+                'before' => ['status' => $previousStatus],
+                'after'  => ['status' => $guest->status],
+            ]);
+
+            return;
+        }
+
+        list($old, $new) = ActivityService::diff((array) $before, ActivityService::guestSnapshot($guest));
+
+        if (!$new) {
+            return;
+        }
+
+        $this->recordGuest($guest, array_keys($new) === ['status'] ? 'status_changed' : 'updated', [
+            'before' => $old,
+            'after'  => $new,
+        ]);
+    }
+
+    public function guestDeleted($guest)
+    {
+        $this->recordGuest($guest, 'deleted', ['before' => ActivityService::guestSnapshot($guest)]);
+    }
+
+    public function guestsBulkUpdated($event, $guests, $previousStatuses)
+    {
+        foreach ($guests as $guest) {
+            $this->recordGuest($guest, 'bulk_updated', [
+                'before' => ['status' => $previousStatuses[$guest->id] ?? null],
+                'after'  => ['status' => $guest->status],
+            ]);
+        }
+    }
+
+    public function guestsBulkDeleted($event, $guests)
+    {
+        // The event's own deleted row covers the guests it takes with it.
+        if (doing_action('fluent_event/event/before_deleted')) {
+            return;
+        }
+
+        foreach ($guests as $guest) {
+            $this->recordGuest($guest, 'bulk_deleted', ['before' => ActivityService::guestSnapshot($guest)]);
+        }
+    }
+
     public function generalSettingsUpdated($settings, $before = [])
     {
         $this->settingsUpdated('general', $settings, $before);
@@ -204,6 +269,36 @@ class ActivityHandler
             'before' => $old,
             'after'  => $new,
         ]);
+    }
+
+    protected function selfAction($guest, $previousStatus)
+    {
+        if ($guest->status === 'waitlisted') {
+            return 'waitlisted';
+        }
+
+        if ($guest->status === 'not_going') {
+            return 'left';
+        }
+
+        if ($previousStatus === 'not_going') {
+            return 'rejoined';
+        }
+
+        $event = Event::query()->find($guest->event_id);
+        $entryType = $event ? ((array) $event->meta)['entry_type'] ?? '' : '';
+
+        return $entryType === 'rsvp' ? 'rsvp_going' : 'registered';
+    }
+
+    protected function recordGuest($guest, $verb, array $data)
+    {
+        ActivityService::record('guest', $guest->id, $verb, array_merge([
+            'source_id'  => $guest->event_id,
+            'title'      => $guest->name,
+            // A visitor has no account; the row names them by the name they gave.
+            'actor_name' => $guest->name,
+        ], $data));
     }
 
     protected function recordUpdate($type, $id, $title, $before, array $after)
