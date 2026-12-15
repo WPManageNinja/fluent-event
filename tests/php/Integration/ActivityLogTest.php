@@ -110,19 +110,19 @@ class ActivityLogTest extends IntegrationTestCase
         $this->assertTrue($rows[0]->after_data['email_footer']);
     }
 
-    public function test_an_edit_from_the_fcom_portal_is_logged_as_fcom()
+    public function test_a_request_cannot_choose_the_channel_of_an_admin_edit()
     {
         $event = $this->createEvent();
 
         $response = $this->rest('PATCH', "events/{$event->id}", $this->eventPayload($event, [
-            'title'   => 'Edited in the portal',
+            'title'   => 'Edited through the API',
             'channel' => 'fcom',
         ]));
         $this->assertSame(200, $response['status'], wp_json_encode($response['data']));
 
         $rows = $this->logged();
         $this->assertSame('event/updated', $rows[0]->action);
-        $this->assertSame('fcom', $rows[0]->channel);
+        $this->assertSame('admin', $rows[0]->channel);
     }
 
     public function test_a_created_and_deleted_event_flags_a_long_description()
