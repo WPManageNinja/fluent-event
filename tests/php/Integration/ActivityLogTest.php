@@ -166,6 +166,30 @@ class ActivityLogTest extends IntegrationTestCase
         $this->assertSame($name, $row->title);
     }
 
+    public function test_a_returning_visitor_is_saved_and_logged_under_the_name_they_give()
+    {
+        $this->createPublicPages();
+        $this->actAs(0);
+        $event = $this->createEvent([], ['entry_type' => 'open']);
+        $nonce = wp_create_nonce('fevent_portal_register_' . $event->id);
+
+        $this->rest('POST', "portal/events/{$event->id}/register-guest", [
+            'name' => 'Walk-in Visitor', 'email' => 'visitor@example.test', 'nonce' => $nonce,
+        ]);
+        $guest = Guest::query()->where('event_id', $event->id)->first();
+        $guest->fill(['status' => 'not_going'])->save();
+
+        $response = $this->rest('POST', "portal/events/{$event->id}/register-guest", [
+            'name' => 'Renamed Visitor', 'email' => 'visitor@example.test', 'nonce' => $nonce,
+        ]);
+        $this->assertSame(200, $response['status'], wp_json_encode($response['data']));
+
+        $this->assertSame('Renamed Visitor', Guest::query()->find($guest->id)->name);
+        $rows = $this->logged();
+        $this->assertSame('guest/rejoined', $rows[1]->action);
+        $this->assertSame('Renamed Visitor', $rows[1]->actor_name);
+    }
+
     public function test_an_admin_status_change_and_edit_are_told_apart()
     {
         $event = $this->createEvent();
