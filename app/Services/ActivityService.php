@@ -10,22 +10,14 @@ use FluentEvent\Framework\Support\Arr;
 use FluentEvent\Framework\Support\DateTime;
 
 /**
- * Builds activity rows and writes them after the response.
- *
- * Rows are buffered during the request and inserted in one query on `shutdown`, after the
- * response has gone out, so logging never slows a save. A failed or rolled-back save fires
- * no hook, so it logs nothing.
+ * Builds and writes activity rows. A failed or rolled-back save fires no hook, so it logs nothing.
  */
 class ActivityService
 {
     // A longer value is logged as `true` ("changed"), not copied: descriptions, email footers.
     const MAX_VALUE_LENGTH = 191;
 
-    protected static $buffer = [];
-
     protected static $channel = null;
-
-    protected static $flushQueued = false;
 
     // For a request whose hooks don't come from the admin: the fcom bridge, the public registration form.
     public static function setChannel($channel)
@@ -58,7 +50,7 @@ class ActivityService
 
         $actorName = $user->ID ? $user->display_name : Arr::get($data, 'actor_name');
 
-        self::$buffer[] = [
+        $row = [
             'object_type' => $objectType,
             'object_id'   => $objectId ? (int) $objectId : null,
             'action'      => $objectType . '/' . $verb,
@@ -72,33 +64,8 @@ class ActivityService
             'created_at'  => DateTime::now()->format('Y-m-d H:i:s'),
         ];
 
-        if (!self::$flushQueued) {
-            add_action('shutdown', [self::class, 'flush'], 1);
-            self::$flushQueued = true;
-        }
-    }
-
-    public static function flush()
-    {
-        if (!self::$buffer) {
-            return;
-        }
-
-        $rows = self::$buffer;
-        self::$buffer = [];
-
-        // Hand the response to the browser first; nobody waits for the insert. Only on REST requests,
-        // so a regular page's own shutdown output is never cut off.
-        if (defined('REST_REQUEST') && REST_REQUEST) {
-            if (function_exists('fastcgi_finish_request')) {
-                fastcgi_finish_request();
-            } elseif (function_exists('litespeed_finish_request')) {
-                litespeed_finish_request();
-            }
-        }
-
         try {
-            Activity::query()->insert($rows);
+            Activity::query()->insert($row);
         } catch (\Throwable $e) {
             // The save this row describes already succeeded; a lost log row must not turn into an error.
             error_log('FluentEvent activity log: ' . $e->getMessage()); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
@@ -153,7 +120,7 @@ class ActivityService
     public static function calendarSnapshot(Calendar $calendar)
     {
         return array_merge(
-            Arr::only($calendar->getAttributes(), ['title', 'slug', 'status']),
+            ['title' => $calendar->title, 'slug' => $calendar->slug, 'status' => $calendar->status],
             array_filter((array) $calendar->meta, 'is_scalar')
         );
     }
