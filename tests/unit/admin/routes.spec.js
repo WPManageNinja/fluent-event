@@ -31,7 +31,7 @@ const router = createRouter({ history: createMemoryHistory(), routes });
 describe('admin routes', () => {
     it('finds the topbar entries in AdminMenuHandler', () => {
         // Guards the regexes: a refactor of the PHP must fail here, not pass every test below vacuously.
-        expect(centerItems.map(([key]) => key)).toEqual(['dashboard', 'calendars', 'events']);
+        expect(centerItems.map(([key]) => key)).toEqual(['dashboard', 'calendars', 'events', 'activity']);
         expect(dropdownParent).toBe('settings');
         expect(dropdownItems.map(([key]) => key)).toEqual(['settings_general', 'settings_email_notifications']);
     });

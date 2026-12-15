@@ -161,6 +161,37 @@
         height: var(--fe-control-height, 36px);
     }
 
+    // EP's own `.el-date-editor.el-input__wrapper` adds an inset shadow on top of our border.
+    .el-date-editor.el-input__wrapper {
+        height: var(--fe-control-height, 36px);
+
+        &,
+        &:hover,
+        &.is-active {
+            box-shadow: none;
+        }
+
+        &.is-active {
+            border-color: var(--fe-primary-button, #2b2e33);
+        }
+    }
+
+    // Inside a filter chip the chip draws the border, so the picker's own one goes.
+    .fe-filter-chip {
+        .el-select__wrapper,
+        .el-select__wrapper.is-focused,
+        .el-input__wrapper,
+        .el-input__wrapper.is-focus,
+        .el-date-editor.el-input__wrapper,
+        .el-date-editor.el-input__wrapper.is-active {
+            height: calc(var(--fe-control-height, 36px) - 2px);
+            border-color: transparent;
+            border-radius: 0;
+            box-shadow: none;
+            background-color: transparent;
+        }
+    }
+
     .el-select__popper.el-popper,
     .el-picker__popper.el-popper,
     .el-dropdown__popper.el-popper {

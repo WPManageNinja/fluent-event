@@ -54,6 +54,12 @@ export default [
         meta: { active_menu: 'events' },
     },
     {
+        path: '/activity',
+        name: 'activity',
+        component: () => import('@/modules/activity/index.vue'),
+        meta: { active_menu: 'activity' },
+    },
+    {
         path: '/venues',
         name: 'venues',
         component: () => import('@/modules/venues/index.vue'),
