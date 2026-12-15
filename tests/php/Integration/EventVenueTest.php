@@ -346,4 +346,25 @@ class EventVenueTest extends IntegrationTestCase
         $this->assertSame($this->venue['name'], $this->meta($late)['venue'] ?? null);
         $this->assertSame('London', $this->location($late)['city']);
     }
+
+    public function test_deleting_a_venue_reads_its_events_with_a_lock_so_a_concurrent_edit_survives()
+    {
+        $event = $this->createEvent();
+        $this->pick($event);
+        $eventReads = [];
+        $capture = function ($sql) use (&$eventReads) {
+            if (stripos($sql, 'fevent_event_details') !== false && stripos(ltrim($sql), 'select') === 0) {
+                $eventReads[] = $sql;
+            }
+            return $sql;
+        };
+        add_filter('query', $capture);
+
+        $this->rest('DELETE', "venues/{$this->venue['id']}");
+
+        remove_filter('query', $capture);
+        // Two connections can't share the harness's open transaction, so the test pins the locking read itself.
+        $this->assertNotEmpty($eventReads);
+        $this->assertStringContainsStringIgnoringCase('for update', end($eventReads));
+    }
 }

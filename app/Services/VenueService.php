@@ -133,7 +133,8 @@ class VenueService
             $postIds = get_objects_in_term($venue->term_id, VenueTaxonomy::TAXONOMY);
 
             if (!is_wp_error($postIds) && $postIds) {
-                foreach (Event::query()->whereIn('post_id', $postIds)->get() as $event) {
+                // Locking read: a plain one reuses the snapshot the term read fixed and would undo a concurrent edit.
+                foreach (Event::query()->whereIn('post_id', $postIds)->lockForUpdate()->get() as $event) {
                     $event->meta = array_merge((array) $event->meta, $fields);
                     $event->save();
                 }
