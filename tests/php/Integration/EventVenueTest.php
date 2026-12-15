@@ -258,6 +258,29 @@ class EventVenueTest extends IntegrationTestCase
         $this->assertSame('Old Hall', $this->location($event)['venue']);
     }
 
+    public function test_a_venue_deleted_right_after_validation_fails_the_save_and_keeps_the_old_details()
+    {
+        $event = $this->createEvent([], ['venue' => 'Old Hall', 'address' => '1 Old Road']);
+        $venueId = (int) $this->venue['id'];
+        $deleted = false;
+        // Validation reads the venue first; deleting it during that read leaves it gone for the rest of the save.
+        $deleteOnRead = function ($term) use ($venueId, &$deleted) {
+            if (!$deleted && $term instanceof \WP_Term && (int) $term->term_id === $venueId) {
+                $deleted = true;
+                wp_delete_term($venueId, 'fevent_venue');
+            }
+            return $term;
+        };
+        add_filter('get_term', $deleteOnRead);
+
+        $response = $this->pick($event);
+
+        remove_filter('get_term', $deleteOnRead);
+        $this->assertTrue($deleted);
+        $this->assertSame(422, $response['status'], wp_json_encode($response['data']));
+        $this->assertSame('Old Hall', $this->location($event)['venue']);
+    }
+
     public function test_an_old_event_sent_back_untouched_as_new_venue_keeps_its_details()
     {
         $event = $this->createEvent([], ['venue' => 'Old Hall', 'address' => '']);
@@ -323,5 +346,81 @@ class EventVenueTest extends IntegrationTestCase
         $this->assertSame('London', $this->meta($event)['city']);
         $this->assertNull($this->location($event)['venue_id']);
         $this->assertSame('London', $this->location($event)['city']);
+    }
+
+    public function test_an_event_linked_while_the_venue_is_deleted_keeps_its_details()
+    {
+        $late = $this->createEvent();
+        $venueId = $this->venue['id'];
+        // Links the event while delete() reads the venue's details, before its transaction opens.
+        $linked = false;
+        $linkLate = function ($value, $termId) use ($late, $venueId, &$linked) {
+            if (!$linked && (int) $termId === (int) $venueId) {
+                $linked = true;
+                wp_set_object_terms($late->post_id, [(int) $venueId], 'fevent_venue');
+            }
+            return $value;
+        };
+        add_filter('get_term_metadata', $linkLate, 10, 2);
+
+        $this->rest('DELETE', "venues/{$venueId}");
+
+        remove_filter('get_term_metadata', $linkLate, 10);
+        $this->assertSame($this->venue['name'], $this->meta($late)['venue'] ?? null);
+        $this->assertSame('London', $this->location($late)['city']);
+    }
+
+    public function test_deleting_a_venue_reads_its_links_and_events_with_a_lock_so_a_concurrent_edit_survives()
+    {
+        $event = $this->createEvent();
+        $this->pick($event);
+        $eventReads = [];
+        $linkReads = [];
+        $venueReads = [];
+        $capture = function ($sql) use (&$eventReads, &$linkReads, &$venueReads) {
+            if (stripos(ltrim($sql), 'select') !== 0) {
+                return $sql;
+            }
+            if (stripos($sql, 'fevent_event_details') !== false) {
+                $eventReads[] = $sql;
+            } elseif (stripos($sql, 'term_relationships') !== false) {
+                $linkReads[] = $sql;
+            } elseif (stripos($sql, 'from `' . $GLOBALS['wpdb']->term_taxonomy . '`') !== false) {
+                $venueReads[] = $sql;
+            }
+            return $sql;
+        };
+        add_filter('query', $capture);
+
+        $this->rest('DELETE', "venues/{$this->venue['id']}");
+
+        remove_filter('query', $capture);
+        // Two connections can't share the harness's open transaction, so the test pins the locking read itself.
+        $this->assertNotEmpty($eventReads);
+        $this->assertStringContainsStringIgnoringCase('for update', end($eventReads));
+        $this->assertNotEmpty($linkReads);
+        $this->assertStringContainsStringIgnoringCase('for update', $linkReads[0]);
+        $this->assertNotEmpty($venueReads);
+        $this->assertStringContainsStringIgnoringCase('for update', $venueReads[0]);
+    }
+
+    public function test_linking_a_venue_takes_a_shared_lock_on_it_so_a_delete_cannot_miss_the_link()
+    {
+        $event = $this->createEvent();
+        $venueReads = [];
+        $capture = function ($sql) use (&$venueReads) {
+            if (stripos(ltrim($sql), 'select') === 0 && stripos($sql, 'from `' . $GLOBALS['wpdb']->term_taxonomy . '`') !== false) {
+                $venueReads[] = $sql;
+            }
+            return $sql;
+        };
+        add_filter('query', $capture);
+
+        $response = $this->pick($event);
+
+        remove_filter('query', $capture);
+        $this->assertSame(200, $response['status'], wp_json_encode($response['data']));
+        $this->assertNotEmpty($venueReads);
+        $this->assertStringContainsStringIgnoringCase('lock in share mode', $venueReads[0]);
     }
 }
