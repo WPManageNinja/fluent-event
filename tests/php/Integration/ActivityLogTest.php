@@ -277,26 +277,31 @@ class ActivityLogTest extends IntegrationTestCase
         $this->assertSame([], $this->rest('GET', 'activities', ['from' => wp_date('Y-m-d', strtotime('+1 day'))])['data']['activities']);
     }
 
-    public function test_a_search_with_a_less_than_sign_finds_plain_and_escaped_titles()
+    public function test_a_search_finds_names_however_their_source_escaped_them()
     {
-        // Event and venue titles keep a literal "<"; calendar and guest names are saved sanitized, as "&lt;".
-        ActivityService::record('calendar', 999001, 'updated', ['title' => 'Seats < 10 & up']);
-        ActivityService::record('calendar', 999001, 'updated', ['title' => sanitize_text_field('Seats < 10 & up')]);
+        // Every form a source may hand over: raw (event, venue), sanitize_text_field (calendar, guest), fully escaped.
+        $names = ['Seats < 10 & up', 'Tom & Jerry < 3', "Bob's < 5 \"x\""];
+        foreach ($names as $i => $name) {
+            foreach ([$name, sanitize_text_field($name), esc_html($name)] as $stored) {
+                ActivityService::record('calendar', 999001 + $i, 'updated', ['title' => $stored, 'actor_name' => $stored]);
+            }
+        }
 
-        $response = $this->rest('GET', 'activities', ['search' => 'Seats < 10', 'object_type' => 'calendar', 'object_id' => 999001]);
+        foreach ($names as $i => $name) {
+            $response = $this->rest('GET', 'activities', ['search' => $name, 'object_type' => 'calendar', 'object_id' => 999001 + $i]);
 
-        $this->assertSame(200, $response['status'], wp_json_encode($response['data']));
-        $this->assertCount(2, $response['data']['activities']);
+            $this->assertSame(200, $response['status'], wp_json_encode($response['data']));
+            $this->assertSame([$name, $name, $name], array_column($response['data']['activities'], 'title'), $name);
+        }
 
-        // Tag-shaped text is searched as typed, not stripped to nothing.
-        ActivityService::record('calendar', 999002, 'updated', ['title' => '<3> Party']);
-        ActivityService::record('calendar', 999002, 'updated', ['title' => 'Party time']);
+        // Tag-shaped text is searched as typed: never stripped to nothing, never narrowed to its last word.
+        ActivityService::record('calendar', 999009, 'updated', ['title' => '<3> Party']);
+        ActivityService::record('calendar', 999009, 'updated', ['title' => 'Party time']);
 
-        $tagged = $this->rest('GET', 'activities', ['search' => '<3>', 'object_type' => 'calendar', 'object_id' => 999002]);
-        $this->assertSame(['<3> Party'], array_column($tagged['data']['activities'], 'title'));
-
-        $phrase = $this->rest('GET', 'activities', ['search' => '<3> Party', 'object_type' => 'calendar', 'object_id' => 999002]);
-        $this->assertSame(['<3> Party'], array_column($phrase['data']['activities'], 'title'));
+        foreach (['<3>', '<3> Party'] as $search) {
+            $tagged = $this->rest('GET', 'activities', ['search' => $search, 'object_type' => 'calendar', 'object_id' => 999009]);
+            $this->assertSame(['<3> Party'], array_column($tagged['data']['activities'], 'title'), $search);
+        }
     }
 
     public function test_a_request_cannot_choose_the_channel_of_an_admin_edit()

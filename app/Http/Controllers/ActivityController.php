@@ -88,15 +88,10 @@ class ActivityController extends Controller
 
         if ($filters['search'] !== '') {
             global $wpdb;
-            // Event and venue titles keep a literal "<"; calendar and guest names are stored sanitized ("&lt;").
-            $likes = array_map(function ($term) use ($wpdb) {
-                return '%' . $wpdb->esc_like($term) . '%';
-            }, array_unique(array_filter([$filters['search'], esc_html($filters['search'])], 'strlen')));
+            $like = '%' . $wpdb->esc_like($filters['search']) . '%';
 
-            $query->where(function ($query) use ($likes) {
-                foreach ($likes as $like) {
-                    $query->orWhere('title', 'LIKE', $like)->orWhere('actor_name', 'LIKE', $like);
-                }
+            $query->where(function ($query) use ($like) {
+                $query->where('title', 'LIKE', $like)->orWhere('actor_name', 'LIKE', $like);
             });
         }
 
