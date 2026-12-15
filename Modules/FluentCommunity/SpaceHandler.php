@@ -3,6 +3,7 @@
 namespace FluentEvent\Modules\FluentCommunity;
 
 use FluentCommunity\App\Models\BaseSpace as FcomBaseSpace;
+use FluentEvent\App\Services\ActivityService;
 use FluentEvent\App\Services\CalendarService;
 use FluentEvent\Facade\DB;
 use FluentEvent\Framework\Support\Arr;
@@ -67,7 +68,19 @@ class SpaceHandler
             return;
         }
 
+        ActivityService::setChannel('fcom');
+
         $events = $calendar->events()->get();
+        $before = ['calendar' => ActivityService::calendarSnapshot($calendar)];
+
+        foreach ($events as $event) {
+            $before[$event->id] = ActivityService::eventSnapshot($event);
+
+            // As in FeedHandler::parkEvent(): the link is not in the snapshot, so a draft's unlink would log nothing.
+            if ($feedId = CommunityEvents::feedIdOf($event)) {
+                $before[$event->id]['community_post_id'] = $feedId;
+            }
+        }
 
         DB::transaction(function () use ($calendar, $events) {
             foreach ($events as $event) {
@@ -80,9 +93,9 @@ class SpaceHandler
         });
 
         foreach ($events as $event) {
-            do_action('fluent_event/event/updated', $event);
+            do_action('fluent_event/event/updated', $event, $before[$event->id]);
         }
 
-        do_action('fluent_event/calendar/updated', $calendar);
+        do_action('fluent_event/calendar/updated', $calendar, $before['calendar']);
     }
 }

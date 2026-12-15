@@ -12,6 +12,7 @@ use FluentEvent\App\Models\Calendar;
 use FluentEvent\App\Models\Event;
 use FluentEvent\App\Models\Guest;
 use FluentEvent\App\Models\Meta;
+use FluentEvent\App\Services\ActivityService;
 use FluentEvent\App\Services\CalendarService;
 use FluentEvent\App\Services\EventService;
 use FluentEvent\App\Services\VenueService;
@@ -106,6 +107,8 @@ class FeedHandler
 
     public function createEvent($feed, $requestData)
     {
+        ActivityService::setChannel('fcom');
+
         $venue = null;
 
         try {
@@ -209,6 +212,9 @@ class FeedHandler
             return;
         }
 
+        ActivityService::setChannel('fcom');
+        $before = ActivityService::eventSnapshot($event);
+
         DB::transaction(function () use ($event, $calendarId) {
             $event->calendar_id = $calendarId;
             $event->save();
@@ -216,7 +222,7 @@ class FeedHandler
             Guest::query()->where('event_id', $event->id)->update(['calendar_id' => $calendarId]);
         });
 
-        do_action('fluent_event/event/updated', $event);
+        do_action('fluent_event/event/updated', $event, $before);
     }
 
     public function followCalendarChange($event)
@@ -286,11 +292,15 @@ class FeedHandler
             return;
         }
 
+        ActivityService::setChannel('fcom');
+        // The post link is not in the snapshot; listing it here logs the unlink even when the event is already a draft.
+        $before = ActivityService::eventSnapshot($event) + ['community_post_id' => (int) $feed->id];
+
         DB::transaction(function () use ($event) {
             CommunityEvents::parkEvent($event);
         });
 
-        do_action('fluent_event/event/updated', $event);
+        do_action('fluent_event/event/updated', $event, $before);
     }
 
     // An event deleted from the admin or with its calendar leaves the post as a plain one.
@@ -499,6 +509,8 @@ class FeedHandler
         if ($calendar = $spaceId ? CalendarService::findBySpace($spaceId) : CalendarService::findGlobal()) {
             return $calendar;
         }
+
+        ActivityService::setChannel('fcom');
 
         if ($spaceId) {
             $space = FcomBaseSpace::query()->find($spaceId);
