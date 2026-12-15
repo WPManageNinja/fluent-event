@@ -130,6 +130,9 @@ class VenueService
         $fields = self::eventFields($venue);
 
         DB::transaction(function () use ($venue, $fields) {
+            // linkEvent() takes this lock shared, so no event can be linked until the term is gone.
+            DB::table('term_taxonomy')->where('term_taxonomy_id', $venue->term_taxonomy_id)->lockForUpdate()->first();
+
             // Locking reads see the latest commit and hold the links and events until the term is gone, so a
             // concurrent event edit is neither undone nor overwritten after it moved the event elsewhere.
             $postIds = DB::table('term_relationships')
@@ -181,7 +184,14 @@ class VenueService
     // Throws inside the caller's transaction, so the event's own details aren't cleared without a link.
     public static function linkEvent($postId, $venueId)
     {
-        $result = wp_set_object_terms($postId, $venueId ? [(int) $venueId] : [], VenueTaxonomy::TAXONOMY);
+        // Shared lock on the venue: delete() holds it exclusively, so a link waits for it and then finds the venue gone.
+        $venueGone = $venueId && !DB::table('term_taxonomy')
+            ->where('term_id', (int) $venueId)
+            ->where('taxonomy', VenueTaxonomy::TAXONOMY)
+            ->sharedLock()
+            ->first();
+
+        $result = $venueGone ? [] : wp_set_object_terms($postId, $venueId ? [(int) $venueId] : [], VenueTaxonomy::TAXONOMY);
 
         // A venue deleted since validation is skipped by WordPress, which then returns no term rather than an error.
         if (is_wp_error($result) || ($venueId && !$result)) {

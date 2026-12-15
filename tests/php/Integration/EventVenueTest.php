@@ -353,11 +353,17 @@ class EventVenueTest extends IntegrationTestCase
         $this->pick($event);
         $eventReads = [];
         $linkReads = [];
-        $capture = function ($sql) use (&$eventReads, &$linkReads) {
-            if (stripos(ltrim($sql), 'select') === 0 && stripos($sql, 'fevent_event_details') !== false) {
+        $venueReads = [];
+        $capture = function ($sql) use (&$eventReads, &$linkReads, &$venueReads) {
+            if (stripos(ltrim($sql), 'select') !== 0) {
+                return $sql;
+            }
+            if (stripos($sql, 'fevent_event_details') !== false) {
                 $eventReads[] = $sql;
-            } elseif (stripos(ltrim($sql), 'select') === 0 && stripos($sql, 'term_relationships') !== false) {
+            } elseif (stripos($sql, 'term_relationships') !== false) {
                 $linkReads[] = $sql;
+            } elseif (stripos($sql, 'from `' . $GLOBALS['wpdb']->term_taxonomy . '`') !== false) {
+                $venueReads[] = $sql;
             }
             return $sql;
         };
@@ -371,5 +377,27 @@ class EventVenueTest extends IntegrationTestCase
         $this->assertStringContainsStringIgnoringCase('for update', end($eventReads));
         $this->assertNotEmpty($linkReads);
         $this->assertStringContainsStringIgnoringCase('for update', $linkReads[0]);
+        $this->assertNotEmpty($venueReads);
+        $this->assertStringContainsStringIgnoringCase('for update', $venueReads[0]);
+    }
+
+    public function test_linking_a_venue_takes_a_shared_lock_on_it_so_a_delete_cannot_miss_the_link()
+    {
+        $event = $this->createEvent();
+        $venueReads = [];
+        $capture = function ($sql) use (&$venueReads) {
+            if (stripos(ltrim($sql), 'select') === 0 && stripos($sql, 'from `' . $GLOBALS['wpdb']->term_taxonomy . '`') !== false) {
+                $venueReads[] = $sql;
+            }
+            return $sql;
+        };
+        add_filter('query', $capture);
+
+        $response = $this->pick($event);
+
+        remove_filter('query', $capture);
+        $this->assertSame(200, $response['status'], wp_json_encode($response['data']));
+        $this->assertNotEmpty($venueReads);
+        $this->assertStringContainsStringIgnoringCase('lock in share mode', $venueReads[0]);
     }
 }
