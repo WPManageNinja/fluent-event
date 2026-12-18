@@ -51,7 +51,7 @@ function pageShell(page) {
                 };
             },
             async remount() {
-                const [{ createApp }, { default: Page }, { applyWeekStart, siteLocale }, { vLoading, provideGlobalConfig }, { default: en }] = await Promise.all([
+                const [{ createApp }, { default: Page }, { applyWeekStart, siteLocale }, { ID_INJECTION_KEY, vLoading, provideGlobalConfig }, { default: en }] = await Promise.all([
                     import('vue'),
                     pages[page](),
                     import('@/utils/date'),
@@ -76,6 +76,8 @@ function pageShell(page) {
                 provideGlobalConfig({ locale: { ...elementLocale(en, fcom.el_i18n), name: siteLocale(fcom.dateTime18n) } }, app);
                 // The pages' v-loading spinners (list, calendar, cover upload, editor) need it registered here.
                 app.directive('loading', vLoading);
+                // Names our popper container (#el-popper-container-fluent-event), the only place outside the page our Element Plus CSS reaches.
+                app.provide(ID_INJECTION_KEY, { prefix: 'fluent-event', current: 0 });
                 app.mount(this.$refs.mount);
 
                 this.unmount = () => app.unmount();
