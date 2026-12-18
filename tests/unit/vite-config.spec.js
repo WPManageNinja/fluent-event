@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import postcss from 'postcss';
 import viteConfig from '../../vite.config.js';
 import { APPS } from '../../resources/vite/apps.mjs';
 
@@ -81,5 +82,26 @@ describe('vite build config', () => {
     // build.mjs merges the per-run manifests; one shared name would let each run overwrite the last.
     it('writes a manifest per app', () => {
         expect(buildConfig('portal').build.manifest).toBe('manifest-portal.json');
+    });
+
+    // A lazy chunk's CSS loads after fcom's, so an unscoped Element Plus theme would restyle fcom's own components.
+    it('scopes the fcom portal Element Plus theme to our pages and popper container', () => {
+        const { plugins } = buildConfig('fcom-portal').css.postcss;
+        const scope = ':where(.fe-fcom-portal-page, #el-popper-container-fluent-event, .fe-fcom-portal-modal)';
+        const theme = ':root{--el-color-primary:#409eff}.el-button,.el-input__inner{color:red}@keyframes x{to{opacity:0}}';
+        const scoped = postcss(plugins).process(theme, { from: '/x/node_modules/element-plus/theme-chalk/el-button.css' }).css;
+
+        expect(scoped).not.toContain(':root');
+        expect(scoped).toContain(`${scope} .el-button`);
+        expect(scoped).toContain(`${scope} .el-input__inner`);
+        expect(scoped).toContain('@keyframes x{to{opacity:0}}');
+        expect(scoped).not.toContain(':where(.fe-fcom-portal-modal).el-button');
+
+        const overlay = postcss(plugins).process('.el-overlay{position:fixed}', { from: '/x/node_modules/element-plus/theme-chalk/el-overlay.css' }).css;
+        expect(overlay).toContain(':where(.fe-fcom-portal-modal).el-overlay');
+
+        const own = '.fe-x .el-button{color:red}';
+        expect(postcss(plugins).process(own, { from: '/x/resources/fcom-portal/fcom-portal.scss' }).css).toBe(own);
+        expect(buildConfig('admin').css).toEqual({});
     });
 });
