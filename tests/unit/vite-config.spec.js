@@ -95,6 +95,10 @@ describe('vite build config', () => {
         expect(scoped).toContain(`${scope} .el-button`);
         expect(scoped).toContain(`${scope} .el-input__inner`);
         expect(scoped).toContain('@keyframes x{to{opacity:0}}');
+        expect(scoped).not.toContain(':where(.fe-fcom-portal-modal).el-button');
+
+        const overlay = postcss(plugins).process('.el-overlay{position:fixed}', { from: '/x/node_modules/element-plus/theme-chalk/el-overlay.css' }).css;
+        expect(overlay).toContain(':where(.fe-fcom-portal-modal).el-overlay');
 
         const own = '.fe-x .el-button{color:red}';
         expect(postcss(plugins).process(own, { from: '/x/resources/fcom-portal/fcom-portal.scss' }).css).toBe(own);

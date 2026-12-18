@@ -85,7 +85,11 @@ function scopeElementPlusCss() {
                     rule.remove();
                     return;
                 }
-                rule.selectors = rule.selectors.map((selector) => `${FCOM_PORTAL_CSS_SCOPE} ${selector}`);
+                rule.selectors = rule.selectors.flatMap((selector) => [
+                    `${FCOM_PORTAL_CSS_SCOPE} ${selector}`,
+                    // The modal class sits on the overlay itself, which the dialog's fade classes also land on.
+                    ...(/^\.(el-overlay|el-modal-dialog|dialog-fade-)/.test(selector) ? [`:where(.fe-fcom-portal-modal)${selector}`] : []),
+                ]);
             });
         }
     };
