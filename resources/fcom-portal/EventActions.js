@@ -65,9 +65,12 @@ export default {
             this.open = !this.open;
             this.listen(this.open);
 
-            // The Register form opens with its first field focused.
+            // A menu opens on its first item, the Register form on its first field.
             if (this.open) {
-                this.$nextTick(() => this.$refs.name && this.$refs.name.focus());
+                this.$nextTick(() => {
+                    const first = this.menuItems()[0] || this.$refs.name;
+                    first && first.focus();
+                });
             }
         },
         close() {
@@ -84,10 +87,34 @@ export default {
                 this.close();
             }
         },
+        menuItems() {
+            return Array.from(this.$el.querySelectorAll('[role^="menuitem"]'));
+        },
         onKeydown(event) {
             if (event.key === 'Escape') {
                 this.close();
                 this.$refs.trigger && this.$refs.trigger.focus();
+                return;
+            }
+
+            const items = this.menuItems();
+
+            if (!items.length) {
+                return;
+            }
+
+            // Tab leaves a menu, so it closes; the Register form keeps Tab for its fields.
+            if (event.key === 'Tab') {
+                this.close();
+                return;
+            }
+
+            const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+
+            if (step) {
+                event.preventDefault();
+                const index = items.indexOf(document.activeElement);
+                items[(index + step + items.length) % items.length].focus();
             }
         },
         async register() {
