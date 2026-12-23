@@ -129,6 +129,20 @@ To build the files in `assets/` again:
 2. Clone the repository. In its folder, run `npm ci`.
 3. Run `npm run build`.
 
+== Credits ==
+
+FluentEvent includes these third-party libraries:
+
+* Apache ECharts (Apache-2.0) https://echarts.apache.org
+* ZRender (BSD-3-Clause), bundled with ECharts https://github.com/ecomfe/zrender
+* Vue (MIT) https://vuejs.org
+* Vue Router (MIT) https://router.vuejs.org
+* Element Plus (MIT) https://element-plus.org
+* Milkdown (MIT) https://milkdown.dev
+* Parsedown (MIT) https://parsedown.org
+* Action Scheduler (GPL-3.0-or-later) https://actionscheduler.org
+* WPFluent Framework (MIT) https://packagist.org/packages/wpfluent/framework
+
 == External services ==
 
 FluentEvent connects to two external services: the WPManageNinja update server, automatically, and Google Calendar, only when a person clicks a link.
