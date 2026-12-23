@@ -134,6 +134,7 @@ To build the files in `assets/` again:
 FluentEvent includes these third-party libraries:
 
 * Apache ECharts (Apache-2.0) https://echarts.apache.org
+* ZRender (BSD-3-Clause), bundled with ECharts https://github.com/ecomfe/zrender
 * Vue (MIT) https://vuejs.org
 * Vue Router (MIT) https://router.vuejs.org
 * Element Plus (MIT) https://element-plus.org

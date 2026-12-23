@@ -37,7 +37,7 @@ describe('readme credits', () => {
         }
     });
 
-    it('credits the vendored Parsedown', () => {
-        expect(credits).toContain('Parsedown (MIT)');
+    it.each(['Parsedown (MIT)', 'ZRender (BSD-3-Clause)'])('credits %s, which ships without a direct dependency', (credit) => {
+        expect(credits).toContain(credit);
     });
 });
