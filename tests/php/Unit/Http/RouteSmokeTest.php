@@ -8,7 +8,7 @@ use FluentEvent\Tests\TestCase;
 
 /**
  * Loads app/Http/Routes/api.php and checks every endpoint resolves, is policied,
- * and that no write on a public-facing policy relies on its verifyRequest() fallback (routes.md).
+ * and that no route on a public-facing policy relies on its verifyRequest() fallback (routes.md).
  */
 class RouteSmokeTest extends TestCase
 {
@@ -69,12 +69,12 @@ class RouteSmokeTest extends TestCase
         }
     }
 
-    public function test_every_write_route_has_its_own_policy_method()
+    public function test_every_public_facing_route_has_its_own_policy_method()
     {
         // Without one the framework falls back to verifyRequest(). The base Policy's is manage_options,
-        // the admin routes' only check; a public-facing policy's is looser, so its writes name their own.
+        // the admin routes' only check; a public-facing policy names a method for every route, reads included.
         foreach (self::$routes as $route) {
-            if ($route['method'] === 'GET' || $route['policy'] === 'Policy') {
+            if ($route['policy'] === 'Policy') {
                 continue;
             }
 
@@ -86,6 +86,13 @@ class RouteSmokeTest extends TestCase
                 "{$this->label($route)} falls back to {$route['policy']}::verifyRequest(); add {$route['policy']}::{$action}()"
             );
         }
+    }
+
+    public function test_community_policy_denies_a_route_without_its_own_method()
+    {
+        $request = (new \ReflectionClass(\FluentEvent\Framework\Http\Request\Request::class))->newInstanceWithoutConstructor();
+
+        $this->assertFalse((new \FluentEvent\App\Http\Policies\CommunityPolicy())->verifyRequest($request));
     }
 
     public function test_every_id_placeholder_is_constrained_to_an_integer()

@@ -12,7 +12,18 @@ use FluentEvent\Framework\Http\Request\Request;
  */
 class CommunityPolicy extends Policy
 {
+    // Deny any route without its own method, so a new action can't inherit portal-wide access.
     public function verifyRequest(Request $request, ...$args)
+    {
+        return false;
+    }
+
+    public function getEvents(Request $request, ...$args)
+    {
+        return $this->portalAllows(get_current_user_id());
+    }
+
+    public function getEventBySlug(Request $request, ...$args)
     {
         return $this->portalAllows(get_current_user_id());
     }
