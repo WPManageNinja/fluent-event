@@ -1943,6 +1943,26 @@
                 font-size: 16px;
             }
         }
+
+        // On a phone the three options need more than the form's width ("In Person" wrapped):
+        // fill the row with tighter options, and below 360px drop the icons, keeping the labels.
+        @media screen and (max-width: 480px) {
+            width: 100%;
+
+            .fe-switch__option {
+                flex: 1 1 auto;
+                justify-content: center;
+                gap: 6px;
+                padding: 0 8px;
+                white-space: nowrap;
+            }
+        }
+
+        @media screen and (max-width: 360px) {
+            .fe-switch__option .el-icon {
+                display: none;
+            }
+        }
     }
 
     &__hint {

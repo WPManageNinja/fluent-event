@@ -537,6 +537,14 @@
         flex-wrap: wrap;
         gap: var(--fe-space-2, 8px);
         margin-bottom: var(--fe-space-4, 16px);
+
+        // The status filter's four counted options cut "Draft" off on a phone; tighter options fit
+        // them. Only the filter: the view switch beside the search keeps its spacing.
+        @media screen and (max-width: 480px) {
+            > .fe-switch.fe-switch--compact .fe-switch__option {
+                padding: 0 var(--fe-space-2, 8px);
+            }
+        }
     }
 
     &__toolbar-end {
@@ -1193,6 +1201,25 @@
     // Sections are grids that stretch their children; keep the switch at its own width.
     &__venue-switch {
         justify-self: start;
+
+        // On a phone the three labelled options need more than the form's width ("Hybrid" was cut
+        // off): fill the row with tighter options, and below 360px drop the icons, keeping the labels.
+        @media screen and (max-width: 480px) {
+            width: 100%;
+
+            .fe-switch__option {
+                flex: 1 1 auto;
+                justify-content: center;
+                gap: 6px;
+                padding: 0 var(--fe-space-2, 8px);
+            }
+        }
+
+        @media screen and (max-width: 360px) {
+            .fe-switch__option .el-icon {
+                display: none;
+            }
+        }
     }
 
     &__window {
