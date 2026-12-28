@@ -3,7 +3,7 @@
 namespace FluentEvent\App\Models;
 
 /**
- * Activity model: one append-only row per action, by an admin, a guest or the system.
+ * Activity model: one row per guest action, deleted with its guest.
  *
  * Table: `wp_fevent_activities` — database/Migrations/ActivitiesMigrator.php.
  */
@@ -14,31 +14,20 @@ class Activity extends Model
     // Rows are never updated, so there is no updated_at column.
     const UPDATED_AT = null;
 
-    const OBJECT_TYPES = 'event,guest,calendar,venue,settings';
-
-    const CHANNELS = 'admin,portal,public,fcom,system';
-
-    // actor_name of a row the system wrote; the UI translates it.
-    const SYSTEM_ACTOR = 'system';
-
     protected $fillable = [
         'object_type',
         'object_id',
+        'parent_id',
         'action',
         'actor_id',
-        'actor_name',
-        'source_id',
         'channel',
         'title',
-        'before_data',
-        'after_data',
+        'description',
     ];
 
     protected $casts = [
-        'object_id'   => 'int',
-        'actor_id'    => 'int',
-        'source_id'   => 'int',
-        'before_data' => 'array',
-        'after_data'  => 'array',
+        'object_id' => 'int',
+        'parent_id' => 'int',
+        'actor_id'  => 'int',
     ];
 }
