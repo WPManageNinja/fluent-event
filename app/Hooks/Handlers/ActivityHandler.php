@@ -67,7 +67,7 @@ class ActivityHandler
 
         if ($statusChanged) {
             /* translators: 1: admin's name, 2: guest's name, 3: changed fields, e.g. "name and email", 4: old status, 5: new status */
-            $text = __('%1$s changed %2$s\'s %3$s, and the status from %4$s to %5$s', 'fluent-event');
+            $text = __('%1$s changed %2$s\'s %3$s and changed the status from %4$s to %5$s', 'fluent-event');
         } else {
             /* translators: 1: admin's name, 2: guest's name, 3: changed fields, e.g. "name and email" */
             $text = __('%1$s changed %2$s\'s %3$s', 'fluent-event');

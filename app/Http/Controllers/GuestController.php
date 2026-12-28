@@ -44,7 +44,7 @@ class GuestController extends Controller
 
         return [
             'activities' => Activity::query()
-                ->select(['id', 'title', 'description', 'created_at'])
+                ->select(['id', 'title', 'description', 'channel', 'created_at'])
                 ->where('object_type', 'guest')
                 ->where('object_id', $guest->id)
                 ->orderBy('id', 'DESC')

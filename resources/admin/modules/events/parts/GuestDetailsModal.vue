@@ -83,7 +83,7 @@
                         <li v-for="row in history" :key="row.id" class="fe-guest-details__event">
                             <span class="fe-guest-details__event-title">{{ row.title }}</span>
                             <span class="fe-guest-details__event-text">{{ row.description }}</span>
-                            <span class="fe-guest-details__event-date">{{ $formatDateTime(row.created_at) }}</span>
+                            <span class="fe-guest-details__event-date">{{ $formatDateTime(row.created_at) }} · {{ channelLabel(row.channel) }}</span>
                         </li>
                     </ol>
 
@@ -146,6 +146,14 @@
             },
         },
         methods: {
+            channelLabel(channel) {
+                return {
+                    admin: this.$t('Admin'),
+                    public: this.$t('Public Page'),
+                    fcom: this.$t('FluentCommunity'),
+                    system: this.$t('System'),
+                }[channel] || channel;
+            },
             loadHistory(panels) {
                 if (panels.includes('history') && !this.history) {
                     this.fetchHistory();

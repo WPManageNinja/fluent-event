@@ -33,6 +33,11 @@ describe('GuestDetailsModal History', () => {
         expect(wrapper.vm.history).toEqual([{ id: 2 }]);
     });
 
+    it('names where a row came from, and shows an unknown channel as it is', () => {
+        const { wrapper } = mountModal();
+        expect(['public', 'fcom', 'portal'].map(wrapper.vm.channelLabel)).toEqual(['Public Page', 'FluentCommunity', 'portal']);
+    });
+
     it('drops the error once a retry brings the rows', () => {
         const { wrapper, requests } = mountModal();
         wrapper.vm.loadHistory(['history']);
