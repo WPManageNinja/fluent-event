@@ -227,7 +227,7 @@
             // The URL is the filters' source of truth; anything it holds that isn't valid is dropped.
             readQuery() {
                 const query = this.$route.query;
-                const objectType = ACTIONS[query.object_type] ? query.object_type : '';
+                const objectType = Object.keys(ACTIONS).includes(query.object_type) ? query.object_type : '';
                 const objectId = objectType && objectType !== 'settings' && objectType !== 'guest' ? toId(query.object_id) : 0;
                 const from = isDate(query.from) ? query.from : '';
                 const to = isDate(query.to) ? query.to : '';
@@ -238,7 +238,7 @@
                     include_guests: objectType === 'event' && !!objectId && query.include_guests === '1',
                     action: (objectType ? ACTIONS[objectType] : Object.values(ACTIONS).flat()).includes(query.action) ? query.action : '',
                     actor: toId(query.actor),
-                    channel: this.channels[query.channel] ? query.channel : '',
+                    channel: Object.keys(this.channels).includes(query.channel) ? query.channel : '',
                     from: from && to ? from : '',
                     to: from && to ? to : '',
                     sort: query.sort === 'asc' ? 'asc' : 'desc',

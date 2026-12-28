@@ -53,4 +53,9 @@ describe('Activity page', () => {
         expect(read({ action: 'guest/registered', actor_id: null, actor_name: 'Jane', title: 'Jane' })).toBe('Jane (visitor) is registered for Meetup');
         expect(read({ action: 'guest/created', actor_id: 3, actor_name: 'Arif', title: 'Jane' })).toBe('Arif added guest Jane to Meetup');
     });
+
+    it('drops a type or channel named like an object built-in', () => {
+        expect(mountPage({ object_type: 'constructor' }).vm.filters.object_type).toBe('');
+        expect(mountPage({ channel: 'constructor' }).vm.filters.channel).toBe('');
+    });
 });
