@@ -60,7 +60,7 @@ class ActivityLogTest extends IntegrationTestCase
 
         $this->assertSame([
             ['guest/registered', 'Registered', 'Jane (visitor) registered for Launch'],
-            ['guest/rejoined', 'Going again', 'Jane D (visitor) is going to Launch again'],
+            ['guest/rejoined', 'Going again', 'Jane (visitor) is going to Launch again'],
         ], $this->texts());
 
         $row = $this->logged()[0];
@@ -134,7 +134,7 @@ class ActivityLogTest extends IntegrationTestCase
             ['guest/created', 'Added by an admin', 'Boss added Ada to Launch as Going'],
             ['guest/status_changed', 'Marked as Checked In', "Boss changed Ada's status from Going to Checked In"],
             ['guest/updated', 'Details updated', "Boss changed Ada L's name and email"],
-            ['guest/updated', 'Details updated', "Boss changed Ada B's name, and the status from Checked In to Cancelled"],
+            ['guest/updated', 'Details updated', "Boss changed Ada B's name and changed the status from Checked In to Cancelled"],
         ], $this->texts());
         $this->assertSame('admin', $this->logged()[0]->channel);
     }
@@ -183,6 +183,7 @@ class ActivityLogTest extends IntegrationTestCase
         $this->assertSame(200, $response['status']);
         $rows = json_decode(wp_json_encode($response['data']), true)['activities'];
         $this->assertSame(['Second', 'First'], array_column($rows, 'title'));
+        $this->assertSame(ActivityService::channel(), $rows[0]['channel']);
 
         $other = $this->createEvent();
         $this->assertSame(404, $this->rest('GET', "events/{$other->id}/guests/{$ada->id}/activities")['status']);
