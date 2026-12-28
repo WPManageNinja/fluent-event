@@ -74,9 +74,12 @@ export function itemRoute(row) {
     }
 }
 
+// A guest's own answer. A signed-in person can register someone else, so these name the guest, not who sent it.
+const OWN_ANSWERS = ['guest/rsvp_going', 'guest/registered', 'guest/waitlisted', 'guest/left', 'guest/rejoined'];
+
 export function activityParts($t, row, actor) {
     const values = {
-        1: { text: actor, strong: true },
+        1: { text: row.actor_id && OWN_ANSWERS.includes(row.action) ? row.title || actor : actor, strong: true },
         2: { text: itemTitle($t, row), strong: true, route: itemRoute(row) },
         3: row.source_title
             ? { text: row.source_title, strong: true, route: { name: 'event_detail', params: { id: row.source_id } } }

@@ -44,4 +44,13 @@ describe('Activity page', () => {
         expect(vm.actorLabel({ object_type: 'guest', actor_id: null, actor_name: 'Jane', channel: 'public' })).toBe('Jane (visitor)');
         expect(vm.actorLabel({ object_type: 'guest', actor_id: 3, actor_name: 'Arif', channel: 'admin' })).toBe('Arif');
     });
+
+    it('names the guest when a signed-in person registers someone else', () => {
+        const { vm } = mountPage();
+        const read = row => vm.sentenceParts({ object_type: 'guest', source_title: 'Meetup', channel: 'public', ...row }).map(part => part.text).join('');
+
+        expect(read({ action: 'guest/registered', actor_id: 3, actor_name: 'Arif', title: 'Jane' })).toBe('Jane is registered for Meetup');
+        expect(read({ action: 'guest/registered', actor_id: null, actor_name: 'Jane', title: 'Jane' })).toBe('Jane (visitor) is registered for Meetup');
+        expect(read({ action: 'guest/created', actor_id: 3, actor_name: 'Arif', title: 'Jane' })).toBe('Arif added guest Jane to Meetup');
+    });
 });
