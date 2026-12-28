@@ -195,7 +195,13 @@
                         >
                             <span class="fe-activity__when" role="cell">{{ $formatDateTime(row.created_at) }}</span>
                             <span class="fe-activity__what" role="cell">
-                                <ActivitySentence :row="row" :actor="actorLabel(row)" />
+                                <span class="fe-activity-sentence">
+                                    <template v-for="(part, index) in sentenceParts(row)" :key="index">
+                                        <router-link v-if="part.route" :to="part.route" class="fe-activity-sentence__name" @click.stop>{{ part.text }}</router-link>
+                                        <strong v-else-if="part.strong" class="fe-activity-sentence__name">{{ part.text }}</strong>
+                                        <template v-else>{{ part.text }}</template>
+                                    </template>
+                                </span>
                             </span>
                             <span class="fe-activity__channel" role="cell">{{ channels[row.channel] || row.channel }}</span>
                         </div>
@@ -232,7 +238,7 @@
     import Pagination from '@/components/Pagination.vue';
     import SearchInput from '@/components/SearchInput.vue';
     import ActivityQuickView from './parts/ActivityQuickView.vue';
-    import ActivitySentence from './parts/ActivitySentence.vue';
+    import { activityParts } from './sentence';
 
     const ACTIONS = {
         event: ['event/created', 'event/updated', 'event/calendar_changed', 'event/deleted'],
@@ -275,7 +281,6 @@
             Pagination,
             SearchInput,
             ActivityQuickView,
-            ActivitySentence,
         },
         data() {
             return {
@@ -431,6 +436,9 @@
                     venue: this.$t('Venue'),
                     settings: this.$t('Settings'),
                 }[type] || type;
+            },
+            sentenceParts(row) {
+                return activityParts(this.$t, row, this.actorLabel(row));
             },
             actorLabel(row) {
                 // Only a guest row names a visitor.
