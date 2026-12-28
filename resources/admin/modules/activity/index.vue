@@ -72,7 +72,7 @@
                                 :loading="loadingObjects"
                                 @update:model-value="value => setFilters({ object_id: value || 0, include_guests: value ? filters.include_guests : false })"
                             >
-                                <el-option v-for="option in objectOptions" :key="option.id" :label="option.label" :value="option.id" />
+                                <el-option v-for="option in shownObjects" :key="option.id" :label="option.label" :value="option.id" />
                             </el-select>
 
                             <el-checkbox
@@ -111,7 +111,7 @@
                             :loading="loadingUsers"
                             @update:model-value="value => setFilters({ actor: value || 0 })"
                         >
-                            <el-option v-for="user in userOptions" :key="user.id" :label="user.name" :value="user.id" />
+                            <el-option v-for="user in shownUsers" :key="user.id" :label="user.name" :value="user.id" />
                         </el-select>
 
                         <el-select
@@ -225,6 +225,7 @@
 </template>
 
 <script type="text/javascript">
+    import dayjs from 'dayjs';
     import { Close, Filter, Plus } from '@element-plus/icons-vue';
     import EmptyState from '@/components/EmptyState.vue';
     import ErrorState from '@/components/ErrorState.vue';
@@ -259,7 +260,8 @@
 
     const PER_PAGE = 20;
     const PAGE_SIZES = [10, 20, 50, 80, 100];
-    const isDate = value => /^\d{4}-\d{2}-\d{2}$/.test(value || '');
+    // dayjs rolls "2026-02-30" over to March, so a real date is one that comes back unchanged.
+    const isDate = value => /^\d{4}-\d{2}-\d{2}$/.test(value || '') && dayjs(value).format('YYYY-MM-DD') === value;
     const toId = value => (/^\d+$/.test(String(value || '')) ? Number(value) : 0);
 
     export default {
@@ -326,6 +328,23 @@
                     calendar: this.$t('All calendars'),
                     venue: this.$t('All venues'),
                 }[this.pickerType];
+            },
+            // A picked item or person missing from the loaded options (deleted, or from the URL) still needs a label.
+            shownObjects() {
+                const id = this.filters.object_id;
+
+                if (!id || this.objectOptions.some(option => option.id === id)) {
+                    return this.objectOptions;
+                }
+
+                const row = this.activities.find(item => item.object_type === this.pickerType && item.object_id === id);
+
+                return [{ id, label: row?.title || `#${id}` }, ...this.objectOptions];
+            },
+            shownUsers() {
+                const id = this.filters.actor;
+
+                return !id || this.userOptions.some(user => user.id === id) ? this.userOptions : [{ id, name: `#${id}` }, ...this.userOptions];
             },
             filterKinds() {
                 return [
@@ -414,7 +433,8 @@
                 }[type] || type;
             },
             actorLabel(row) {
-                if (!row.actor_id && row.channel === 'system') {
+                // Only a guest row names a visitor.
+                if (!row.actor_id && (row.channel === 'system' || row.object_type !== 'guest')) {
                     return this.$t('System');
                 }
 
@@ -562,6 +582,13 @@
                     },
                     onSuccess: response => {
                         if (version !== this.listVersion) {
+                            return;
+                        }
+
+                        const lastPage = response.activities.last_page;
+
+                        if (!response.activities.data.length && this.pagination.current_page > lastPage) {
+                            this.navigate(this.filters, this.viewId, true, lastPage);
                             return;
                         }
 
