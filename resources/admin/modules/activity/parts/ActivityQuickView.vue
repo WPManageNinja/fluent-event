@@ -70,9 +70,6 @@
     import ErrorState from '@/components/ErrorState.vue';
     import { itemRoute, statusLabel } from '../sentence';
 
-    // Logged as `true` when too long to copy into the row, so `true` there means "changed", not "yes".
-    const LONG_TEXT = ['description_md', 'email_footer', 'online_meeting_url', 'cover_url', 'map_url', 'address'];
-
     export default {
         name: 'ActivityQuickView',
         components: {
@@ -176,7 +173,8 @@
                 }[field] || (field.charAt(0).toUpperCase() + field.slice(1)).replace(/_/g, ' ');
             },
             displayValue(field, value) {
-                if (value === true && LONG_TEXT.includes(field)) {
+                // The log's mark for a value too long to copy; real on/off fields are stored as yes/no.
+                if (value === true) {
                     return this.$t('Changed');
                 }
 
@@ -211,8 +209,8 @@
                     return value === 'yes' ? this.$t('Yes') : this.$t('No');
                 }
 
-                if (typeof value === 'boolean') {
-                    return value ? this.$t('Yes') : this.$t('No');
+                if (value === false) {
+                    return this.$t('No');
                 }
 
                 // The editor saves a line's edge space as "&#x20;"; the event page drops it the same way.

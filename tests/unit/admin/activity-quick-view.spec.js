@@ -46,9 +46,10 @@ describe('ActivityQuickView', () => {
         expect(vm.displayValue('venue_id', 0)).toBe('—');
     });
 
-    it('reads a long link or address logged as true as changed, not yes', () => {
+    it('reads any value logged as true, too long to copy, as changed, not yes', () => {
         expect(view().displayValue('online_meeting_url', true)).toBe('Changed');
         expect(view().displayValue('address', true)).toBe('Changed');
-        expect(view().displayValue('enabled', true)).toBe('Yes');
+        expect(view().displayValue('from_name', true)).toBe('Changed');
+        expect(view().displayValue('reply_to_name', true)).toBe('Changed');
     });
 });
