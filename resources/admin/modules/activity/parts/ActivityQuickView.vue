@@ -71,7 +71,7 @@
     import { itemRoute, statusLabel } from '../sentence';
 
     // Logged as `true` when too long to copy into the row, so `true` there means "changed", not "yes".
-    const LONG_TEXT = ['description_md', 'email_footer'];
+    const LONG_TEXT = ['description_md', 'email_footer', 'online_meeting_url', 'cover_url', 'map_url', 'address'];
 
     export default {
         name: 'ActivityQuickView',
@@ -186,6 +186,29 @@
 
                 if (field === 'status') {
                     return statusLabel(this.$t, value);
+                }
+
+                if (field === 'calendar_id' || field === 'venue_id') {
+                    return value ? this.activity.names?.[field]?.[value] || `#${value}` : '—';
+                }
+
+                // Stored in UTC.
+                if (field === 'start_at' || field === 'end_at') {
+                    return this.$formatDateTime(this.$browserClock(value));
+                }
+
+                const label = {
+                    venue_type: { offline: this.$t('In Person'), online: this.$t('Online'), hybrid: this.$t('Hybrid') },
+                    entry_type: { open: this.$t('Open'), rsvp: this.$t('RSVP'), none: this.$t('None') },
+                    capacity: { 0: this.$t('Unlimited') },
+                }[field]?.[value];
+
+                if (label) {
+                    return label;
+                }
+
+                if (['waitlist', 'show_guest_count', 'show_spots_left'].includes(field)) {
+                    return value === 'yes' ? this.$t('Yes') : this.$t('No');
                 }
 
                 if (typeof value === 'boolean') {

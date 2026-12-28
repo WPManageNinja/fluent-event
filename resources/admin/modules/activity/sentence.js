@@ -45,6 +45,10 @@ export function statusLabel($t, status) {
         checked_in: $t('Checked In'),
         waitlisted: $t('Waitlisted'),
         cancelled: $t('Cancelled'),
+        public: $t('Public'),
+        unlisted: $t('Unlisted'),
+        private: $t('Private'),
+        draft: $t('Draft'),
     }[status] || status || '';
 }
 

@@ -262,6 +262,31 @@ class ActivityLogTest extends IntegrationTestCase
         $this->assertTrue($byTitle['']['object_exists']);
     }
 
+    public function test_one_activity_names_the_calendars_and_venues_it_logged_by_id()
+    {
+        $event = $this->createEvent();
+        $from = (int) $event->calendar_id;
+        $to = $this->createCalendar();
+        $venue = $this->rest('POST', 'venues', ['name' => 'Bar & Grill', 'address' => '1 High Street'])['data']['venue'];
+
+        $response = $this->rest('PATCH', "events/{$event->id}", $this->eventPayload($event, [
+            'calendar_id' => $to->id,
+            'venue_type'  => 'offline',
+            'venue_id'    => $venue['id'],
+        ]));
+        $this->assertSame(200, $response['status'], wp_json_encode($response['data']));
+
+        list(, $moved, $updated) = $this->logged();
+
+        $names = $this->rest('GET', "activities/{$moved->id}")['data']['activity']['names'];
+        $this->assertSame([$from, (int) $to->id], array_keys($names['calendar_id']));
+        $this->assertSame($to->title, $names['calendar_id'][$to->id]);
+
+        $names = $this->rest('GET', "activities/{$updated->id}")['data']['activity']['names'];
+        $this->assertSame([$venue['id'] => 'Bar & Grill'], $names['venue_id']);
+        $this->assertSame([], $names['calendar_id']);
+    }
+
     public function test_the_activity_api_filters_an_event_with_its_guests_and_pages()
     {
         $event = $this->createEvent();
