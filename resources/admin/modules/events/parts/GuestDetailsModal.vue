@@ -154,6 +154,7 @@
             fetchHistory() {
                 // A reply from an earlier open of this guest must not fill the fresh one.
                 const token = this.historyToken;
+                this.historyError = '';
 
                 this.$requestServer({
                     path: 'activities',

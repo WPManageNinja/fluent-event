@@ -31,4 +31,17 @@ describe('GuestDetailsModal History', () => {
         requests[1].onSuccess({ activities: { data: [{ id: 2 }] } });
         expect(wrapper.vm.history).toEqual([{ id: 2 }]);
     });
+
+    it('drops the error once a retry brings the rows', () => {
+        const { wrapper, requests } = mountModal();
+        wrapper.vm.loadHistory(['history']);
+        requests[0].onError({ message: 'Server broke' });
+        expect(wrapper.vm.historyError).toBe('Server broke');
+
+        wrapper.vm.fetchHistory();
+        requests[1].onSuccess({ activities: { data: [{ id: 1 }] } });
+
+        expect(wrapper.vm.historyError).toBe('');
+        expect(wrapper.vm.history).toEqual([{ id: 1 }]);
+    });
 });
