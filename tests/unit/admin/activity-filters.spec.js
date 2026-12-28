@@ -57,4 +57,14 @@ describe('Activity filters', () => {
         expect(wrapper.text()).toContain('Jane');
         expect(wrapper.text()).not.toContain('#');
     });
+
+    it('keeps the picked person when a search does not return them', async () => {
+        const wrapper = mountFilters({ actor: 5 });
+        await wrapper.setProps({ activities: [{ id: 1, object_type: 'event', object_id: 7, actor_id: 5, actor_name: 'Jane' }] });
+
+        wrapper.vm.$requestServer = ({ onSuccess }) => onSuccess({ users: [{ id: 8, name: 'Adam' }] });
+        wrapper.vm.searchUsers('');
+
+        expect(wrapper.vm.shownUsers).toEqual([{ id: 5, name: 'Jane' }, { id: 8, name: 'Adam' }]);
+    });
 });

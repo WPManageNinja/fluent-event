@@ -344,7 +344,10 @@
                     errorState: null,
                     errorNotify: true,
                     onSuccess: response => {
-                        this.userOptions = response.users.map(user => ({ id: user.id, name: user.name }));
+                        const picked = this.userOptions.find(user => user.id === this.filters.actor);
+                        const users = response.users.map(user => ({ id: user.id, name: user.name }));
+
+                        this.userOptions = picked && !users.some(user => user.id === picked.id) ? [picked, ...users] : users;
                     },
                 });
             },
