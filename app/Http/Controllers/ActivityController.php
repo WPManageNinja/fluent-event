@@ -21,8 +21,8 @@ class ActivityController extends Controller
             'channel'        => $request->getSafe('channel', 'sanitize_key', ''),
             'from'           => $request->getSafe('from', 'sanitize_text_field', ''),
             'to'             => $request->getSafe('to', 'sanitize_text_field', ''),
-            // As typed: sanitizing would turn "<" into "&lt;" or strip "<3>". The value only reaches a prepared LIKE.
-            'search'         => trim((string) $request->get('search', '')),
+            // Not sanitized: that would strip "<3>". Decoded like the stored names (ActivityService::clip()); only reaches a prepared LIKE.
+            'search'         => trim(wp_specialchars_decode((string) $request->get('search', ''), ENT_QUOTES)),
             'sort'           => $request->getSafe('sort', 'sanitize_key', 'desc') ?: 'desc',
             'cursor'         => $request->getSafe('cursor', 'absint', 0),
         ];

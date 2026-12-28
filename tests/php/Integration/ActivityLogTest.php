@@ -304,6 +304,20 @@ class ActivityLogTest extends IntegrationTestCase
         }
     }
 
+    public function test_a_search_with_a_literal_entity_code_finds_the_name()
+    {
+        // The log stores "Rock & Roll" for this name, so the term must go through the same decoding.
+        ActivityService::record('calendar', 999010, 'updated', ['title' => 'Rock &amp; Roll']);
+        ActivityService::record('calendar', 999010, 'updated', ['title' => 'Jazz Night']);
+
+        foreach (['Rock &amp; Roll', 'Rock & Roll'] as $search) {
+            $response = $this->rest('GET', 'activities', ['search' => $search, 'object_type' => 'calendar', 'object_id' => 999010]);
+
+            $this->assertSame(200, $response['status'], wp_json_encode($response['data']));
+            $this->assertSame(['Rock & Roll'], array_column($response['data']['activities'], 'title'), $search);
+        }
+    }
+
     public function test_a_request_cannot_choose_the_channel_of_an_admin_edit()
     {
         $event = $this->createEvent();
