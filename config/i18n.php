@@ -95,6 +95,8 @@ return [
             'In the block editor, add the FluentEvent Single Event block, then pick this event in its settings.' => __('In the block editor, add the FluentEvent Single Event block, then pick this event in its settings.', 'fluent-event'),
             'Map Link' => __('Map Link', 'fluent-event'),
             'New Venue' => __('New Venue', 'fluent-event'),
+            'History' => __('History', 'fluent-event'),
+            'No history yet.' => __('No history yet.', 'fluent-event'),
             'No venues found' => __('No venues found', 'fluent-event'),
             'No venues match your search.' => __('No venues match your search.', 'fluent-event'),
             'No venues yet' => __('No venues yet', 'fluent-event'),

@@ -3551,6 +3551,52 @@
 }
 
 .fe-guest-details {
+    &__history.el-collapse {
+        // Element Plus fills the panel with its page color, near-black against the dark dialog.
+        --el-collapse-header-bg-color: transparent;
+        --el-collapse-content-bg-color: transparent;
+
+        margin-top: var(--fe-space-4, 16px);
+    }
+
+    &__timeline {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__event {
+        display: flex;
+        flex-direction: column;
+        gap: var(--fe-space-1, 4px);
+        margin: 0;
+        padding: var(--fe-space-2, 8px) 0;
+        border-bottom: 1px solid var(--fe-primary-border, #eaecf0);
+
+        &:last-child {
+            border-bottom: 0;
+        }
+    }
+
+    &__event-title,
+    &__event-text {
+        font-size: var(--fe-text-sm, 14px);
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+        color: var(--fe-primary-text, #19283a);
+    }
+
+    &__event-title {
+        font-weight: 500;
+    }
+
+    &__event-date,
+    &__empty {
+        margin: 0;
+        font-size: var(--fe-text-xs, 12px);
+        color: var(--fe-secondary-text, #525866);
+    }
+
     &__identity {
         display: flex;
         align-items: center;
