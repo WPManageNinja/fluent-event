@@ -265,6 +265,9 @@
                             this.filterOrder.push(item.key);
                         }
                     });
+
+                    // A chip with a value isn't pending any more, so going back to before it removes it.
+                    this.pendingFilters = this.pendingFilters.filter(key => !this.filterKinds.some(item => item.key === key && item.set));
                 },
             },
             // The person filter shows a name for an id from the URL once a row by them is on screen.

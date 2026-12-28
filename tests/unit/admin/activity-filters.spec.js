@@ -67,4 +67,18 @@ describe('Activity filters', () => {
 
         expect(wrapper.vm.shownUsers).toEqual([{ id: 5, name: 'Jane' }, { id: 8, name: 'Adam' }]);
     });
+
+    it('leaves no empty chip when Back undoes an added filter', async () => {
+        const wrapper = mountFilters({}, [], { ElSelect: { template: '<div />', methods: { focus() {} } } });
+        const chips = () => wrapper.vm.shownFilters.map(item => item.key);
+
+        wrapper.vm.addFilter('channel');
+        expect(chips()).toEqual(['channel']);
+
+        await wrapper.setProps({ filters: { ...NONE, channel: 'admin' } });
+        expect(chips()).toEqual(['channel']);
+
+        await wrapper.setProps({ filters: { ...NONE } });
+        expect(chips()).toEqual([]);
+    });
 });
