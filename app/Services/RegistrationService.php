@@ -190,7 +190,7 @@ class RegistrationService
 
     /**
      * A logged-out visitor's registration by name and email, already validated. Going, or waitlisted on a full event
-     * with a waitlist: the email's not-going row comes back on, keeping its name; otherwise a new row.
+     * with a waitlist: the email's not-going row comes back on, under the name just given; otherwise a new row.
      *
      * @param array $source source and source_id.
      * @return array|false|string [Guest, its status before, or null when created]; false when the row changed under
@@ -219,7 +219,7 @@ class RegistrationService
                 // Claimed against "not going" with no account, so two requests coming back together send one
                 // confirmation, and a row linked to an account meanwhile is left alone.
                 $claimed = Guest::query()->where('id', $guest->id)->where('status', 'not_going')->whereNull('user_id')
-                    ->update(['status' => $status]);
+                    ->update(['status' => $status, 'name' => $data['name']]);
                 $guest = Guest::query()->find($guest->id);
 
                 // An admin cancelled or deleted the row meanwhile.

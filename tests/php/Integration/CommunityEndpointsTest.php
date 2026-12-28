@@ -513,7 +513,7 @@ class CommunityEndpointsTest extends IntegrationTestCase
         $this->assertCount(1, $guests);
         $this->assertSame((int) $existing->id, (int) $guests[0]->id);
         $this->assertSame('going', $guests[0]->status);
-        $this->assertSame('Name Before', $guests[0]->name);
+        $this->assertSame('Someone else', $guests[0]->name);
         $this->assertTrue($this->hasQueuedAction('fluent_event/send_registration_confirmation', [(int) $existing->id]));
     }
 

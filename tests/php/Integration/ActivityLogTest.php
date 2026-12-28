@@ -3,13 +3,8 @@
 namespace FluentEvent\Tests\Integration;
 
 use FluentEvent\App\Models\Activity;
-use FluentEvent\App\Models\Meta;
+use FluentEvent\App\Models\Guest;
 use FluentEvent\App\Services\ActivityService;
-use FluentEvent\App\Services\Settings;
-use FluentEvent\Modules\FluentCommunity\CommunityEvents;
-use FluentEvent\Modules\FluentCommunity\FeedHandler;
-use FluentEvent\Modules\FluentCommunity\SpaceHandler;
-use FluentEvent\App\Services\CalendarService;
 use FluentEvent\Tests\IntegrationTestCase;
 
 class ActivityLogTest extends IntegrationTestCase
@@ -24,10 +19,9 @@ class ActivityLogTest extends IntegrationTestCase
         parent::setUp();
 
         $this->lastId = (int) Activity::query()->max('id');
-        // A request's channel is static; one test's must not reach the next.
-        ActivityService::setChannel(null);
         $this->adminId = $this->createAdmin();
         $this->actAs($this->adminId);
+        wp_get_current_user()->display_name = 'Boss';
     }
 
     private function logged()
@@ -35,205 +29,197 @@ class ActivityLogTest extends IntegrationTestCase
         return Activity::query()->where('id', '>', $this->lastId)->orderBy('id')->get()->all();
     }
 
-    public function test_an_event_update_logs_only_what_changed_and_a_calendar_move_on_its_own_row()
+    private function texts()
     {
-        $event = $this->createEvent();
-        $calendar = $this->createCalendar();
-        $previousCalendarId = (int) $event->calendar_id;
-
-        $response = $this->rest('PATCH', "events/{$event->id}", $this->eventPayload($event, [
-            'title'       => 'Renamed',
-            'calendar_id' => $calendar->id,
-        ]));
-        $this->assertSame(200, $response['status'], wp_json_encode($response['data']));
-
-        $rows = $this->logged();
-        $this->assertSame(['event/calendar_changed', 'event/updated'], array_map(function ($row) {
-            return $row->action;
-        }, $rows));
-
-        list($moved, $updated) = $rows;
-        $this->assertSame((int) $event->id, $updated->object_id);
-        $this->assertSame((int) $calendar->id, $updated->source_id);
-        $this->assertSame($this->adminId, $updated->actor_id);
-        $this->assertSame('admin', $updated->channel);
-        $this->assertSame('Renamed', $updated->title);
-        $this->assertSame('Integration event', $updated->before_data['title']);
-        $this->assertSame('Renamed', $updated->after_data['title']);
-        $this->assertArrayNotHasKey('calendar_id', $updated->after_data);
-
-        $this->assertSame(['calendar_id' => $previousCalendarId], $moved->before_data);
-        $this->assertSame(['calendar_id' => (int) $calendar->id], $moved->after_data);
+        return array_map(function ($row) {
+            return [$row->action, $row->title, $row->description];
+        }, $this->logged());
     }
 
-    public function test_a_save_that_changes_nothing_logs_nothing()
+    private function registerVisitor($event, $name, $email = 'visitor@example.test')
     {
-        $calendar = $this->createCalendar();
+        // Each call is its own request, so the last one's channel must not carry over.
+        ActivityService::setChannel(null);
 
-        $response = $this->rest('PATCH', "calendars/{$calendar->id}", [
-            'title'       => $calendar->title,
-            'slug'        => $calendar->slug,
-            'status'      => $calendar->status,
-            'theme_color' => $calendar->meta['theme_color'],
+        $response = $this->rest('POST', "portal/events/{$event->id}/register-guest", [
+            'name' => $name, 'email' => $email, 'nonce' => wp_create_nonce('fevent_portal_register_' . $event->id),
         ]);
         $this->assertSame(200, $response['status'], wp_json_encode($response['data']));
-
-        $this->assertSame([], $this->logged());
     }
 
-    public function test_a_deleted_event_keeps_its_title_and_last_values()
+    public function test_a_visitor_registering_and_coming_back_is_logged_by_name()
     {
-        $event = $this->createEvent(['title' => 'Going away']);
+        $this->createPublicPages();
+        $this->actAs(0);
+        $event = $this->createEvent(['title' => 'Launch'], ['entry_type' => 'open']);
 
-        $this->assertSame(200, $this->rest('DELETE', "events/{$event->id}")['status']);
+        $this->registerVisitor($event, 'Jane');
+        $guest = Guest::query()->where('event_id', $event->id)->first();
+        $guest->fill(['status' => 'not_going'])->save();
+        $this->registerVisitor($event, 'Jane D');
 
-        $rows = $this->logged();
-        $this->assertCount(1, $rows);
-        $this->assertSame('event/deleted', $rows[0]->action);
-        $this->assertSame('Going away', $rows[0]->title);
-        $this->assertSame('Going away', $rows[0]->before_data['title']);
-        $this->assertNull($rows[0]->after_data);
-    }
-
-    public function test_a_settings_save_logs_the_group_and_flags_long_text()
-    {
-        $before = Settings::get(Settings::EMAIL);
-
-        do_action('fluent_event/settings/email_updated', array_merge($before, [
-            'from_name'    => 'Changed sender',
-            'email_footer' => str_repeat('A long footer. ', 20),
-        ]), $before);
-
-        $rows = $this->logged();
-        $this->assertCount(1, $rows);
-        $this->assertSame('settings/email/updated', $rows[0]->action);
-        $this->assertNull($rows[0]->object_id);
-        $this->assertSame('Changed sender', $rows[0]->after_data['from_name']);
-        $this->assertTrue($rows[0]->after_data['email_footer']);
-    }
-
-    public function test_a_request_cannot_choose_the_channel_of_an_admin_edit()
-    {
-        $event = $this->createEvent();
-
-        $response = $this->rest('PATCH', "events/{$event->id}", $this->eventPayload($event, [
-            'title'   => 'Edited through the API',
-            'channel' => 'fcom',
-        ]));
-        $this->assertSame(200, $response['status'], wp_json_encode($response['data']));
-
-        $rows = $this->logged();
-        $this->assertSame('event/updated', $rows[0]->action);
-        $this->assertSame('admin', $rows[0]->channel);
-    }
-
-    public function test_a_created_and_deleted_event_flags_a_long_description()
-    {
-        $event = $this->createEvent([], ['description_md' => str_repeat('A long description. ', 12)]);
-
-        do_action('fluent_event/event/created', $event);
-        $this->assertSame(200, $this->rest('DELETE', "events/{$event->id}")['status']);
-
-        list($created, $deleted) = $this->logged();
-        $this->assertTrue($created->after_data['description_md']);
-        $this->assertTrue($deleted->before_data['description_md']);
-    }
-
-    public function test_an_event_post_deleted_outside_the_plugin_keeps_its_title()
-    {
-        $event = $this->createEvent(['title' => 'Deleted by WP-CLI']);
-
-        wp_delete_post($event->post_id, true);
-
-        $rows = $this->logged();
-        $this->assertCount(1, $rows);
-        $this->assertSame('event/deleted', $rows[0]->action);
-        $this->assertSame('Deleted by WP-CLI', $rows[0]->title);
-        $this->assertSame('Deleted by WP-CLI', $rows[0]->before_data['title']);
-    }
-
-    public function test_a_calendar_title_is_logged_as_entered_not_escaped()
-    {
-        $calendar = $this->createCalendar();
-
-        $response = $this->rest('PATCH', "calendars/{$calendar->id}", [
-            'title'       => 'Seats < 10 & up',
-            'slug'        => $calendar->slug,
-            'status'      => $calendar->status,
-            'theme_color' => $calendar->meta['theme_color'],
-        ]);
-        $this->assertSame(200, $response['status'], wp_json_encode($response['data']));
-
-        $this->assertSame('Seats < 10 & up', $this->logged()[0]->after_data['title']);
-    }
-
-    public function test_names_are_logged_as_plain_text_however_their_source_escaped_them()
-    {
-        // Every form a source may hand over: raw (event, venue), sanitize_text_field (calendar, guest), fully escaped.
-        $name = "Tom & Jerry's < 3";
-        foreach ([$name, sanitize_text_field($name), esc_html($name)] as $stored) {
-            ActivityService::record('calendar', 999001, 'updated', ['title' => $stored, 'actor_name' => $stored]);
-        }
-
-        // Logged out, so the row takes the given actor_name.
-        wp_set_current_user(0);
-        ActivityService::record('calendar', 999001, 'updated', ['actor_name' => sanitize_text_field($name)]);
-
-        $rows = $this->logged();
-        $this->assertSame([$name, $name, $name, null], array_map(function ($row) {
-            return $row->title;
-        }, $rows));
-        $this->assertSame($name, $rows[3]->actor_name);
-    }
-
-    public function test_deleting_the_post_of_a_draft_event_logs_the_unlink()
-    {
-        $event = $this->createEvent(['status' => 'draft']);
-        Meta::create([
-            'object_type' => Meta::OBJECT_TYPE_EVENT,
-            'object_id'   => $event->id,
-            'meta_key'    => CommunityEvents::FEED_META_KEY,
-            'value'       => 987654,
-        ]);
-
-        (new FeedHandler())->parkEvent((object) ['id' => 987654, 'meta' => ['event_id' => $event->id]]);
-
-        $rows = $this->logged();
-        $this->assertCount(1, $rows);
-        $this->assertSame('event/updated', $rows[0]->action);
-        $this->assertSame('fcom', $rows[0]->channel);
-        $this->assertSame(['community_post_id' => 987654], $rows[0]->before_data);
-        $this->assertSame(['community_post_id' => null], $rows[0]->after_data);
-    }
-
-    public function test_a_venue_title_is_logged_as_entered_not_escaped()
-    {
-        $response = $this->rest('POST', 'venues', ['name' => 'Bar & Grill', 'address' => '1 High Street']);
-        $this->assertSame(200, $response['status'], wp_json_encode($response['data']));
+        $this->assertSame([
+            ['guest/registered', 'Registered', 'Jane (visitor) registered for Launch'],
+            ['guest/rejoined', 'Going again', 'Jane D (visitor) is going to Launch again'],
+        ], $this->texts());
 
         $row = $this->logged()[0];
-        $this->assertSame('venue/created', $row->action);
-        $this->assertSame('Bar & Grill', $row->title);
+        $this->assertSame((int) $guest->id, $row->object_id);
+        $this->assertSame((int) $event->id, $row->parent_id);
+        $this->assertNull($row->actor_id);
+        $this->assertSame('public', $row->channel);
+        $this->assertNotEmpty($row->created_at);
     }
 
-    public function test_deleting_a_space_logs_the_unlink_of_its_draft_events()
+    public function test_a_visitor_on_a_full_event_is_logged_as_joining_the_waitlist()
     {
-        $calendar = $this->createCalendar(['meta' => [CalendarService::SPACE_META_KEY => 987650]]);
-        $event = $this->createEvent(['calendar_id' => $calendar->id, 'status' => 'draft']);
-        Meta::create([
-            'object_type' => Meta::OBJECT_TYPE_EVENT,
-            'object_id'   => $event->id,
-            'meta_key'    => CommunityEvents::FEED_META_KEY,
-            'value'       => 987651,
+        $this->createPublicPages();
+        $this->actAs(0);
+        $event = $this->createEvent(['title' => 'Launch'], ['entry_type' => 'open', 'capacity' => 1, 'waitlist' => 'yes']);
+        $this->createGuest($event);
+
+        $this->registerVisitor($event, 'Jane');
+
+        $this->assertSame([
+            ['guest/waitlisted', 'Joined the waitlist', 'Jane (visitor) joined the waitlist for Launch'],
+        ], $this->texts());
+    }
+
+    public function test_a_signed_in_person_registering_someone_else_is_named()
+    {
+        $this->createPublicPages();
+        $event = $this->createEvent(['title' => 'Launch'], ['entry_type' => 'open']);
+
+        $this->registerVisitor($event, 'Jane');
+
+        $this->assertSame([['guest/registered', 'Registered', 'Boss registered Jane for Launch']], $this->texts());
+        $this->assertSame($this->adminId, $this->logged()[0]->actor_id);
+    }
+
+    public function test_a_member_rsvp_is_logged_going_then_not_going()
+    {
+        $event = $this->createEvent(['title' => 'Launch'], ['entry_type' => 'rsvp']);
+        $guest = $this->createGuest($event, ['name' => 'Boss', 'user_id' => $this->adminId]);
+        ActivityService::setChannel('fcom');
+
+        do_action('fluent_event/guest/created', $guest);
+        $guest->fill(['status' => 'not_going'])->save();
+        do_action('fluent_event/guest/updated', $guest, 'going');
+
+        $this->assertSame([
+            ['guest/rsvp_going', 'Going', 'Boss is going to Launch'],
+            ['guest/left', 'Not going', 'Boss is not going to Launch'],
+        ], $this->texts());
+    }
+
+    public function test_an_admin_adding_and_editing_a_guest_is_logged_and_an_empty_save_is_not()
+    {
+        $event = $this->createEvent(['title' => 'Launch']);
+
+        $this->assertSame(200, $this->rest('POST', "events/{$event->id}/guests", ['name' => 'Ada', 'email' => 'ada@example.test'])['status']);
+        $guest = Guest::query()->where('event_id', $event->id)->first();
+        $url = "events/{$event->id}/guests/{$guest->id}";
+
+        foreach ([
+            ['name' => 'Ada', 'email' => 'ada@example.test', 'status' => 'going'],
+            ['status' => 'checked_in'],
+            ['name' => 'Ada L', 'email' => 'l@example.test'],
+            ['name' => 'Ada B', 'status' => 'cancelled'],
+        ] as $data) {
+            $response = $this->rest('PATCH', $url, $data);
+            $this->assertSame(200, $response['status'], wp_json_encode($response['data']));
+        }
+
+        $this->assertSame([
+            ['guest/created', 'Added by an admin', 'Boss added Ada to Launch as Going'],
+            ['guest/status_changed', 'Marked as Checked In', "Boss changed Ada's status from Going to Checked In"],
+            ['guest/updated', 'Details updated', "Boss changed Ada L's name and email"],
+            ['guest/updated', 'Details updated', "Boss changed Ada B's name, and the status from Checked In to Cancelled"],
+        ], $this->texts());
+        $this->assertSame('admin', $this->logged()[0]->channel);
+    }
+
+    public function test_a_bulk_status_change_logs_each_changed_guest()
+    {
+        $event = $this->createEvent();
+        $ada = $this->createGuest($event, ['name' => 'Ada']);
+        $bob = $this->createGuest($event, ['name' => 'Bob', 'status' => 'cancelled']);
+
+        $response = $this->rest('POST', "events/{$event->id}/guests/bulk-action", [
+            'action' => 'change_status', 'status' => 'cancelled', 'guest_ids' => [$ada->id, $bob->id],
         ]);
+        $this->assertSame(200, $response['status'], wp_json_encode($response['data']));
 
-        (new SpaceHandler())->parkCalendar((object) ['id' => 987650]);
+        $this->assertSame([
+            ['guest/bulk_updated', 'Marked as Cancelled', "Boss changed Ada's status from Going to Cancelled"],
+        ], $this->texts());
+    }
 
-        $rows = array_values(array_filter($this->logged(), function ($row) {
-            return $row->object_type === 'event';
-        }));
-        $this->assertCount(1, $rows);
-        $this->assertSame(['community_post_id' => 987651], $rows[0]->before_data);
-        $this->assertSame(['community_post_id' => null], $rows[0]->after_data);
+    public function test_a_typed_entity_and_a_long_name_are_logged_as_the_guest_list_shows_them()
+    {
+        $this->createPublicPages();
+        $this->actAs(0);
+        $event = $this->createEvent(['title' => 'Q & A'], ['entry_type' => 'open']);
+        $long = str_repeat('b', 255);
+
+        $this->registerVisitor($event, 'Tom &amp; Co');
+        $this->registerVisitor($event, $long, 'long@example.test');
+
+        $this->assertSame('Tom &amp; Co (visitor) registered for Q & A', $this->logged()[0]->description);
+        $this->assertSame($long . ' (visitor) registered for Q & A', $this->logged()[1]->description);
+    }
+
+    public function test_a_guests_history_is_newest_first_and_only_theirs()
+    {
+        $event = $this->createEvent();
+        $ada = $this->createGuest($event);
+        $bob = $this->createGuest($event);
+        ActivityService::record($ada, 'registered', 'First', 'a');
+        ActivityService::record($bob, 'registered', 'Other', 'b');
+        ActivityService::record($ada, 'left', 'Second', 'c');
+
+        $response = $this->rest('GET', "events/{$event->id}/guests/{$ada->id}/activities");
+
+        $this->assertSame(200, $response['status']);
+        $rows = json_decode(wp_json_encode($response['data']), true)['activities'];
+        $this->assertSame(['Second', 'First'], array_column($rows, 'title'));
+
+        $other = $this->createEvent();
+        $this->assertSame(404, $this->rest('GET', "events/{$other->id}/guests/{$ada->id}/activities")['status']);
+    }
+
+    /**
+     * @dataProvider deletions
+     */
+    public function test_deleting_takes_the_guests_history_and_leaves_others($how)
+    {
+        $event = $this->createEvent();
+        $guest = $this->createGuest($event);
+        $kept = $this->createGuest($this->createEvent(['calendar_id' => $this->createCalendar()->id]));
+        ActivityService::record($guest, 'registered', 'Registered', 'x');
+        ActivityService::record($kept, 'registered', 'Registered', 'y');
+
+        if ($how === 'post') {
+            wp_delete_post($event->post_id, true);
+        } else {
+            $response = [
+                'guest'    => ['DELETE', "events/{$event->id}/guests/{$guest->id}", []],
+                'bulk'     => ['POST', "events/{$event->id}/guests/bulk-action", ['action' => 'delete', 'guest_ids' => [$guest->id]]],
+                'event'    => ['DELETE', "events/{$event->id}", []],
+                'calendar' => ['DELETE', "calendars/{$event->calendar_id}", []],
+            ][$how];
+            $response = $this->rest(...$response);
+            $this->assertSame(200, $response['status'], wp_json_encode($response['data']));
+        }
+
+        $this->assertNull(Guest::query()->find($guest->id));
+        $this->assertSame([(int) $kept->id], array_map(function ($row) {
+            return $row->object_id;
+        }, $this->logged()));
+    }
+
+    public function deletions()
+    {
+        return ['guest' => ['guest'], 'bulk' => ['bulk'], 'event' => ['event'], 'calendar' => ['calendar'], 'post outside the plugin' => ['post']];
     }
 }

@@ -3,7 +3,6 @@
 namespace FluentEvent\App\Http\Controllers;
 
 use FluentEvent\App\Models\Calendar;
-use FluentEvent\App\Services\ActivityService;
 use FluentEvent\App\Services\ReportService;
 use FluentEvent\App\Http\Requests\CalendarRequest;
 use FluentEvent\Framework\Http\Request\Request;
@@ -107,11 +106,9 @@ class CalendarController extends Controller
             CalendarRequest::messages()
         );
 
-        $before = ActivityService::calendarSnapshot($calendar);
-
         $calendar->fill(CalendarRequest::format($data, $calendar->meta))->save();
 
-        do_action('fluent_event/calendar/updated', $calendar, $before);
+        do_action('fluent_event/calendar/updated', $calendar);
 
         return [
             'message'  => __('Calendar has been successfully updated', 'fluent-event'),

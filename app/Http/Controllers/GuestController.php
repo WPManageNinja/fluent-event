@@ -2,10 +2,12 @@
 
 namespace FluentEvent\App\Http\Controllers;
 
+use FluentEvent\App\Models\Activity;
 use FluentEvent\App\Models\Event;
 use FluentEvent\App\Models\Guest;
 use FluentEvent\App\Services\EventReminderService;
 use FluentEvent\App\Http\Requests\GuestRequest;
+use FluentEvent\Facade\DB;
 use FluentEvent\Framework\Support\Arr;
 use FluentEvent\Framework\Http\Request\Request;
 
@@ -32,6 +34,22 @@ class GuestController extends Controller
         return [
             'guests' => $guests,
             'counts' => $this->guestCounts($event->id, $search)
+        ];
+    }
+
+    // One guest's history, newest first.
+    public function getActivities(Request $request, $eventId, $guestId)
+    {
+        $guest = $this->findGuest($eventId, $guestId);
+
+        return [
+            'activities' => Activity::query()
+                ->select(['id', 'title', 'description', 'created_at'])
+                ->where('object_type', 'guest')
+                ->where('object_id', $guest->id)
+                ->orderBy('id', 'DESC')
+                ->limit(100)
+                ->get()
         ];
     }
 
@@ -143,9 +161,18 @@ class GuestController extends Controller
         $data = GuestRequest::sanitize($request->all());
         $this->validate($data, GuestRequest::bulkRules($data), GuestRequest::messages());
 
+        // Row locks: another admin's change waits, so the statuses read here are the ones this update replaces.
+        return DB::transaction(function () use ($request, $event, $data) {
+            return $this->applyBulkAction($request, $event, $data);
+        });
+    }
+
+    protected function applyBulkAction(Request $request, $event, array $data)
+    {
         $guests = Guest::query()
             ->where('event_id', $event->id)
             ->whereIn('id', $data['guest_ids'])
+            ->lockForUpdate()
             ->get();
 
         // No email on delete: a queued job can't load a deleted row, and sending inline would loop wp_mail on the request.

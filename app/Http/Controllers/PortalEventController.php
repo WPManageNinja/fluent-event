@@ -5,6 +5,7 @@ namespace FluentEvent\App\Http\Controllers;
 use FluentEvent\App\Http\Requests\GuestRequest;
 use FluentEvent\App\Models\Event;
 use FluentEvent\App\Services\EventPageService;
+use FluentEvent\App\Services\ActivityService;
 use FluentEvent\App\Services\EventService;
 use FluentEvent\App\Services\RateLimiter;
 use FluentEvent\App\Services\RegistrationService;
@@ -21,6 +22,8 @@ class PortalEventController extends Controller
     // they hold a seat on. An open event's registration comes through the form, in registerGuest().
     public function register(Request $request, $id)
     {
+        ActivityService::setChannel('public');
+
         // Shares 'rsvp' with the portal's member endpoint, so switching pages gives no new allowance.
         if (RateLimiter::isSpamming('rsvp', 10)) {
             return $this->tooManyRequests();
@@ -60,6 +63,8 @@ class PortalEventController extends Controller
     // keeping their account's email registers by account, so it shows as theirs; another email registers a visitor.
     public function registerGuest(Request $request, $id)
     {
+        ActivityService::setChannel('public');
+
         if (RateLimiter::isSpamming('register_guest', 5)) {
             return $this->tooManyRequests();
         }

@@ -4,7 +4,6 @@ namespace FluentEvent\App\Http\Controllers;
 
 use FluentEvent\App\Models\Event;
 use FluentEvent\App\Models\Guest;
-use FluentEvent\App\Services\ActivityService;
 use FluentEvent\App\Services\EventPageService;
 use FluentEvent\App\Services\EventService;
 use FluentEvent\App\Services\PostService;
@@ -180,7 +179,6 @@ class EventController extends Controller
 
         $previousCalendarId = (int) $event->calendar_id;
         $calendarId         = (int) Arr::get($data, 'calendar_id');
-        $before             = ActivityService::eventSnapshot($event);
 
         try {
             DB::transaction(function () use ($event, $data, $timezone, $calendarId, $previousCalendarId) {
@@ -215,7 +213,7 @@ class EventController extends Controller
             do_action('fluent_event/venue/created', $venue);
         }
 
-        do_action('fluent_event/event/updated', $event, $before);
+        do_action('fluent_event/event/updated', $event);
 
         if ($calendarId !== $previousCalendarId) {
             do_action('fluent_event/event/calendar_changed', $event, $previousCalendarId);

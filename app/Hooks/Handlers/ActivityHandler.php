@@ -2,230 +2,210 @@
 
 namespace FluentEvent\App\Hooks\Handlers;
 
-use FluentEvent\App\CPT\EventPost;
+use FluentEvent\App\Models\Activity;
 use FluentEvent\App\Models\Event;
 use FluentEvent\App\Services\ActivityService;
+use FluentEvent\Framework\Support\Arr;
 
 /**
- * Turns the plugin's own hooks into activity rows. An update hook passes the record as it was
- * before the save, so the row holds only the fields that changed.
+ * Turns the guest hooks into activity rows, and deletes a guest's rows with the guest.
+ * The text is plain and saved as shown: every sink must escape it.
  */
 class ActivityHandler
 {
-    // Snapshots taken on before_deleted, while the post and term still exist, for the deleted hook.
-    protected $deleting = [];
-
     public function register()
     {
-        add_action('fluent_event/event/created', [$this, 'eventCreated']);
-        add_action('fluent_event/event/updated', [$this, 'eventUpdated'], 10, 2);
-        // Before CleanupHandler (10) and the fcom bridge (5) remove the post and its links.
-        add_action('fluent_event/event/before_deleted', [$this, 'eventDeleting'], 1);
-        add_action('fluent_event/event/deleted', [$this, 'eventDeleted']);
-        // A post deleted outside the plugin is gone, venue link and all, before its event's before_deleted.
-        add_action('before_delete_post', [$this, 'eventPostDeleting'], 10, 2);
-
-        add_action('fluent_event/calendar/created', [$this, 'calendarCreated']);
-        add_action('fluent_event/calendar/updated', [$this, 'calendarUpdated'], 10, 2);
-        add_action('fluent_event/calendar/before_deleted', [$this, 'calendarDeleting'], 1);
-        add_action('fluent_event/calendar/deleted', [$this, 'calendarDeleted']);
-
-        add_action('fluent_event/venue/created', [$this, 'venueCreated']);
-        add_action('fluent_event/venue/updated', [$this, 'venueUpdated'], 10, 2);
-        add_action('fluent_event/venue/before_deleted', [$this, 'venueDeleting'], 1);
-        add_action('fluent_event/venue/deleted', [$this, 'venueDeleted']);
-
-        add_action('fluent_event/settings/general_updated', [$this, 'generalSettingsUpdated'], 10, 2);
-        add_action('fluent_event/settings/email_updated', [$this, 'emailSettingsUpdated'], 10, 2);
-        add_action('fluent_event/settings/email_notifications_updated', [$this, 'emailNotificationsUpdated'], 10, 2);
+        add_action('fluent_event/guest/created', [$this, 'guestCreated']);
+        add_action('fluent_event/guest/updated', [$this, 'guestUpdated'], 10, 2);
+        add_action('fluent_event/guest/bulk_updated', [$this, 'guestsBulkUpdated'], 10, 3);
+        add_action('fluent_event/guest/deleted', [$this, 'guestDeleted']);
+        // Also fired for the guests an event or a calendar takes with it.
+        add_action('fluent_event/guest/bulk_deleted', [$this, 'guestsBulkDeleted'], 10, 2);
     }
 
-    public function eventCreated($event)
+    public function guestCreated($guest)
     {
-        $snapshot = ActivityService::eventSnapshot($event);
-
-        ActivityService::record('event', $event->id, 'created', [
-            'source_id' => $event->calendar_id,
-            'title'     => $snapshot['title'],
-            'after'     => $snapshot,
-        ]);
-    }
-
-    public function eventUpdated($event, $before = null)
-    {
-        $snapshot = ActivityService::eventSnapshot($event);
-
-        if (!is_array($before)) {
-            ActivityService::record('event', $event->id, 'updated', [
-                'source_id' => $event->calendar_id,
-                'title'     => $snapshot['title'],
-            ]);
+        if ($this->isGuestAnswer()) {
+            $this->recordAnswer($guest, null);
 
             return;
         }
 
-        list($old, $new) = ActivityService::diff($before, $snapshot);
+        ActivityService::record($guest, 'created', __('Added by an admin', 'fluent-event'), sprintf(
+            /* translators: 1: admin's name, 2: guest's name, 3: event title, 4: guest status, e.g. Going */
+            __('%1$s added %2$s to %3$s as %4$s', 'fluent-event'),
+            $this->actorName(),
+            $guest->name,
+            $this->eventTitle($guest),
+            $this->statusLabel($guest->status)
+        ));
+    }
 
-        // A move between calendars is its own row; the calendar it left is only in before_data.
-        if (array_key_exists('calendar_id', $new)) {
-            ActivityService::record('event', $event->id, 'calendar_changed', [
-                'source_id' => $event->calendar_id,
-                'title'     => $snapshot['title'],
-                'before'    => ['calendar_id' => $old['calendar_id']],
-                'after'     => ['calendar_id' => $new['calendar_id']],
-            ]);
+    public function guestUpdated($guest, $previousStatus = null)
+    {
+        if ($this->isGuestAnswer()) {
+            $this->recordAnswer($guest, $previousStatus);
 
-            unset($old['calendar_id'], $new['calendar_id']);
-        }
-
-        if (!$new) {
             return;
         }
 
-        ActivityService::record('event', $event->id, 'updated', [
-            'source_id' => $event->calendar_id,
-            'title'     => $snapshot['title'],
-            'before'    => $old,
-            'after'     => $new,
-        ]);
-    }
+        $fields = array_values(array_intersect_key([
+            'name'    => __('name', 'fluent-event'),
+            'email'   => __('email', 'fluent-event'),
+            'user_id' => __('linked account', 'fluent-event'),
+        ], $guest->getChanges()));
 
-    public function eventDeleting($event)
-    {
-        $this->deleting['event'][$event->id] ??= ActivityService::eventSnapshot($event);
-    }
+        $statusChanged = $previousStatus && $previousStatus !== $guest->status;
 
-    public function eventPostDeleting($postId, $post)
-    {
-        if (!$post || $post->post_type !== EventPost::POST_TYPE) {
+        if (!$fields) {
+            if ($statusChanged) {
+                $this->recordStatusChange($guest, $previousStatus, 'status_changed');
+            }
+
             return;
         }
 
-        $event = Event::query()->where('post_id', $postId)->first();
+        if ($statusChanged) {
+            /* translators: 1: admin's name, 2: guest's name, 3: changed fields, e.g. "name and email", 4: old status, 5: new status */
+            $text = __('%1$s changed %2$s\'s %3$s, and the status from %4$s to %5$s', 'fluent-event');
+        } else {
+            /* translators: 1: admin's name, 2: guest's name, 3: changed fields, e.g. "name and email" */
+            $text = __('%1$s changed %2$s\'s %3$s', 'fluent-event');
+        }
 
-        if ($event) {
-            $this->eventDeleting($event);
+        ActivityService::record($guest, 'updated', __('Details updated', 'fluent-event'), sprintf(
+            $text,
+            $this->actorName(),
+            $guest->name,
+            wp_sprintf('%l', $fields),
+            $this->statusLabel($previousStatus),
+            $this->statusLabel($guest->status)
+        ));
+    }
+
+    public function guestsBulkUpdated($event, $guests, $previousStatuses)
+    {
+        foreach ($guests as $guest) {
+            $this->recordStatusChange($guest, Arr::get($previousStatuses, $guest->id), 'bulk_updated');
         }
     }
 
-    public function eventDeleted($event)
+    public function guestDeleted($guest)
     {
-        $snapshot = $this->pull('event', $event->id);
-
-        ActivityService::record('event', $event->id, 'deleted', [
-            'source_id' => $event->calendar_id,
-            'title'     => $snapshot ? $snapshot['title'] : null,
-            'before'    => $snapshot,
-        ]);
+        $this->deleteRows([$guest->id]);
     }
 
-    public function calendarCreated($calendar)
+    public function guestsBulkDeleted($event, $guests)
     {
-        ActivityService::record('calendar', $calendar->id, 'created', [
-            'title' => $calendar->title,
-            'after' => ActivityService::calendarSnapshot($calendar),
-        ]);
+        $this->deleteRows($guests->modelKeys());
     }
 
-    public function calendarUpdated($calendar, $before = null)
+    protected function deleteRows(array $guestIds)
     {
-        $this->recordUpdate('calendar', $calendar->id, $calendar->title, $before, ActivityService::calendarSnapshot($calendar));
-    }
-
-    public function calendarDeleting($calendar)
-    {
-        $this->deleting['calendar'][$calendar->id] = ActivityService::calendarSnapshot($calendar);
-    }
-
-    public function calendarDeleted($calendar)
-    {
-        ActivityService::record('calendar', $calendar->id, 'deleted', [
-            'title'  => $calendar->title,
-            'before' => $this->pull('calendar', $calendar->id),
-        ]);
-    }
-
-    public function venueCreated($venue)
-    {
-        $snapshot = ActivityService::venueSnapshot($venue);
-
-        ActivityService::record('venue', $venue->term_id, 'created', [
-            'title' => $snapshot['name'],
-            'after' => $snapshot,
-        ]);
-    }
-
-    public function venueUpdated($venue, $before = null)
-    {
-        $snapshot = ActivityService::venueSnapshot($venue);
-
-        $this->recordUpdate('venue', $venue->term_id, $snapshot['name'], $before, $snapshot);
-    }
-
-    public function venueDeleting($venue)
-    {
-        $this->deleting['venue'][$venue->term_id] = ActivityService::venueSnapshot($venue);
-    }
-
-    public function venueDeleted($venue)
-    {
-        $snapshot = $this->pull('venue', $venue->term_id);
-
-        ActivityService::record('venue', $venue->term_id, 'deleted', [
-            'title'  => $snapshot ? $snapshot['name'] : $venue->name,
-            'before' => $snapshot,
-        ]);
-    }
-
-    public function generalSettingsUpdated($settings, $before = [])
-    {
-        $this->settingsUpdated('general', $settings, $before);
-    }
-
-    public function emailSettingsUpdated($settings, $before = [])
-    {
-        $this->settingsUpdated('email', $settings, $before);
-    }
-
-    public function emailNotificationsUpdated($settings, $before = [])
-    {
-        $this->settingsUpdated('email_notifications', $settings, $before);
-    }
-
-    protected function settingsUpdated($group, $settings, $before)
-    {
-        list($old, $new) = ActivityService::diff((array) $before, (array) $settings);
-
-        if (!$new) {
-            return;
+        if ($guestIds) {
+            Activity::query()->where('object_type', 'guest')->whereIn('object_id', $guestIds)->delete();
         }
-
-        ActivityService::record('settings', null, $group . '/updated', [
-            'before' => $old,
-            'after'  => $new,
-        ]);
     }
 
-    protected function recordUpdate($type, $id, $title, $before, array $after)
+    // The public page and the community portal only ever carry a guest's own answer.
+    protected function isGuestAnswer()
     {
-        $data = ['title' => $title];
+        return in_array(ActivityService::channel(), ['public', 'fcom'], true);
+    }
 
-        if (is_array($before)) {
-            list($data['before'], $data['after']) = ActivityService::diff($before, $after);
+    protected function recordStatusChange($guest, $previousStatus, $verb)
+    {
+        $status = $this->statusLabel($guest->status);
 
-            if (!$data['after']) {
-                return;
+        /* translators: %s is a guest status, e.g. Checked In */
+        ActivityService::record($guest, $verb, sprintf(__('Marked as %s', 'fluent-event'), $status), sprintf(
+            /* translators: 1: admin's name, 2: guest's name, 3: old status, 4: new status */
+            __('%1$s changed %2$s\'s status from %3$s to %4$s', 'fluent-event'),
+            $this->actorName(),
+            $guest->name,
+            $this->statusLabel($previousStatus),
+            $status
+        ));
+    }
+
+    protected function recordAnswer($guest, $previousStatus)
+    {
+        $userId = get_current_user_id();
+        // Signed in, but the form was filled with another person's email.
+        $byOther = $userId && (int) $guest->user_id !== $userId;
+        $event = Event::query()->find($guest->event_id);
+
+        if ($guest->status === 'waitlisted') {
+            $verb = 'waitlisted';
+            $title = __('Joined the waitlist', 'fluent-event');
+            $text = $byOther
+                /* translators: 1: who filled the form, 2: guest's name, 3: event title */
+                ? __('%1$s added %2$s to the waitlist for %3$s', 'fluent-event')
+                /* translators: 2: guest's name, 3: event title */
+                : __('%2$s joined the waitlist for %3$s', 'fluent-event');
+        } elseif ($guest->status === 'not_going') {
+            $verb = 'left';
+            $title = __('Not going', 'fluent-event');
+            /* translators: 2: guest's name, 3: event title */
+            $text = __('%2$s is not going to %3$s', 'fluent-event');
+        } elseif ($previousStatus === 'not_going') {
+            $verb = 'rejoined';
+            $title = __('Going again', 'fluent-event');
+            $text = $byOther
+                /* translators: 1: who filled the form, 2: guest's name, 3: event title */
+                ? __('%1$s registered %2$s for %3$s again', 'fluent-event')
+                /* translators: 2: guest's name, 3: event title */
+                : __('%2$s is going to %3$s again', 'fluent-event');
+        } else {
+            $isRsvp = $event && Arr::get((array) $event->meta, 'entry_type') === 'rsvp';
+            $verb = $isRsvp ? 'rsvp_going' : 'registered';
+            $title = $isRsvp ? __('Going', 'fluent-event') : __('Registered', 'fluent-event');
+
+            if ($byOther) {
+                /* translators: 1: who filled the form, 2: guest's name, 3: event title */
+                $text = __('%1$s registered %2$s for %3$s', 'fluent-event');
+            } elseif ($isRsvp) {
+                /* translators: 2: guest's name, 3: event title */
+                $text = __('%2$s is going to %3$s', 'fluent-event');
+            } else {
+                /* translators: 2: guest's name, 3: event title */
+                $text = __('%2$s registered for %3$s', 'fluent-event');
             }
         }
 
-        ActivityService::record($type, $id, 'updated', $data);
+        $name = $guest->name;
+
+        if (!$userId) {
+            /* translators: %s is the name of a guest without an account */
+            $name = sprintf(__('%s (visitor)', 'fluent-event'), $name);
+        }
+
+        ActivityService::record($guest, $verb, $title, sprintf($text, $this->actorName(), $name, $event ? $event->title : ''));
     }
 
-    protected function pull($type, $id)
+    protected function actorName()
     {
-        $snapshot = $this->deleting[$type][$id] ?? null;
-        unset($this->deleting[$type][$id]);
+        $user = wp_get_current_user();
 
-        return $snapshot;
+        // WordPress stores a display name with its "&" escaped.
+        return $user->exists() ? wp_specialchars_decode($user->display_name, ENT_QUOTES) : __('System', 'fluent-event');
+    }
+
+    protected function eventTitle($guest)
+    {
+        $event = Event::query()->find($guest->event_id);
+
+        return $event ? $event->title : '';
+    }
+
+    protected function statusLabel($status)
+    {
+        return Arr::get([
+            'going'      => __('Going', 'fluent-event'),
+            'not_going'  => __('Not Going', 'fluent-event'),
+            'checked_in' => __('Checked In', 'fluent-event'),
+            'cancelled'  => __('Cancelled', 'fluent-event'),
+            'waitlisted' => __('Waitlisted', 'fluent-event'),
+        ], (string) $status, (string) $status);
     }
 }

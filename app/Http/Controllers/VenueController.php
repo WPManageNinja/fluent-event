@@ -3,7 +3,6 @@
 namespace FluentEvent\App\Http\Controllers;
 
 use FluentEvent\App\Http\Requests\VenueRequest;
-use FluentEvent\App\Services\ActivityService;
 use FluentEvent\App\Services\VenueService;
 use FluentEvent\Framework\Http\Request\Request;
 
@@ -55,10 +54,9 @@ class VenueController extends Controller
         VenueRequest::validateMapUrl($request->get('map_url', ''));
         VenueRequest::validateUniqueName($data['name'], $venue->term_id);
 
-        $before = ActivityService::venueSnapshot($venue);
         $venue = VenueService::update($venue, $data);
 
-        do_action('fluent_event/venue/updated', $venue, $before);
+        do_action('fluent_event/venue/updated', $venue);
 
         return [
             'message' => __('Venue has been successfully updated', 'fluent-event'),

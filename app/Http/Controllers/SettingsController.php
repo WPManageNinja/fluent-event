@@ -40,15 +40,15 @@ class SettingsController extends Controller
             }
         }
 
-        $before = Settings::get();
+        $previousSlug = Settings::get()['event_slug'];
         $settings = Settings::update(Settings::GENERAL, $data);
 
         // `init` already registered the old slug's rules, so flushing here would keep them. WordPress rebuilds on the next request.
-        if ($settings['event_slug'] !== $before['event_slug']) {
+        if ($settings['event_slug'] !== $previousSlug) {
             delete_option('rewrite_rules');
         }
 
-        do_action('fluent_event/settings/general_updated', $settings, $before);
+        do_action('fluent_event/settings/general_updated', $settings);
 
         return [
             'message'  => __('Settings have been saved.', 'fluent-event'),
@@ -95,15 +95,13 @@ class SettingsController extends Controller
             'title' => 'required|string|max:255',
         ], SettingsRequest::messages());
 
-        $before = Settings::get();
-
         if (!EventPageService::createPage($data['key'], $data['title'])) {
             return $this->sendError(['message' => __('The page could not be created.', 'fluent-event')], 422);
         }
 
         $settings = Settings::get();
 
-        do_action('fluent_event/settings/general_updated', $settings, $before);
+        do_action('fluent_event/settings/general_updated', $settings);
 
         return [
             'message'  => __('The page has been created.', 'fluent-event'),
@@ -158,10 +156,9 @@ class SettingsController extends Controller
 
         $this->validate($data, SettingsRequest::emailRules($data), SettingsRequest::messages());
 
-        $before = Settings::get(Settings::EMAIL);
         $settings = Settings::update(Settings::EMAIL, $data);
 
-        do_action('fluent_event/settings/email_updated', $settings, $before);
+        do_action('fluent_event/settings/email_updated', $settings);
 
         return [
             'message'  => __('Settings have been saved.', 'fluent-event'),
@@ -183,10 +180,9 @@ class SettingsController extends Controller
         // Before sanitizing: absint() would turn a 1.5 or -5 reminder time into 1 or 5 and save it without a word.
         $this->validate($data, SettingsRequest::emailNotificationRules(), SettingsRequest::messages());
 
-        $before = Settings::get(Settings::EMAIL_NOTIFICATIONS);
         $settings = Settings::update(Settings::EMAIL_NOTIFICATIONS, SettingsRequest::emailNotifications($data));
 
-        do_action('fluent_event/settings/email_notifications_updated', $settings, $before);
+        do_action('fluent_event/settings/email_notifications_updated', $settings);
 
         return [
             'message'  => __('Settings have been saved.', 'fluent-event'),
