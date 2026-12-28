@@ -5,6 +5,7 @@ namespace FluentEvent\Tests\Integration;
 use FluentEvent\App\Models\Activity;
 use FluentEvent\App\Models\Guest;
 use FluentEvent\App\Services\ActivityService;
+use FluentEvent\Facade\DB;
 use FluentEvent\Tests\IntegrationTestCase;
 
 class ActivityLogTest extends IntegrationTestCase
@@ -167,6 +168,65 @@ class ActivityLogTest extends IntegrationTestCase
 
         $this->assertSame('Tom &amp; Co (visitor) registered for Q & A', $this->logged()[0]->description);
         $this->assertSame($long . ' (visitor) registered for Q & A', $this->logged()[1]->description);
+    }
+
+    public function test_a_members_escaped_display_name_is_logged_as_plain_text()
+    {
+        $this->createPublicPages();
+        $event = $this->createEvent(['title' => 'Launch'], ['entry_type' => 'rsvp']);
+        $userId = $this->createUser('subscriber');
+        wp_update_user(['ID' => $userId, 'display_name' => 'Tom & Jerry']);
+        $this->actAs($userId);
+
+        $response = $this->rest('POST', "portal/events/{$event->id}/register", [
+            'status' => 'going', 'nonce' => wp_create_nonce('fevent_portal_register_' . $event->id),
+        ]);
+        $this->assertSame(200, $response['status'], wp_json_encode($response['data']));
+
+        $this->assertSame([['guest/rsvp_going', 'Going', 'Tom & Jerry is going to Launch']], $this->texts());
+    }
+
+    public function test_an_edit_logs_the_status_it_replaced_when_another_admin_changed_it_meanwhile()
+    {
+        $event = $this->createEvent();
+        $guest = $this->createGuest($event, ['name' => 'Ada']);
+
+        // Lands after the request has loaded the guest and before it saves.
+        $this->addTestFilter('sanitize_text_field', function ($value) use ($guest) {
+            if ($value === 'checked_in') {
+                Guest::query()->where('id', $guest->id)->update(['status' => 'waitlisted']);
+            }
+
+            return $value;
+        });
+
+        $response = $this->rest('PATCH', "events/{$event->id}/guests/{$guest->id}", ['status' => 'checked_in']);
+        $this->assertSame(200, $response['status'], wp_json_encode($response['data']));
+
+        $this->assertSame("Boss changed Ada's status from Waitlisted to Checked In", $this->logged()[0]->description);
+    }
+
+    public function test_guest_hooks_fire_after_the_change_is_committed()
+    {
+        $event = $this->createEvent();
+        $guest = $this->createGuest($event);
+        $outside = DB::transactionLevel();
+        $levels = [];
+
+        foreach (['updated', 'bulk_updated', 'bulk_deleted'] as $hook) {
+            $this->addTestFilter("fluent_event/guest/$hook", function ($value) use (&$levels, $hook) {
+                $levels[$hook] = DB::transactionLevel();
+
+                return $value;
+            });
+        }
+
+        $this->rest('PATCH', "events/{$event->id}/guests/{$guest->id}", ['status' => 'waitlisted']);
+        $bulk = "events/{$event->id}/guests/bulk-action";
+        $this->rest('POST', $bulk, ['action' => 'change_status', 'status' => 'cancelled', 'guest_ids' => [$guest->id]]);
+        $this->rest('POST', $bulk, ['action' => 'delete', 'guest_ids' => [$guest->id]]);
+
+        $this->assertSame(['updated' => $outside, 'bulk_updated' => $outside, 'bulk_deleted' => $outside], $levels);
     }
 
     public function test_a_guests_history_is_newest_first_and_only_theirs()

@@ -35,7 +35,7 @@ class ActivityHandler
             /* translators: 1: admin's name, 2: guest's name, 3: event title, 4: guest status, e.g. Going */
             __('%1$s added %2$s to %3$s as %4$s', 'fluent-event'),
             $this->actorName(),
-            $guest->name,
+            $this->guestName($guest),
             $this->eventTitle($guest),
             $this->statusLabel($guest->status)
         ));
@@ -76,7 +76,7 @@ class ActivityHandler
         ActivityService::record($guest, 'updated', __('Details updated', 'fluent-event'), sprintf(
             $text,
             $this->actorName(),
-            $guest->name,
+            $this->guestName($guest),
             wp_sprintf('%l', $fields),
             $this->statusLabel($previousStatus),
             $this->statusLabel($guest->status)
@@ -122,7 +122,7 @@ class ActivityHandler
             /* translators: 1: admin's name, 2: guest's name, 3: old status, 4: new status */
             __('%1$s changed %2$s\'s status from %3$s to %4$s', 'fluent-event'),
             $this->actorName(),
-            $guest->name,
+            $this->guestName($guest),
             $this->statusLabel($previousStatus),
             $status
         ));
@@ -173,7 +173,7 @@ class ActivityHandler
             }
         }
 
-        $name = $guest->name;
+        $name = $this->guestName($guest);
 
         if (!$userId) {
             /* translators: %s is the name of a guest without an account */
@@ -181,6 +181,12 @@ class ActivityHandler
         }
 
         ActivityService::record($guest, $verb, $title, sprintf($text, $this->actorName(), $name, $event ? $event->title : ''));
+    }
+
+    // A member's name comes from their display name, stored with its "&" escaped; a visitor's is as they typed it.
+    protected function guestName($guest)
+    {
+        return $guest->user_id ? wp_specialchars_decode($guest->name, ENT_QUOTES) : $guest->name;
     }
 
     protected function actorName()
