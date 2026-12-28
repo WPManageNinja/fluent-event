@@ -479,6 +479,7 @@
     }
 
     .el-drawer {
+        max-width: 100%;
         background-color: var(--fe-primary-bg, #ffffff);
 
         &__header {
