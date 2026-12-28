@@ -6,6 +6,7 @@ const mountPage = (query = {}, list = {}) => {
     const $router = { push: vi.fn(), replace: vi.fn() };
     const wrapper = shallowMount(Activity, {
         global: {
+            stubs: { transition: false },
             mocks: {
                 $t: (s, ...args) => args.reduce((text, arg) => text.replace('%s', arg), s),
                 $formatDateTime: s => s,
@@ -17,7 +18,7 @@ const mountPage = (query = {}, list = {}) => {
         },
     });
 
-    return { vm: wrapper.vm, $router };
+    return { wrapper, vm: wrapper.vm, $router };
 };
 
 describe('Activity page', () => {
@@ -57,5 +58,18 @@ describe('Activity page', () => {
     it('drops a type or channel named like an object built-in', () => {
         expect(mountPage({ object_type: 'constructor' }).vm.filters.object_type).toBe('');
         expect(mountPage({ channel: 'constructor' }).vm.filters.channel).toBe('');
+    });
+
+    it('opens the quick view from a named button in the row', async () => {
+        const row = { id: 9, object_type: 'event', object_id: 7, object_exists: true, action: 'event/created', actor_id: 3, actor_name: 'Arif', title: 'Meetup', channel: 'admin', created_at: '2026-12-01 10:00:00' };
+        const { wrapper, $router } = mountPage({}, { data: [row], total: 1 });
+        await wrapper.vm.$nextTick();
+
+        const button = wrapper.find('.fe-activity__row--link button');
+        expect(button.attributes('aria-label')).toBe('View activity from 2026-12-01 10:00:00');
+
+        await button.trigger('click');
+        expect($router.replace).toHaveBeenCalledTimes(1);
+        expect($router.replace).toHaveBeenCalledWith({ name: 'activity', query: { view: '9' } });
     });
 });

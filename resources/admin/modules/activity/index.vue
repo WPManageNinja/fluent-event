@@ -41,11 +41,16 @@
                             :key="row.id"
                             class="fe-activity__row fe-activity__row--link"
                             role="row"
-                            tabindex="0"
                             @click="openView(row.id)"
-                            @keydown.enter.self="openView(row.id)"
                         >
-                            <span class="fe-activity__when" role="cell">{{ $formatDateTime(row.created_at) }}</span>
+                            <span class="fe-activity__when" role="cell">
+                                <button
+                                    type="button"
+                                    class="fe-activity__open"
+                                    :aria-label="$t('View activity from %s', $formatDateTime(row.created_at))"
+                                    @click.stop="openView(row.id)"
+                                >{{ $formatDateTime(row.created_at) }}</button>
+                            </span>
                             <span class="fe-activity__what" role="cell">
                                 <span class="fe-activity-sentence">
                                     <template v-for="(part, index) in sentenceParts(row)" :key="index">
