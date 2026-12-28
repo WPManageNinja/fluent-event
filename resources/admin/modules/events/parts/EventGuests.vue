@@ -115,8 +115,14 @@
                     </template>
                 </div>
 
-                <div v-for="row in rows" :key="row.id" class="fe-guests__row" role="row">
-                    <span class="fe-guests__select" role="cell">
+                <div
+                    v-for="row in rows"
+                    :key="row.id"
+                    class="fe-guests__row fe-guests__row--link"
+                    role="row"
+                    @click="onRowClick($event, row)"
+                >
+                    <span class="fe-guests__select" role="cell" data-row-control>
                         <el-checkbox
                             :model-value="selectedIds.includes(row.id)"
                             :aria-label="$t('Select %s', row.name)"
@@ -138,13 +144,15 @@
                         {{ row.initial }}
                     </span>
 
-                    <p class="fe-guests__name" role="cell">{{ row.name }}</p>
+                    <p class="fe-guests__name" role="cell">
+                        <button type="button" class="fe-guests__open" aria-haspopup="dialog">{{ row.name }}</button>
+                    </p>
 
                     <p class="fe-guests__email" role="cell">{{ row.email }}</p>
 
                     <p class="fe-guests__source" role="cell">{{ row.sourceLabel }}</p>
 
-                    <div class="fe-guests__stage" role="cell">
+                    <div class="fe-guests__stage" role="cell" data-row-control>
                         <ActionPopover :width="160" placement="bottom-end">
                             <template #trigger>
                                 <el-tag
@@ -185,7 +193,7 @@
                         </span>
                     </div>
 
-                    <div class="fe-guests__actions" role="cell">
+                    <div class="fe-guests__actions" role="cell" data-row-control>
                         <ActionPopover
                             :items="row.actions"
                             :subject="row.name"
@@ -206,7 +214,15 @@
             @saved="onGuestSaved"
         />
 
-        <GuestDetailsModal v-model="detailsOpen" :guest="activeGuest" />
+        <GuestDetailsDrawer
+            v-model="detailsOpen"
+            :guest="detailsGuest"
+            :statuses="statuses"
+            :has-previous="detailsIndex > 0"
+            :has-next="detailsIndex !== -1 && detailsIndex < rows.length - 1"
+            @step="activeGuest = rows[detailsIndex + $event]"
+            @change-status="changeStatus"
+        />
 
         <GuestDeleteModal
             v-model="deleteOpen"
@@ -234,7 +250,7 @@
     import ActionPopover from '@/components/ActionPopover.vue';
     import Pagination from '@/components/Pagination.vue';
     import GuestFormModal from './GuestFormModal.vue';
-    import GuestDetailsModal from './GuestDetailsModal.vue';
+    import GuestDetailsDrawer from './GuestDetailsDrawer.vue';
     import GuestDeleteModal from './GuestDeleteModal.vue';
     import GuestBulkModal from './GuestBulkModal.vue';
 
@@ -250,7 +266,7 @@
             ActionPopover,
             Pagination,
             GuestFormModal,
-            GuestDetailsModal,
+            GuestDetailsDrawer,
             GuestDeleteModal,
             GuestBulkModal,
         },
@@ -328,6 +344,13 @@
                     label: this.$t('%s (%d)', stage.label, stage.count || 0),
                 }));
             },
+            detailsIndex() {
+                return this.rows.findIndex(row => row.id === this.activeGuest?.id);
+            },
+            // The live row, so a status changed in the drawer shows there too.
+            detailsGuest() {
+                return this.rows[this.detailsIndex] || this.activeGuest;
+            },
             rows() {
                 const offset = (this.pagination.current_page - 1) * this.pagination.per_page;
 
@@ -359,9 +382,14 @@
             },
         },
         methods: {
+            // The name's button lands here too, so keyboard users open the same drawer.
+            onRowClick(event, row) {
+                if (event.target.closest('[data-row-control]') || window.getSelection().toString()) return;
+
+                this.openDetails(row);
+            },
             actionsFor(row) {
                 return [
-                    { label: this.$t('View'), action: () => this.openDetails(row) },
                     { label: this.$t('Edit'), action: () => this.openEdit(row) },
                     { label: this.$t('Delete'), type: 'danger', action: () => this.promptDelete(row) },
                 ];
