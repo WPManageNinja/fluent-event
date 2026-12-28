@@ -65,7 +65,7 @@
                     :loading="loadingObjects"
                     @update:model-value="value => $emit('change', { object_id: value || 0, include_guests: value ? filters.include_guests : false })"
                 >
-                    <el-option v-for="option in shownObjects" :key="option.id" :label="option.label" :value="option.id" />
+                    <el-option v-for="option in shownObjects" :key="`${option.id}-${option.label}`" :label="option.label" :value="option.id" />
                 </el-select>
 
                 <el-checkbox
@@ -104,7 +104,7 @@
                 :loading="loadingUsers"
                 @update:model-value="value => $emit('change', { actor: value || 0 })"
             >
-                <el-option v-for="user in shownUsers" :key="user.id" :label="user.name" :value="user.id" />
+                <el-option v-for="user in shownUsers" :key="`${user.id}-${user.name}`" :label="user.name" :value="user.id" />
             </el-select>
 
             <el-select
@@ -212,6 +212,7 @@
                 }[this.pickerType];
             },
             // A picked item or person missing from the loaded options (deleted, or from the URL) still needs a label.
+            // The options are keyed by label too: el-select only re-reads the picked one's text when an option is added.
             shownObjects() {
                 const id = this.filters.object_id;
 

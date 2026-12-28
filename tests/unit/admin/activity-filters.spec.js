@@ -4,7 +4,7 @@ import ActivityFilters from '@/modules/activity/parts/ActivityFilters.vue';
 
 const NONE = { object_type: '', object_id: 0, include_guests: false, action: '', actor: 0, channel: '', from: '', to: '', sort: 'desc', search: '' };
 
-const mountFilters = (filters = {}, activities = []) => shallowMount(ActivityFilters, {
+const mountFilters = (filters = {}, activities = [], stubs = {}) => shallowMount(ActivityFilters, {
     props: {
         filters: { ...NONE, ...filters },
         activities,
@@ -13,7 +13,7 @@ const mountFilters = (filters = {}, activities = []) => shallowMount(ActivityFil
         actionLabel: s => s,
         objectTypeLabel: s => s,
     },
-    global: { mocks: { $t: s => s, $requestServer: () => {} } },
+    global: { stubs, mocks: { $t: s => s, $requestServer: () => {} } },
 });
 
 describe('Activity filters', () => {
@@ -40,5 +40,21 @@ describe('Activity filters', () => {
         wrapper.vm.removeFilter('type');
 
         expect(wrapper.emitted('change')).toEqual([[{ object_type: '', object_id: 0, include_guests: false, action: '' }]]);
+    });
+
+    it('renames the picked event and person once their names load', async () => {
+        const wrapper = mountFilters({ object_type: 'event', object_id: 7, actor: 5 }, [], {
+            ElSelect: { template: '<div><slot /></div>' },
+            // Like el-select, holds on to the label an option was added with.
+            ElOption: { props: ['label'], data() { return { kept: this.label }; }, template: '<i>{{ kept }}</i>' },
+        });
+        expect(wrapper.text()).toContain('#7');
+        expect(wrapper.text()).toContain('#5');
+
+        await wrapper.setProps({ activities: [{ id: 1, object_type: 'event', object_id: 7, title: 'Meetup', actor_id: 5, actor_name: 'Jane' }] });
+
+        expect(wrapper.text()).toContain('Meetup');
+        expect(wrapper.text()).toContain('Jane');
+        expect(wrapper.text()).not.toContain('#');
     });
 });
