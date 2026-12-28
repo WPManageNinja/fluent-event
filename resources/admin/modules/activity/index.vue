@@ -94,7 +94,6 @@
     import Pagination from '@/components/Pagination.vue';
     import ActivityFilters from './parts/ActivityFilters.vue';
     import ActivityQuickView from './parts/ActivityQuickView.vue';
-    import { actionLabel, actorLabel, objectTypeLabel } from './labels';
     import { activityParts } from './sentence';
 
     const ACTIONS = {
@@ -183,16 +182,52 @@
         },
         methods: {
             actionLabel(action) {
-                return actionLabel(this.$t, action);
+                return {
+                    'event/created': this.$t('Event created'),
+                    'event/updated': this.$t('Event updated'),
+                    'event/calendar_changed': this.$t('Event moved to another calendar'),
+                    'event/deleted': this.$t('Event deleted'),
+                    'guest/rsvp_going': this.$t('Said going'),
+                    'guest/registered': this.$t('Registered'),
+                    'guest/waitlisted': this.$t('Joined the waitlist'),
+                    'guest/left': this.$t('Said not going'),
+                    'guest/rejoined': this.$t('Came back'),
+                    'guest/created': this.$t('Guest added'),
+                    'guest/updated': this.$t('Guest details updated'),
+                    'guest/status_changed': this.$t('Guest status changed'),
+                    'guest/deleted': this.$t('Guest removed'),
+                    'guest/bulk_updated': this.$t('Guest status changed in bulk'),
+                    'guest/bulk_deleted': this.$t('Guest removed in bulk'),
+                    'calendar/created': this.$t('Calendar created'),
+                    'calendar/updated': this.$t('Calendar updated'),
+                    'calendar/deleted': this.$t('Calendar deleted'),
+                    'venue/created': this.$t('Venue created'),
+                    'venue/updated': this.$t('Venue updated'),
+                    'venue/deleted': this.$t('Venue deleted'),
+                    'settings/general/updated': this.$t('General settings updated'),
+                    'settings/email/updated': this.$t('Email settings updated'),
+                    'settings/email_notifications/updated': this.$t('Email notification settings updated'),
+                }[action] || action;
             },
             objectTypeLabel(type) {
-                return objectTypeLabel(this.$t, type);
+                return {
+                    event: this.$t('Event'),
+                    guest: this.$t('Guest'),
+                    calendar: this.$t('Calendar'),
+                    venue: this.$t('Venue'),
+                    settings: this.$t('Settings'),
+                }[type] || type;
             },
             sentenceParts(row) {
                 return activityParts(this.$t, row, this.actorLabel(row));
             },
             actorLabel(row) {
-                return actorLabel(this.$t, row);
+                // Only a guest row names a visitor.
+                if (!row.actor_id && (row.channel === 'system' || row.object_type !== 'guest')) {
+                    return this.$t('System');
+                }
+
+                return row.actor_id ? row.actor_name : this.$t('%s (visitor)', row.actor_name || '');
             },
             // The URL is the filters' source of truth; anything it holds that isn't valid is dropped.
             readQuery() {
