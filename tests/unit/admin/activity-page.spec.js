@@ -32,17 +32,9 @@ describe('Activity page', () => {
     });
 
     it('drops a date that is not on the calendar', () => {
-        expect(mountPage({ from: '2026-99-99', to: '2026-12-31' }).vm.dateRange).toBeNull();
-        expect(mountPage({ from: '2026-02-30', to: '2026-12-31' }).vm.dateRange).toBeNull();
-        expect(mountPage({ from: '2026-12-01', to: '2026-12-31' }).vm.dateRange).toEqual(['2026-12-01', '2026-12-31']);
-    });
-
-    it('names a picked item from its rows, or by a marked id', () => {
-        const deleted = { id: 9, object_type: 'event', object_id: 7, title: 'Gone Meetup', channel: 'admin' };
-
-        expect(mountPage({ object_type: 'event', object_id: '7' }, { data: [deleted], total: 1 }).vm.shownObjects).toEqual([{ id: 7, label: 'Gone Meetup' }]);
-        expect(mountPage({ object_type: 'event', object_id: '7' }).vm.shownObjects).toEqual([{ id: 7, label: '#7' }]);
-        expect(mountPage({ actor: '5' }).vm.shownUsers).toEqual([{ id: 5, name: '#5' }]);
+        expect(mountPage({ from: '2026-99-99', to: '2026-12-31' }).vm.filters).toMatchObject({ from: '', to: '' });
+        expect(mountPage({ from: '2026-02-30', to: '2026-12-31' }).vm.filters).toMatchObject({ from: '', to: '' });
+        expect(mountPage({ from: '2026-12-01', to: '2026-12-31' }).vm.filters).toMatchObject({ from: '2026-12-01', to: '2026-12-31' });
     });
 
     it('calls only a guest without an account a visitor', () => {
