@@ -72,20 +72,24 @@ describe('GuestDetailsDrawer profile link', () => {
 });
 
 describe('EventGuests row click', () => {
-    const click = (inControl, selection = '') => {
+    const click = (inside, selection = '') => {
         let opened = false;
         window.getSelection = () => ({ toString: () => selection });
         EventGuests.methods.onRowClick.call(
             { openDetails: () => { opened = true; } },
-            { target: { closest: () => (inControl ? {} : null) } },
+            { target: { closest: selector => (selector === inside ? {} : null) } },
             lucas
         );
         return opened;
     };
 
     it('opens the drawer, but not from a control or while selecting text', () => {
-        expect(click(false)).toBe(true);
-        expect(click(true)).toBe(false);
-        expect(click(false, 'lucas@example.com')).toBe(false);
+        expect(click(null)).toBe(true);
+        expect(click('[data-row-control]')).toBe(false);
+        expect(click(null, 'lucas@example.com')).toBe(false);
+    });
+
+    it('opens from the name even while other text on the page is selected', () => {
+        expect(click('button', 'lucas@example.com')).toBe(true);
     });
 });

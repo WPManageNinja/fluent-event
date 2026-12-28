@@ -384,7 +384,9 @@
         methods: {
             // The name's button lands here too, so keyboard users open the same drawer.
             onRowClick(event, row) {
-                if (event.target.closest('[data-row-control]') || window.getSelection().toString()) return;
+                if (event.target.closest('[data-row-control]')) return;
+                // Selecting text in the row isn't a click on it; the name's button always opens.
+                if (!event.target.closest('button') && window.getSelection().toString()) return;
 
                 this.openDetails(row);
             },
