@@ -40,7 +40,8 @@ export function objectTypeLabel($t, type) {
 }
 
 export function actorLabel($t, row) {
-    if (!row.actor_id && row.channel === 'system') {
+    // Only a guest row names a visitor.
+    if (!row.actor_id && (row.channel === 'system' || row.object_type !== 'guest')) {
         return $t('System');
     }
 

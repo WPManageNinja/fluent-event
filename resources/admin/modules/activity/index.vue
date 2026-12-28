@@ -6,165 +6,17 @@
             </div>
 
             <div class="fe-card">
-                <div class="fe-activity__toolbar">
-                    <SearchInput
-                        v-model="searchText"
-                        class="fe-activity__search"
-                        :placeholder="$t('Search by person or item name')"
-                        type="search_on_enter"
-                        @search="setSearch"
-                    />
-
-                    <el-select
-                        :model-value="filters.sort"
-                        class="fe-activity__sort"
-                        :aria-label="$t('Sort')"
-                        @update:model-value="value => setFilters({ sort: value })"
-                    >
-                        <el-option :label="$t('Newest first')" value="desc" />
-                        <el-option :label="$t('Oldest first')" value="asc" />
-                    </el-select>
-
-                    <el-dropdown trigger="click" :disabled="!availableFilters.length" @command="addFilter">
-                        <el-button
-                            class="fe-activity__filter-btn"
-                            :class="{ 'fe-activity__filter-btn--active': shownFilters.length }"
-                            :aria-label="$t('Add filter')"
-                        >
-                            <el-icon><Filter /></el-icon>
-                        </el-button>
-                        <template #dropdown>
-                            <el-dropdown-menu>
-                                <el-dropdown-item v-for="item in availableFilters" :key="item.key" :command="item.key">{{ item.label }}</el-dropdown-item>
-                            </el-dropdown-menu>
-                        </template>
-                    </el-dropdown>
-                </div>
-
-                <div v-if="shownFilters.length" class="fe-activity__chips">
-                    <div v-for="item in shownFilters" :key="item.key" class="fe-filter-chip">
-                        <span class="fe-filter-chip__label">{{ item.label }}</span>
-
-                        <el-select
-                            v-if="item.key === 'type'"
-                            :ref="setFilterRef(item.key)"
-                            :model-value="filters.object_type || null"
-                            class="fe-filter-chip__control"
-                            :aria-label="item.label"
-                            :placeholder="$t('All types')"
-                            automatic-dropdown
-                            @update:model-value="setObjectType"
-                        >
-                            <el-option v-for="type in objectTypes" :key="type.value" :label="type.label" :value="type.value" />
-                        </el-select>
-
-                        <template v-else-if="item.key === 'object'">
-                            <el-select
-                                :ref="setFilterRef(item.key)"
-                                :model-value="filters.object_id || null"
-                                class="fe-filter-chip__control fe-filter-chip__control--wide"
-                                :aria-label="item.label"
-                                :placeholder="pickerLabel"
-                                filterable
-                                automatic-dropdown
-                                :remote="pickerType === 'event'"
-                                :remote-method="searchEvents"
-                                :loading="loadingObjects"
-                                @update:model-value="value => setFilters({ object_id: value || 0, include_guests: value ? filters.include_guests : false })"
-                            >
-                                <el-option v-for="option in objectOptions" :key="option.id" :label="option.label" :value="option.id" />
-                            </el-select>
-
-                            <el-checkbox
-                                v-if="pickerType === 'event' && filters.object_id"
-                                :model-value="filters.include_guests"
-                                class="fe-filter-chip__check"
-                                @update:model-value="value => setFilters({ include_guests: value })"
-                            >{{ $t('Include guest activity') }}</el-checkbox>
-                        </template>
-
-                        <el-select
-                            v-else-if="item.key === 'action'"
-                            :ref="setFilterRef(item.key)"
-                            :model-value="filters.action || null"
-                            class="fe-filter-chip__control fe-filter-chip__control--wide"
-                            :aria-label="item.label"
-                            :placeholder="$t('All actions')"
-                            filterable
-                            automatic-dropdown
-                            @update:model-value="value => setFilters({ action: value || '' })"
-                        >
-                            <el-option v-for="action in actionOptions" :key="action" :label="actionLabel(action)" :value="action" />
-                        </el-select>
-
-                        <el-select
-                            v-else-if="item.key === 'actor'"
-                            :ref="setFilterRef(item.key)"
-                            :model-value="filters.actor || null"
-                            class="fe-filter-chip__control"
-                            :aria-label="item.label"
-                            :placeholder="$t('Anyone')"
-                            filterable
-                            remote
-                            automatic-dropdown
-                            :remote-method="searchUsers"
-                            :loading="loadingUsers"
-                            @update:model-value="value => setFilters({ actor: value || 0 })"
-                        >
-                            <el-option v-for="user in userOptions" :key="user.id" :label="user.name" :value="user.id" />
-                        </el-select>
-
-                        <el-select
-                            v-else-if="item.key === 'channel'"
-                            :ref="setFilterRef(item.key)"
-                            :model-value="filters.channel || null"
-                            class="fe-filter-chip__control"
-                            :aria-label="item.label"
-                            :placeholder="$t('All channels')"
-                            automatic-dropdown
-                            @update:model-value="value => setFilters({ channel: value || '' })"
-                        >
-                            <el-option v-for="(label, value) in channels" :key="value" :label="label" :value="value" />
-                        </el-select>
-
-                        <el-date-picker
-                            v-else-if="item.key === 'dates'"
-                            :ref="setFilterRef(item.key)"
-                            :model-value="dateRange"
-                            class="fe-filter-chip__dates"
-                            type="daterange"
-                            :format="dateFormat"
-                            value-format="YYYY-MM-DD"
-                            :clearable="false"
-                            :start-placeholder="$t('From')"
-                            :end-placeholder="$t('To')"
-                            :aria-label="item.label"
-                            @update:model-value="setDates"
-                        />
-
-                        <button
-                            type="button"
-                            class="fe-filter-chip__remove"
-                            :aria-label="$t('Remove %s filter', item.label)"
-                            @click="removeFilter(item.key)"
-                        >
-                            <el-icon><Close /></el-icon>
-                        </button>
-                    </div>
-
-                    <el-dropdown v-if="availableFilters.length" trigger="click" @command="addFilter">
-                        <el-button class="fe-activity__add-filter" :aria-label="$t('Add filter')">
-                            <el-icon><Plus /></el-icon>
-                        </el-button>
-                        <template #dropdown>
-                            <el-dropdown-menu>
-                                <el-dropdown-item v-for="filter in availableFilters" :key="filter.key" :command="filter.key">{{ filter.label }}</el-dropdown-item>
-                            </el-dropdown-menu>
-                        </template>
-                    </el-dropdown>
-
-                    <el-button link class="fe-activity__reset" @click="resetFilters">{{ $t('Reset all filters') }}</el-button>
-                </div>
+                <ActivityFilters
+                    :filters="filters"
+                    :activities="activities"
+                    :actions="actions"
+                    :channels="channels"
+                    :action-label="actionLabel"
+                    :object-type-label="objectTypeLabel"
+                    @change="setFilters"
+                    @reset="resetFilters"
+                    @search="setSearch"
+                />
 
                 <el-skeleton v-if="loading && !fetched" :rows="6" animated />
 
@@ -189,13 +41,24 @@
                             :key="row.id"
                             class="fe-activity__row fe-activity__row--link"
                             role="row"
-                            tabindex="0"
                             @click="openView(row.id)"
-                            @keydown.enter.self="openView(row.id)"
                         >
-                            <span class="fe-activity__when" role="cell">{{ $formatDateTime(row.created_at) }}</span>
+                            <span class="fe-activity__when" role="cell">
+                                <button
+                                    type="button"
+                                    class="fe-activity__open"
+                                    :aria-label="$t('View activity from %s', $formatDateTime(row.created_at))"
+                                    @click.stop="openView(row.id)"
+                                >{{ $formatDateTime(row.created_at) }}</button>
+                            </span>
                             <span class="fe-activity__what" role="cell">
-                                <ActivitySentence :row="row" :actor="actorLabel(row)" />
+                                <span class="fe-activity-sentence">
+                                    <template v-for="(part, index) in sentenceParts(row)" :key="index">
+                                        <router-link v-if="part.route" :to="part.route" class="fe-activity-sentence__name" @click.stop>{{ part.text }}</router-link>
+                                        <strong v-else-if="part.strong" class="fe-activity-sentence__name">{{ part.text }}</strong>
+                                        <template v-else>{{ part.text }}</template>
+                                    </template>
+                                </span>
                             </span>
                             <span class="fe-activity__channel" role="cell">{{ channels[row.channel] || row.channel }}</span>
                         </div>
@@ -225,14 +88,14 @@
 </template>
 
 <script type="text/javascript">
-    import { Close, Filter, Plus } from '@element-plus/icons-vue';
+    import dayjs from 'dayjs';
     import EmptyState from '@/components/EmptyState.vue';
     import ErrorState from '@/components/ErrorState.vue';
     import Pagination from '@/components/Pagination.vue';
-    import SearchInput from '@/components/SearchInput.vue';
+    import ActivityFilters from './parts/ActivityFilters.vue';
     import ActivityQuickView from './parts/ActivityQuickView.vue';
-    import ActivitySentence from './parts/ActivitySentence.vue';
     import { actionLabel, actorLabel, objectTypeLabel } from './labels';
+    import { activityParts } from './sentence';
 
     const ACTIONS = {
         event: ['event/created', 'event/updated', 'event/calendar_changed', 'event/deleted'],
@@ -260,27 +123,23 @@
 
     const PER_PAGE = 20;
     const PAGE_SIZES = [10, 20, 50, 80, 100];
-    const isDate = value => /^\d{4}-\d{2}-\d{2}$/.test(value || '');
+    // dayjs rolls "2026-02-30" over to March, so a real date is one that comes back unchanged.
+    const isDate = value => /^\d{4}-\d{2}-\d{2}$/.test(value || '') && dayjs(value).format('YYYY-MM-DD') === value;
     const toId = value => (/^\d+$/.test(String(value || '')) ? Number(value) : 0);
 
     export default {
         name: 'Activity',
         components: {
-            Close,
-            Filter,
-            Plus,
             EmptyState,
             ErrorState,
             Pagination,
-            SearchInput,
+            ActivityFilters,
             ActivityQuickView,
-            ActivitySentence,
         },
         data() {
             return {
+                actions: ACTIONS,
                 loading: false,
-                loadingObjects: false,
-                loadingUsers: false,
                 fetched: false,
                 error: '',
                 activities: [],
@@ -293,19 +152,10 @@
                 listVersion: 0,
                 fetchedKey: '',
                 filters: { ...DEFAULTS },
-                searchText: '',
                 viewId: 0,
-                objectOptions: [],
-                userOptions: [],
-                // Chips keep the order they were added in; pending ones have no value yet.
-                filterOrder: [],
-                pendingFilters: [],
             };
         },
         computed: {
-            objectTypes() {
-                return Object.keys(ACTIONS).map(value => ({ value, label: this.objectTypeLabel(value) }));
-            },
             channels() {
                 return {
                     admin: this.$t('Admin'),
@@ -314,43 +164,6 @@
                     portal: this.$t('Portal'),
                     system: this.$t('System'),
                 };
-            },
-            actionOptions() {
-                return this.filters.object_type ? ACTIONS[this.filters.object_type] : Object.values(ACTIONS).flat();
-            },
-            pickerType() {
-                return ['event', 'calendar', 'venue'].includes(this.filters.object_type) ? this.filters.object_type : '';
-            },
-            pickerLabel() {
-                return {
-                    event: this.$t('All events'),
-                    calendar: this.$t('All calendars'),
-                    venue: this.$t('All venues'),
-                }[this.pickerType];
-            },
-            filterKinds() {
-                return [
-                    { key: 'type', label: this.$t('Type'), set: !!this.filters.object_type },
-                    { key: 'object', label: this.objectTypeLabel(this.pickerType), set: !!this.filters.object_id, hidden: !this.pickerType },
-                    { key: 'action', label: this.$t('Action'), set: !!this.filters.action },
-                    { key: 'actor', label: this.$t('Person'), set: !!this.filters.actor },
-                    { key: 'channel', label: this.$t('Channel'), set: !!this.filters.channel },
-                    { key: 'dates', label: this.$t('Date'), set: !!this.filters.from },
-                ].filter(item => !item.hidden);
-            },
-            shownFilters() {
-                return this.filterOrder
-                    .map(key => this.filterKinds.find(item => item.key === key))
-                    .filter(item => item && (item.set || this.pendingFilters.includes(item.key)));
-            },
-            availableFilters() {
-                return this.filterKinds.filter(item => !this.shownFilters.includes(item));
-            },
-            dateFormat() {
-                return window.fluentEventAdmin?.date_format || 'MMM D, YYYY';
-            },
-            dateRange() {
-                return this.filters.from && this.filters.to ? [this.filters.from, this.filters.to] : null;
             },
         },
         watch: {
@@ -367,14 +180,6 @@
                     }
                 },
             },
-            pickerType() {
-                this.loadObjectOptions();
-            },
-            'filters.object_id'() {
-                if (this.pickerType === 'event') {
-                    this.loadPickedEvent();
-                }
-            },
         },
         methods: {
             actionLabel(action) {
@@ -383,13 +188,16 @@
             objectTypeLabel(type) {
                 return objectTypeLabel(this.$t, type);
             },
+            sentenceParts(row) {
+                return activityParts(this.$t, row, this.actorLabel(row));
+            },
             actorLabel(row) {
                 return actorLabel(this.$t, row);
             },
             // The URL is the filters' source of truth; anything it holds that isn't valid is dropped.
             readQuery() {
                 const query = this.$route.query;
-                const objectType = ACTIONS[query.object_type] ? query.object_type : '';
+                const objectType = Object.keys(ACTIONS).includes(query.object_type) ? query.object_type : '';
                 const objectId = objectType && objectType !== 'settings' && objectType !== 'guest' ? toId(query.object_id) : 0;
                 const from = isDate(query.from) ? query.from : '';
                 const to = isDate(query.to) ? query.to : '';
@@ -400,20 +208,12 @@
                     include_guests: objectType === 'event' && !!objectId && query.include_guests === '1',
                     action: (objectType ? ACTIONS[objectType] : Object.values(ACTIONS).flat()).includes(query.action) ? query.action : '',
                     actor: toId(query.actor),
-                    channel: this.channels[query.channel] ? query.channel : '',
+                    channel: Object.keys(this.channels).includes(query.channel) ? query.channel : '',
                     from: from && to ? from : '',
                     to: from && to ? to : '',
                     sort: query.sort === 'asc' ? 'asc' : 'desc',
                     search: typeof query.search === 'string' ? query.search.trim() : '',
                 };
-
-                this.searchText = this.filters.search;
-
-                this.filterKinds.forEach(item => {
-                    if (item.set && !this.filterOrder.includes(item.key)) {
-                        this.filterOrder.push(item.key);
-                    }
-                });
 
                 this.viewId = toId(query.view);
                 this.pagination.current_page = toId(query.page) || 1;
@@ -455,59 +255,11 @@
             setFilters(changes) {
                 this.navigate({ ...this.filters, ...changes }, 0);
             },
-            setObjectType(type) {
-                this.filterOrder = this.filterOrder.filter(key => key !== 'object' && key !== 'action');
-                this.pendingFilters = this.pendingFilters.filter(key => key !== 'object' && key !== 'action');
-                // What hangs off the old type can't carry over.
-                this.setFilters({ object_type: type || '', object_id: 0, include_guests: false, action: '' });
-            },
-            setFilterRef(key) {
-                return el => {
-                    this.filterRefs[key] = el;
-                };
-            },
-            addFilter(key) {
-                this.filterOrder = this.filterOrder.filter(item => item !== key).concat(key);
-                this.pendingFilters.push(key);
-
-                // Open the new chip's picker so a click on the menu goes straight to choosing a value.
-                this.$nextTick(() => {
-                    const control = this.filterRefs[key];
-
-                    if (control && control.handleOpen) {
-                        control.handleOpen();
-                    } else if (control) {
-                        control.focus();
-                    }
-                });
-            },
-            removeFilter(key) {
-                this.filterOrder = this.filterOrder.filter(item => item !== key);
-                this.pendingFilters = this.pendingFilters.filter(item => item !== key);
-
-                if (key === 'type') {
-                    this.setObjectType('');
-                    return;
-                }
-
-                this.setFilters({
-                    object: { object_id: 0, include_guests: false },
-                    action: { action: '' },
-                    actor: { actor: 0 },
-                    channel: { channel: '' },
-                    dates: { from: '', to: '' },
-                }[key]);
-            },
             resetFilters() {
-                this.filterOrder = [];
-                this.pendingFilters = [];
                 this.setFilters({ ...DEFAULTS, sort: this.filters.sort, search: this.filters.search });
             },
-            setDates(range) {
-                this.setFilters({ from: range ? range[0] : '', to: range ? range[1] : '' });
-            },
-            setSearch() {
-                this.navigate({ ...this.filters, search: this.searchText.trim() }, 0, true);
+            setSearch(search) {
+                this.navigate({ ...this.filters, search: search.trim() }, 0, true);
             },
             openView(id) {
                 this.navigate(this.filters, id, true, this.pagination.current_page);
@@ -531,10 +283,16 @@
                             return;
                         }
 
+                        const lastPage = response.activities.last_page;
+
+                        if (!response.activities.data.length && this.pagination.current_page > lastPage) {
+                            this.navigate(this.filters, this.viewId, true, lastPage);
+                            return;
+                        }
+
                         this.fetched = true;
                         this.activities = response.activities.data;
                         this.pagination.total = response.activities.total;
-                        this.rememberActors(this.activities);
                     },
                     onError: () => {
                         this.activities = [];
@@ -542,90 +300,6 @@
                     },
                 });
             },
-            // The person filter shows a name for an id from the URL once a row by them is on screen.
-            rememberActors(rows) {
-                rows.forEach(row => {
-                    if (row.actor_id && !this.userOptions.some(user => user.id === row.actor_id)) {
-                        this.userOptions.push({ id: row.actor_id, name: row.actor_name });
-                    }
-                });
-            },
-            searchUsers(search) {
-                this.$requestServer({
-                    path: 'users',
-                    payload: { search },
-                    loadingState: 'loadingUsers',
-                    errorState: null,
-                    errorNotify: true,
-                    onSuccess: response => {
-                        this.userOptions = response.users.map(user => ({ id: user.id, name: user.name }));
-                    },
-                });
-            },
-            loadObjectOptions() {
-                this.objectOptions = [];
-
-                if (this.pickerType === 'event') {
-                    this.searchEvents('');
-                    this.loadPickedEvent();
-                    return;
-                }
-
-                if (!this.pickerType) {
-                    return;
-                }
-
-                const path = this.pickerType === 'calendar' ? 'calendars/options' : 'venues/options';
-
-                this.$requestServer({
-                    path,
-                    loadingState: 'loadingObjects',
-                    errorState: null,
-                    errorNotify: true,
-                    onSuccess: response => {
-                        const items = this.pickerType === 'calendar' ? response.calendars : response.venues;
-                        this.objectOptions = (items || []).map(item => ({ id: item.id, label: item.title || item.name }));
-                    },
-                });
-            },
-            searchEvents(search) {
-                this.$requestServer({
-                    path: 'events',
-                    payload: { search, per_page: 20 },
-                    loadingState: 'loadingObjects',
-                    errorState: null,
-                    errorNotify: true,
-                    onSuccess: response => {
-                        const picked = this.objectOptions.find(option => option.id === this.filters.object_id);
-                        const options = response.events.data.map(event => ({ id: event.id, label: event.title }));
-
-                        this.objectOptions = picked && !options.some(option => option.id === picked.id) ? [picked, ...options] : options;
-                    },
-                });
-            },
-            // An event picked from the URL may not be in the first page of the list; its name comes from its own record.
-            loadPickedEvent() {
-                const id = this.filters.object_id;
-
-                if (!id) {
-                    return;
-                }
-
-                this.$requestServer({
-                    path: `events/${id}`,
-                    loadingState: null,
-                    errorState: null,
-                    onSuccess: response => {
-                        if (this.filters.object_id === id && !this.objectOptions.some(option => option.id === id)) {
-                            this.objectOptions = [{ id, label: response.event.title }, ...this.objectOptions];
-                        }
-                    },
-                });
-            },
-        },
-        created() {
-            // Picker instances, kept out of reactive data.
-            this.filterRefs = {};
         },
         mounted() {
             this.$changeTitle(this.$t('Activity'));

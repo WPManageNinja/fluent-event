@@ -9,6 +9,7 @@ use FluentEvent\App\Models\Event;
 use FluentEvent\App\Models\Guest;
 use FluentEvent\App\Utils\DateTimeHelper;
 use FluentEvent\Framework\Http\Request\Request;
+use FluentEvent\Framework\Support\Arr;
 
 class ActivityController extends Controller
 {
@@ -24,7 +25,8 @@ class ActivityController extends Controller
             'channel'        => $request->getSafe('channel', 'sanitize_key', ''),
             'from'           => $request->getSafe('from', 'sanitize_text_field', ''),
             'to'             => $request->getSafe('to', 'sanitize_text_field', ''),
-            'search'         => trim($request->getSafe('search', 'sanitize_text_field', '')),
+            // Not sanitized: that would strip "<3>". Decoded like the stored names (ActivityService::clip()); only reaches a prepared LIKE.
+            'search'         => trim(wp_specialchars_decode((string) $request->get('search', ''), ENT_QUOTES)),
             'sort'           => $request->getSafe('sort', 'sanitize_key', 'desc') ?: 'desc',
         ];
 
@@ -149,9 +151,36 @@ class ActivityController extends Controller
     {
         $activity = Activity::query()->findOrFail($id);
         $this->addLinks([$activity]);
+        $activity->names = $this->loggedNames($activity);
 
         return [
             'activity' => $activity,
+        ];
+    }
+
+    // The log holds calendars and venues by id; their current names, keyed by field, then id. A deleted one is left out.
+    protected function loggedNames($activity)
+    {
+        $ids = [];
+
+        foreach (['calendar_id', 'venue_id'] as $field) {
+            $ids[$field] = array_filter([(int) Arr::get($activity->before_data, $field), (int) Arr::get($activity->after_data, $field)]);
+        }
+
+        // An empty `include` would return every term.
+        $venues = $ids['venue_id'] ? get_terms([
+            'taxonomy'   => 'fevent_venue',
+            'include'    => $ids['venue_id'],
+            'fields'     => 'id=>name',
+            'hide_empty' => false,
+        ]) : [];
+
+        return [
+            'calendar_id' => $ids['calendar_id'] ? Calendar::query()->whereIn('id', $ids['calendar_id'])->orderBy('id')->pluck('title', 'id')->all() : [],
+            // Term names are stored HTML-escaped.
+            'venue_id'    => is_array($venues) ? array_map(function ($name) {
+                return wp_specialchars_decode($name, ENT_QUOTES);
+            }, $venues) : [],
         ];
     }
 }

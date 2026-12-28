@@ -70,9 +70,6 @@
     import ErrorState from '@/components/ErrorState.vue';
     import { itemRoute, statusLabel } from '../sentence';
 
-    // Logged as `true` when too long to copy into the row, so `true` there means "changed", not "yes".
-    const LONG_TEXT = ['description_md', 'email_footer'];
-
     export default {
         name: 'ActivityQuickView',
         components: {
@@ -176,7 +173,8 @@
                 }[field] || (field.charAt(0).toUpperCase() + field.slice(1)).replace(/_/g, ' ');
             },
             displayValue(field, value) {
-                if (value === true && LONG_TEXT.includes(field)) {
+                // The log's mark for a value too long to copy; real on/off fields are stored as yes/no.
+                if (value === true) {
                     return this.$t('Changed');
                 }
 
@@ -188,8 +186,31 @@
                     return statusLabel(this.$t, value);
                 }
 
-                if (typeof value === 'boolean') {
-                    return value ? this.$t('Yes') : this.$t('No');
+                if (field === 'calendar_id' || field === 'venue_id') {
+                    return value ? this.activity.names?.[field]?.[value] || `#${value}` : '—';
+                }
+
+                // Stored in UTC.
+                if (field === 'start_at' || field === 'end_at') {
+                    return this.$formatDateTime(this.$browserClock(value));
+                }
+
+                const label = {
+                    venue_type: { offline: this.$t('In Person'), online: this.$t('Online'), hybrid: this.$t('Hybrid') },
+                    entry_type: { open: this.$t('Open'), rsvp: this.$t('RSVP'), none: this.$t('None') },
+                    capacity: { 0: this.$t('Unlimited') },
+                }[field]?.[value];
+
+                if (label) {
+                    return label;
+                }
+
+                if (['waitlist', 'show_guest_count', 'show_spots_left'].includes(field)) {
+                    return value === 'yes' ? this.$t('Yes') : this.$t('No');
+                }
+
+                if (value === false) {
+                    return this.$t('No');
                 }
 
                 // The editor saves a line's edge space as "&#x20;"; the event page drops it the same way.

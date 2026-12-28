@@ -610,6 +610,8 @@ return [
             /* translators: %s: the event title */
             'View %s' => __('View %s', 'fluent-event'),
             'View actions' => __('View actions', 'fluent-event'),
+            /* translators: %s: the date and time of a logged change */
+            'View activity from %s' => __('View activity from %s', 'fluent-event'),
             'View Full Details' => __('View Full Details', 'fluent-event'),
             'View in Community' => __('View in Community', 'fluent-event'),
             'Visibility' => __('Visibility', 'fluent-event'),

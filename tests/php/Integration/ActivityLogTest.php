@@ -262,6 +262,31 @@ class ActivityLogTest extends IntegrationTestCase
         $this->assertTrue($byTitle['']['object_exists']);
     }
 
+    public function test_one_activity_names_the_calendars_and_venues_it_logged_by_id()
+    {
+        $event = $this->createEvent();
+        $from = (int) $event->calendar_id;
+        $to = $this->createCalendar();
+        $venue = $this->rest('POST', 'venues', ['name' => 'Bar & Grill', 'address' => '1 High Street'])['data']['venue'];
+
+        $response = $this->rest('PATCH', "events/{$event->id}", $this->eventPayload($event, [
+            'calendar_id' => $to->id,
+            'venue_type'  => 'offline',
+            'venue_id'    => $venue['id'],
+        ]));
+        $this->assertSame(200, $response['status'], wp_json_encode($response['data']));
+
+        list(, $moved, $updated) = $this->logged();
+
+        $names = $this->rest('GET', "activities/{$moved->id}")['data']['activity']['names'];
+        $this->assertSame([$from, (int) $to->id], array_keys($names['calendar_id']));
+        $this->assertSame($to->title, $names['calendar_id'][$to->id]);
+
+        $names = $this->rest('GET', "activities/{$updated->id}")['data']['activity']['names'];
+        $this->assertSame([$venue['id'] => 'Bar & Grill'], $names['venue_id']);
+        $this->assertSame([], $names['calendar_id']);
+    }
+
     public function test_the_activity_api_filters_an_event_with_its_guests_and_pages()
     {
         $event = $this->createEvent();
@@ -287,12 +312,53 @@ class ActivityLogTest extends IntegrationTestCase
         $without = $this->rest('GET', 'activities', ['object_type' => 'event', 'object_id' => $event->id]);
         $this->assertSame(['Row 3', 'Row 0'], array_column($without['data']['activities']['data'], 'title'));
 
-        $searched = $this->rest('GET', 'activities', ['search' => 'Row 2']);
+        $searched = $this->rest('GET', 'activities', ['search' => 'Row 2', 'object_type' => 'event', 'object_id' => $other->id]);
         $this->assertSame(['Row 2'], array_column($searched['data']['activities']['data'], 'title'));
 
         $this->assertSame(422, $this->rest('GET', 'activities', ['channel' => 'email'])['status']);
         $this->assertSame(200, $this->rest('GET', 'activities', ['from' => '14/12/2026'])['status']);
         $this->assertSame([], $this->rest('GET', 'activities', ['from' => wp_date('Y-m-d', strtotime('+1 day'))])['data']['activities']['data']);
+    }
+
+    public function test_a_search_finds_names_however_their_source_escaped_them()
+    {
+        // Every form a source may hand over: raw (event, venue), sanitize_text_field (calendar, guest), fully escaped.
+        $names = ['Seats < 10 & up', 'Tom & Jerry < 3', "Bob's < 5 \"x\""];
+        foreach ($names as $i => $name) {
+            foreach ([$name, sanitize_text_field($name), esc_html($name)] as $stored) {
+                ActivityService::record('calendar', 999001 + $i, 'updated', ['title' => $stored, 'actor_name' => $stored]);
+            }
+        }
+
+        foreach ($names as $i => $name) {
+            $response = $this->rest('GET', 'activities', ['search' => $name, 'object_type' => 'calendar', 'object_id' => 999001 + $i]);
+
+            $this->assertSame(200, $response['status'], wp_json_encode($response['data']));
+            $this->assertSame([$name, $name, $name], array_column($response['data']['activities']['data'], 'title'), $name);
+        }
+
+        // Tag-shaped text is searched as typed: never stripped to nothing, never narrowed to its last word.
+        ActivityService::record('calendar', 999009, 'updated', ['title' => '<3> Party']);
+        ActivityService::record('calendar', 999009, 'updated', ['title' => 'Party time']);
+
+        foreach (['<3>', '<3> Party'] as $search) {
+            $tagged = $this->rest('GET', 'activities', ['search' => $search, 'object_type' => 'calendar', 'object_id' => 999009]);
+            $this->assertSame(['<3> Party'], array_column($tagged['data']['activities']['data'], 'title'), $search);
+        }
+    }
+
+    public function test_a_search_with_a_literal_entity_code_finds_the_name()
+    {
+        // The log stores "Rock & Roll" for this name, so the term must go through the same decoding.
+        ActivityService::record('calendar', 999010, 'updated', ['title' => 'Rock &amp; Roll']);
+        ActivityService::record('calendar', 999010, 'updated', ['title' => 'Jazz Night']);
+
+        foreach (['Rock &amp; Roll', 'Rock & Roll'] as $search) {
+            $response = $this->rest('GET', 'activities', ['search' => $search, 'object_type' => 'calendar', 'object_id' => 999010]);
+
+            $this->assertSame(200, $response['status'], wp_json_encode($response['data']));
+            $this->assertSame(['Rock & Roll'], array_column($response['data']['activities']['data'], 'title'), $search);
+        }
     }
 
     public function test_a_request_cannot_choose_the_channel_of_an_admin_edit()
@@ -348,6 +414,25 @@ class ActivityLogTest extends IntegrationTestCase
         $this->assertSame(200, $response['status'], wp_json_encode($response['data']));
 
         $this->assertSame('Seats < 10 & up', $this->logged()[0]->after_data['title']);
+    }
+
+    public function test_names_are_logged_as_plain_text_however_their_source_escaped_them()
+    {
+        // Every form a source may hand over: raw (event, venue), sanitize_text_field (calendar, guest), fully escaped.
+        $name = "Tom & Jerry's < 3";
+        foreach ([$name, sanitize_text_field($name), esc_html($name)] as $stored) {
+            ActivityService::record('calendar', 999001, 'updated', ['title' => $stored, 'actor_name' => $stored]);
+        }
+
+        // Logged out, so the row takes the given actor_name.
+        wp_set_current_user(0);
+        ActivityService::record('calendar', 999001, 'updated', ['actor_name' => sanitize_text_field($name)]);
+
+        $rows = $this->logged();
+        $this->assertSame([$name, $name, $name, null], array_map(function ($row) {
+            return $row->title;
+        }, $rows));
+        $this->assertSame($name, $rows[3]->actor_name);
     }
 
     public function test_deleting_the_post_of_a_draft_event_logs_the_unlink()

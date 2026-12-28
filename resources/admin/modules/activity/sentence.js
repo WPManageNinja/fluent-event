@@ -45,6 +45,10 @@ export function statusLabel($t, status) {
         checked_in: $t('Checked In'),
         waitlisted: $t('Waitlisted'),
         cancelled: $t('Cancelled'),
+        public: $t('Public'),
+        unlisted: $t('Unlisted'),
+        private: $t('Private'),
+        draft: $t('Draft'),
     }[status] || status || '';
 }
 
@@ -64,15 +68,19 @@ export function itemRoute(row) {
         case 'venue':
             return { name: 'venues' };
         case 'settings':
-            return { name: row.action === 'settings/general/updated' ? 'settings_general' : 'settings_email_notifications' };
+            return { name: row.action === 'settings/email_notifications/updated' ? 'settings_email_notifications' : 'settings_general' };
         default:
             return null;
     }
 }
 
+// A guest's own answer. A signed-in person can register someone else, so these name the guest, not who sent it.
+const OWN_ANSWERS = ['guest/rsvp_going', 'guest/registered', 'guest/waitlisted', 'guest/left', 'guest/rejoined'];
+
 export function activityParts($t, row, actor) {
+    const ownAnswer = OWN_ANSWERS.includes(row.action);
     const values = {
-        1: { text: actor, strong: true },
+        1: { text: row.actor_id && ownAnswer ? row.title || actor : actor, strong: true, route: ownAnswer ? itemRoute(row) : null },
         2: { text: itemTitle($t, row), strong: true, route: itemRoute(row) },
         3: row.source_title
             ? { text: row.source_title, strong: true, route: { name: 'event_detail', params: { id: row.source_id } } }

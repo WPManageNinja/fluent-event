@@ -3604,10 +3604,20 @@
         &:hover {
             background-color: var(--fe-active-bg, #f0f0f1);
         }
+    }
+
+    &__open {
+        padding: 0;
+        border: 0;
+        background: none;
+        font: inherit;
+        color: inherit;
+        text-align: left;
+        cursor: pointer;
 
         &:focus-visible {
             outline: 2px solid var(--fe-primary-button, #2b2e33);
-            outline-offset: -2px;
+            outline-offset: 2px;
         }
     }
 
@@ -3719,6 +3729,39 @@
         &:focus-visible {
             color: var(--fe-primary-text, #19283a);
             background-color: var(--fe-active-bg, #f0f3f5);
+        }
+    }
+
+    // A phone has no room for the checkbox beside the picker, nor for two dates at full size.
+    @media screen and (max-width: 600px) {
+        flex-wrap: wrap;
+        height: auto;
+
+        &__control.el-select {
+            flex: 1 1 0;
+            min-width: 120px;
+        }
+
+        &__check.el-checkbox {
+            flex: 1 1 100%;
+            order: 1;
+            margin: 0;
+            padding: 0 var(--fe-space-3, 12px);
+            border-top: 1px solid var(--fe-primary-border, #eaecf0);
+        }
+
+        &__dates.el-date-editor {
+            flex: 1 1 0;
+            min-width: 0;
+            padding: 0 var(--fe-space-1, 4px);
+
+            .el-range__icon {
+                display: none;
+            }
+
+            .el-range-input {
+                font-size: 13px;
+            }
         }
     }
 }
