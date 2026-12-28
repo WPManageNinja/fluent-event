@@ -167,6 +167,25 @@ class ActivityLogTest extends IntegrationTestCase
         $this->assertSame('Seats < 10 & up', $this->logged()[0]->after_data['title']);
     }
 
+    public function test_names_are_logged_as_plain_text_however_their_source_escaped_them()
+    {
+        // Every form a source may hand over: raw (event, venue), sanitize_text_field (calendar, guest), fully escaped.
+        $name = "Tom & Jerry's < 3";
+        foreach ([$name, sanitize_text_field($name), esc_html($name)] as $stored) {
+            ActivityService::record('calendar', 999001, 'updated', ['title' => $stored, 'actor_name' => $stored]);
+        }
+
+        // Logged out, so the row takes the given actor_name.
+        wp_set_current_user(0);
+        ActivityService::record('calendar', 999001, 'updated', ['actor_name' => sanitize_text_field($name)]);
+
+        $rows = $this->logged();
+        $this->assertSame([$name, $name, $name, null], array_map(function ($row) {
+            return $row->title;
+        }, $rows));
+        $this->assertSame($name, $rows[3]->actor_name);
+    }
+
     public function test_deleting_the_post_of_a_draft_event_logs_the_unlink()
     {
         $event = $this->createEvent(['status' => 'draft']);
