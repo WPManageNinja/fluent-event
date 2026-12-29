@@ -41,9 +41,10 @@ class SettingsController extends Controller
         }
 
         $previousSlug = Settings::get()['event_slug'];
-        $slug = $data['event_slug'] ?? $previousSlug;
+        $slug = $data['event_slug'] ?? null;
 
-        if ($slug !== $previousSlug && Settings::isSlugUsedByPage($slug)) {
+        // Against the saved slug: an unsaved default is not one the admin chose.
+        if ($slug !== null && $slug !== Settings::savedEventSlug() && Settings::isSlugUsedByPage($slug)) {
             $message = __('A page already uses this slug. Enter a different slug.', 'fluent-event');
 
             return $this->sendError([

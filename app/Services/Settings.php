@@ -106,10 +106,16 @@ class Settings
         return (bool) get_page_by_path($slug);
     }
 
+    // Null while the default answers for it.
+    public static function savedEventSlug()
+    {
+        return self::getStored(self::GENERAL)['event_slug'] ?? null;
+    }
+
     // Saved once, so a page made later never moves the event URLs. A saved slug is the admin's choice.
     public static function initEventSlug()
     {
-        if (isset(self::getStored(self::GENERAL)['event_slug'])) {
+        if (self::savedEventSlug() !== null) {
             return;
         }
 
@@ -146,26 +152,25 @@ class Settings
 
     public static function update($key, array $values)
     {
-        $settings = array_merge(
-            $defaults = self::DEFAULTS[$key] ?? [],
-            array_intersect_key(self::getStored($key), $defaults),
-            array_intersect_key($values, $defaults)
-        );
+        $defaults = self::DEFAULTS[$key] ?? [];
+
+        // Defaults stay unsaved, so a check on what the admin chose (the event slug) still sees them as unset.
+        $stored = array_intersect_key(array_merge(self::getStored($key), $values), $defaults);
 
         if ($key === self::GENERAL) {
-            update_option(self::WP_OPTION_KEY, $settings, true);
+            update_option(self::WP_OPTION_KEY, $stored, true);
         } else {
             Meta::query()->updateOrCreate([
                 'object_type' => Meta::OBJECT_TYPE_OPTION,
                 'meta_key'    => $key, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- own fevent_meta table, not a post meta query
             ], [
-                'value' => $settings,
+                'value' => $stored,
             ]);
 
-            self::$stored[get_current_blog_id() . ':' . $key] = $settings;
+            self::$stored[get_current_blog_id() . ':' . $key] = $stored;
         }
 
-        return $settings;
+        return array_merge($defaults, $stored);
     }
 
 }

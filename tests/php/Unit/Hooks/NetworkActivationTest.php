@@ -5,6 +5,7 @@ namespace FluentEvent\Tests\Unit\Hooks;
 use Brain\Monkey\Functions;
 use FluentEvent\App\Hooks\Handlers\ActivationHandler;
 use FluentEvent\App\Hooks\Handlers\DeactivationHandler;
+use FluentEvent\App\Services\Settings;
 use FluentEvent\Database\Migrations\LegacyPrefixMigrator;
 use FluentEvent\Framework\Foundation\Application;
 use FluentEvent\Tests\TestCase;
@@ -25,6 +26,9 @@ class NetworkActivationTest extends TestCase
 
         // The one-time `fe_` → `fevent` rename is covered on its own; these tests are about the per-site setup.
         update_option(LegacyPrefixMigrator::DONE_OPTION, 1);
+
+        // A saved slug skips the page lookup, which needs a database; the slug pick is an integration test.
+        update_option(Settings::WP_OPTION_KEY, ['event_slug' => 'event']);
 
         global $wpdb;
         $wpdb->blogs = 'wptest_blogs';
