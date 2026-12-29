@@ -1,5 +1,9 @@
 @use "../scss/variables";
 
+// Themes style bare controls and headings (`button:hover`, `.entry-content h2`) above a one-class rule, and FluentCommunity's
+// page template sets every link's color. The rule of a control, link or heading starts with this, so ours wins in every state.
+$own: '.fe-portal.fe-portal';
+
 // A theme that puts `dark` on <html> (FluentCommunity's frame does) gets our dark tokens; otherwise light.
 html.dark .fe-portal {
     color-scheme: dark;
@@ -7,7 +11,8 @@ html.dark .fe-portal {
 
 // Inside the theme: no background of its own, so the page's shows through; the theme's font too.
 .fe-portal {
-    color: var(--fe-primary-text, #19283a);
+    // Text on the theme's background takes the theme's colour; our own surfaces set theirs.
+    color: inherit;
     font-size: var(--fe-text-base, 16px);
     line-height: 1.5;
     text-align: start;
@@ -18,12 +23,15 @@ html.dark .fe-portal {
         all: revert;
     }
 
-    // FluentCommunity's page template sets every link to `color: inherit` (`.fcom_wp_content a:not(…)`, 0,2,1), above
-    // our one-class rules. So a link rule, and any later rule for the same link, also lists `.fcom_wp_content .fe-portal &…`.
-
     *,
     *::before,
     *::after {
+        box-sizing: border-box;
+    }
+
+    // As strong as those rules, which come later: clears what they don't set, like a hover shadow or a heading's font.
+    &.fe-portal.fe-portal :where(button, input, h1[class^="fe-"], h2[class^="fe-"], h3[class^="fe-"]) {
+        all: revert;
         box-sizing: border-box;
     }
 
@@ -45,14 +53,13 @@ html.dark .fe-portal {
 
     &__code {
         margin: 0;
-        color: var(--fe-secondary-text, #525866);
         font-size: clamp(96px, 22vw, 160px);
         font-weight: 700;
         line-height: 1;
         letter-spacing: -0.04em;
     }
 
-    &__title {
+    #{$own} &__title {
         margin: var(--fe-space-2, 8px) 0;
         font-size: var(--fe-text-2xl, 24px);
         font-weight: 600;
@@ -61,12 +68,10 @@ html.dark .fe-portal {
 
     &__text {
         margin: 0 0 var(--fe-space-6, 24px);
-        color: var(--fe-secondary-text, #525866);
         font-size: var(--fe-text-sm, 14px);
     }
 
-    &__button,
-    .fcom_wp_content .fe-portal &__button {
+    #{$own} &__button {
         display: inline-flex;
         align-items: center;
         min-height: var(--fe-control-height, 36px);
@@ -119,7 +124,7 @@ html.dark .fe-portal {
         }
     }
 
-    &__search-input {
+    #{$own} &__search-input {
         width: 100%;
         height: 34px;
         padding: 0 var(--fe-space-3, 12px);
@@ -178,8 +183,7 @@ html.dark .fe-portal {
         flex-wrap: nowrap;
     }
 
-    &__chip,
-    .fcom_wp_content .fe-portal &__chip {
+    #{$own} &__chip {
         display: inline-flex;
         align-items: center;
         gap: 6px;
@@ -217,8 +221,7 @@ html.dark .fe-portal {
         white-space: nowrap;
     }
 
-    &__more,
-    .fcom_wp_content .fe-portal &__more {
+    #{$own} &__more {
         font: inherit;
         font-size: 13px;
         cursor: pointer;
@@ -315,8 +318,7 @@ html.dark .fe-portal {
     border-radius: var(--fe-radius, 8px);
     background-color: var(--fe-active-bg, #f0f0f1);
 
-    &__option,
-    .fcom_wp_content .fe-portal &__option {
+    #{$own} &__option {
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -411,7 +413,6 @@ html.dark .fe-portal {
     }
 
     &__weekday {
-        color: var(--fe-secondary-text, #525866);
         font-size: var(--fe-text-xs, 12px);
     }
 
@@ -458,6 +459,7 @@ html.dark .fe-portal {
     border: 1px solid var(--fe-primary-border, #eaecf0);
     border-radius: var(--fe-radius-lg, 12px);
     background-color: var(--fe-primary-bg, #ffffff);
+    color: var(--fe-primary-text, #19283a);
 
     &:hover {
         border-color: var(--fe-secondary-border, #9ca3af);
@@ -528,7 +530,7 @@ html.dark .fe-portal {
         font-variant-numeric: tabular-nums;
     }
 
-    &__title {
+    #{$own} &__title {
         margin: 0;
         font-size: var(--fe-text-base, 16px);
         font-weight: 600;
@@ -537,7 +539,7 @@ html.dark .fe-portal {
     }
 
     // One link per tile for screen readers; its ::after makes the whole tile clickable.
-    &__link {
+    #{$own} &__link {
         color: inherit;
         text-decoration: none;
 
@@ -610,7 +612,6 @@ html.dark .fe-portal {
 // Under the calendar: whose clock it shows, as FluentBooking's schedules do.
 .fe-calendar-zone {
     margin: var(--fe-space-3, 12px) 0 0;
-    color: var(--fe-secondary-text, #525866);
     font-size: var(--fe-text-sm, 14px);
 }
 
@@ -622,7 +623,7 @@ html.dark .fe-portal {
     justify-content: space-between;
     gap: var(--fe-space-3, 12px);
 
-    &__title {
+    #{$own} &__title {
         min-width: 180px;
         margin: 0;
         font-size: var(--fe-text-lg, 18px);
@@ -637,10 +638,8 @@ html.dark .fe-portal {
         background-color: var(--fe-primary-bg, #ffffff);
     }
 
-    &__step,
-    &__today,
-    .fcom_wp_content .fe-portal &__step,
-    .fcom_wp_content .fe-portal &__today {
+    #{$own} &__step,
+    #{$own} &__today {
         display: grid;
         place-items: center;
         min-width: 34px;
@@ -664,8 +663,7 @@ html.dark .fe-portal {
         }
     }
 
-    &__today,
-    .fcom_wp_content .fe-portal &__today {
+    #{$own} &__today {
         padding: 0 var(--fe-space-3, 12px);
         border-right: 1px solid var(--fe-primary-border, #eaecf0);
         border-left: 1px solid var(--fe-primary-border, #eaecf0);
@@ -708,7 +706,7 @@ html.dark .fe-portal {
     }
 
     // The neighbouring months' days, faded like the admin's; not the day's popover, which opens over the page.
-    &__cell--outside > :not(.fe-month__popover) {
+    #{$own} &__cell--outside > :not(.fe-month__popover) {
         opacity: 0.5;
     }
 
@@ -725,8 +723,7 @@ html.dark .fe-portal {
     }
 
     // The calendar's colour as a left bar over a tint of it, as in the admin; grey without one.
-    &__chip,
-    .fcom_wp_content .fe-portal &__chip {
+    #{$own} &__chip {
         display: flex;
         align-items: baseline;
         gap: 4px;
@@ -765,7 +762,7 @@ html.dark .fe-portal {
     }
 
     // Full cell width, so the popover's anchor edge is the cell's and it opens beside the day.
-    &__more {
+    #{$own} &__more {
         align-self: stretch;
         padding: 0;
         border: 0;
@@ -828,7 +825,7 @@ html.dark .fe-portal {
     }
 
     // The whole day is the tap target on a phone, with a bar per event (three at most); wider screens show the chips.
-    &__day-button {
+    #{$own} &__day-button {
         display: none;
         position: absolute;
         inset: 0;
@@ -880,7 +877,6 @@ html.dark .fe-portal {
         align-items: baseline;
         gap: 8px;
         margin: 0 0 6px;
-        color: var(--fe-primary-text, #19283a);
     }
 
     &__agenda-number {
@@ -891,15 +887,13 @@ html.dark .fe-portal {
     }
 
     &__agenda-weekday {
-        color: var(--fe-secondary-text, #525866);
         font-size: var(--fe-text-sm, 13px);
         font-weight: 600;
         text-transform: uppercase;
     }
 
     // The chip's colour bar and tint, but the title wraps instead of cutting off.
-    &__agenda-event,
-    .fcom_wp_content .fe-portal &__agenda-event {
+    #{$own} &__agenda-event {
         display: flex;
         align-items: baseline;
         gap: 10px;
@@ -907,14 +901,14 @@ html.dark .fe-portal {
         border-left: 3px solid var(--fe-event-color, var(--fe-secondary-border, #9ca3af));
         border-radius: var(--fe-radius-sm, 4px);
         background-color: var(--fe-active-bg, #f0f0f1);
-        background-color: color-mix(in srgb, var(--fe-event-color, var(--fe-secondary-border, #9ca3af)) 12%, transparent);
+        background-color: color-mix(in srgb, var(--fe-event-color, var(--fe-secondary-border, #9ca3af)) 12%, var(--fe-primary-bg, #ffffff));
         color: var(--fe-primary-text, #19283a);
         font-size: var(--fe-text-sm, 14px);
         line-height: 1.4;
         text-decoration: none;
 
         &:hover {
-            background-color: color-mix(in srgb, var(--fe-event-color, var(--fe-secondary-border, #9ca3af)) 22%, transparent);
+            background-color: color-mix(in srgb, var(--fe-event-color, var(--fe-secondary-border, #9ca3af)) 22%, var(--fe-primary-bg, #ffffff));
         }
 
         &:focus-visible {
@@ -938,7 +932,6 @@ html.dark .fe-portal {
     &__agenda-empty {
         margin: 0;
         padding: 12px 0;
-        color: var(--fe-secondary-text, #525866);
         font-size: var(--fe-text-sm, 14px);
     }
 
@@ -950,13 +943,12 @@ html.dark .fe-portal {
             padding: 4px;
         }
 
-        &__chip,
-        .fcom_wp_content .fe-portal &__chip,
-        &__more {
+        #{$own} &__chip,
+        #{$own} &__more {
             display: none;
         }
 
-        &__day-button {
+        #{$own} &__day-button {
             display: flex;
         }
 
@@ -972,6 +964,7 @@ html.dark .fe-portal {
     border: 1px solid var(--fe-primary-border, #eaecf0);
     border-radius: var(--fe-radius-lg, 12px);
     background-color: var(--fe-primary-bg, #ffffff);
+    color: var(--fe-primary-text, #19283a);
 
     // A week stays readable on a phone by scrolling sideways; a day fits as it is.
     &__frame {
@@ -1066,8 +1059,7 @@ html.dark .fe-portal {
     }
 
     // Overlapping events split the column into lanes, set per event by the server.
-    &__event,
-    .fcom_wp_content .fe-portal &__event {
+    #{$own} &__event {
         position: absolute;
         left: calc(4px + (100% - 8px) * var(--fe-lane, 0) / var(--fe-lanes, 1));
         width: calc((100% - 8px) / var(--fe-lanes, 1) - 2px);
@@ -1145,8 +1137,7 @@ html.dark .fe-portal {
     gap: var(--fe-space-3, 12px);
     margin-top: var(--fe-space-2, 8px);
 
-    &__link,
-    .fcom_wp_content .fe-portal &__link {
+    #{$own} &__link {
         display: inline-flex;
         align-items: center;
         gap: var(--fe-space-1, 4px);
@@ -1175,7 +1166,6 @@ html.dark .fe-portal {
     }
 
     &__status {
-        color: var(--fe-secondary-text, #525866);
         font-size: var(--fe-text-sm, 14px);
     }
 }
@@ -1234,7 +1224,7 @@ html.dark .fe-portal {
         grid-area: body;
     }
 
-    &__title {
+    #{$own} &__title {
         margin: 0 0 var(--fe-space-3, 12px);
         font-size: 28px;
         font-weight: 700;
@@ -1255,7 +1245,6 @@ html.dark .fe-portal {
         display: flex;
         align-items: center;
         gap: 6px;
-        color: var(--fe-secondary-text, #525866);
         font-size: var(--fe-text-sm, 14px);
 
         svg {
@@ -1270,9 +1259,10 @@ html.dark .fe-portal {
         border: 1px solid var(--fe-primary-border, #eaecf0);
         border-radius: var(--fe-radius-lg, 12px);
         background-color: var(--fe-primary-bg, #ffffff);
+        color: var(--fe-primary-text, #19283a);
     }
 
-    &__section-title {
+    #{$own} &__section-title {
         margin: 0 0 var(--fe-space-3, 12px);
         font-size: 17px;
         font-weight: 600;
@@ -1349,8 +1339,7 @@ html.dark .fe-portal {
             }
         }
 
-        a,
-        .fcom_wp_content .fe-portal & a {
+        #{$own} & a {
             color: var(--fe-accent-blue, #2653C7);
         }
 
@@ -1534,8 +1523,7 @@ html.dark .fe-portal {
         white-space: pre-line;
     }
 
-    &__map-link,
-    .fcom_wp_content .fe-portal &__map-link {
+    #{$own} &__map-link {
         display: inline-block;
         margin-top: 2px;
         color: var(--fe-primary-text, #19283a);
@@ -1543,8 +1531,7 @@ html.dark .fe-portal {
         text-decoration: underline;
     }
 
-    &__join,
-    .fcom_wp_content .fe-portal &__join {
+    #{$own} &__join {
         display: flex;
         align-items: center;
         justify-content: center;
@@ -1600,8 +1587,7 @@ html.dark .fe-portal {
         gap: var(--fe-space-2, 8px);
     }
 
-    &__calendar-link,
-    .fcom_wp_content .fe-portal &__calendar-link {
+    #{$own} &__calendar-link {
         display: flex;
         align-items: center;
         justify-content: center;
@@ -1728,7 +1714,7 @@ html.dark .fe-portal {
         color: var(--fe-accent-green, #1a7f37);
     }
 
-    &__button {
+    #{$own} &__button {
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -1770,7 +1756,7 @@ html.dark .fe-portal {
 }
 
 .fe-rsvp {
-    &__trigger {
+    #{$own} &__trigger {
         display: inline-flex;
         align-items: center;
         gap: var(--fe-space-2, 8px);
@@ -1857,7 +1843,7 @@ html.dark .fe-portal {
         visibility: hidden;
     }
 
-    &__option {
+    #{$own} &__option {
         display: flex;
         align-items: center;
         gap: var(--fe-space-2, 8px);
@@ -1914,7 +1900,7 @@ html.dark .fe-portal {
         margin-bottom: var(--fe-space-2, 8px);
     }
 
-    &__title {
+    #{$own} &__title {
         margin: 0;
         font-size: var(--fe-text-lg, 18px);
         font-weight: 600;
@@ -1926,7 +1912,7 @@ html.dark .fe-portal {
         font-size: 13px;
     }
 
-    &__close {
+    #{$own} &__close {
         display: grid;
         flex: none;
         place-items: center;
@@ -1959,7 +1945,7 @@ html.dark .fe-portal {
         font-weight: 500;
     }
 
-    &__input {
+    #{$own} &__input {
         width: 100%;
         height: 38px;
         padding: 0 10px;
@@ -1988,7 +1974,7 @@ html.dark .fe-portal {
     }
 
     // The honeypot: off-screen for people, still filled in by bots.
-    &__trap {
+    #{$own} &__trap {
         position: absolute;
         left: -9999px;
         width: 1px;
@@ -2006,7 +1992,7 @@ html.dark .fe-portal {
         }
     }
 
-    [type="submit"] {
+    #{$own} & [type="submit"] {
         width: 100%;
         margin-top: 10px;
     }
@@ -2032,7 +2018,7 @@ html.dark .fe-portal {
         background-color: rgba(0, 0, 0, 0.4);
     }
 
-    &__close {
+    #{$own} &__close {
         position: absolute;
         top: 12px;
         right: 12px;
@@ -2060,7 +2046,7 @@ html.dark .fe-portal {
         }
     }
 
-    &__title {
+    #{$own} &__title {
         margin: 0;
         font-size: 20px;
         font-weight: 700;
@@ -2134,7 +2120,7 @@ html.dark .fe-portal {
         flex-direction: column;
     }
 
-    .fe-event-page__button {
+    #{$own} & .fe-event-page__button {
         width: 100%;
     }
 
