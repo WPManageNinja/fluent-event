@@ -3,6 +3,7 @@
 namespace FluentEvent\App\Services;
 
 use FluentEvent\App\Models\Meta;
+use FluentEvent\App\Models\Post;
 use FluentEvent\Framework\Support\Arr;
 
 class Settings
@@ -11,6 +12,7 @@ class Settings
     const EMAIL = 'email';
     const EMAIL_NOTIFICATIONS = 'email_notifications';
     const WP_OPTION_KEY = 'fevent_settings';
+    const FALLBACK_EVENT_SLUG = 'fevent';
 
     const UNIT_MINUTES = 'minutes';
     const UNIT_HOURS = 'hours';
@@ -96,6 +98,43 @@ class Settings
     public static function isReminderTimeAllowed($seconds)
     {
         return $seconds >= self::MIN_REMINDER_TIME && $seconds <= self::MAX_REMINDER_TIME;
+    }
+
+    // Event rules come before page rules, so a page at /<slug>/ and its child pages would stop opening.
+    public static function isSlugUsedByPage($slug)
+    {
+        return (bool) get_page_by_path($slug);
+    }
+
+    // Saved once, so a page made later never moves the event URLs. A saved slug is the admin's choice.
+    public static function initEventSlug()
+    {
+        if (isset(self::getStored(self::GENERAL)['event_slug'])) {
+            return;
+        }
+
+        $slug = self::DEFAULTS[self::GENERAL]['event_slug'];
+
+        // Every slug the loop could try, fetched once, matching get_page_by_path(): a top-level page in any status.
+        $taken = Post::withoutGlobalScope('post_type')
+            ->where('post_type', 'page')
+            ->where('post_parent', 0)
+            ->where(function ($query) use ($slug) {
+                $query->where('post_name', $slug)
+                    ->orWhere('post_name', 'like', self::FALLBACK_EVENT_SLUG . '%');
+            })
+            ->pluck('post_name')
+            ->all();
+
+        $suffix = 1;
+
+        // event, fevent, fevent-2, fevent-3, ...
+        while (in_array($slug, $taken, true)) {
+            $slug = self::FALLBACK_EVENT_SLUG . ($suffix > 1 ? '-' . $suffix : '');
+            $suffix++;
+        }
+
+        self::update(self::GENERAL, ['event_slug' => $slug]);
     }
 
     public static function get($key = self::GENERAL)

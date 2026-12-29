@@ -41,6 +41,17 @@ class SettingsController extends Controller
         }
 
         $previousSlug = Settings::get()['event_slug'];
+        $slug = $data['event_slug'] ?? $previousSlug;
+
+        if ($slug !== $previousSlug && Settings::isSlugUsedByPage($slug)) {
+            $message = __('A page already uses this slug. Enter a different slug.', 'fluent-event');
+
+            return $this->sendError([
+                'message' => $message,
+                'errors'  => ['event_slug' => ['page' => $message]],
+            ], 422);
+        }
+
         $settings = Settings::update(Settings::GENERAL, $data);
 
         // `init` already registered the old slug's rules, so flushing here would keep them. WordPress rebuilds on the next request.
