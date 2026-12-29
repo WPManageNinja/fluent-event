@@ -2,7 +2,7 @@
 
 namespace FluentEvent\App\Hooks\Handlers;
 
-use FluentEvent\App\CPT\EventPost;
+use FluentEvent\App\Services\Settings;
 use FluentEvent\Database\DBMigrator;
 use FluentEvent\Database\Migrations\LegacyPrefixMigrator;
 use FluentEvent\Framework\Foundation\Application;
@@ -106,12 +106,16 @@ class ActivationHandler
     {
         // Before DBMigrator, which would otherwise create empty tables under the new names first.
         // While old tables remain, no tables are created; maybeUpgrade() tries again later.
-        // Activation registers the post type again below, after the move, so it may run the move itself.
+        // `init` ran while the plugin was inactive, so no post type is registered yet and activation may run the move itself.
         $migrated = (!class_exists(LegacyPrefixMigrator::class) || LegacyPrefixMigrator::run()) && DBMigrator::run();
 
-        // `init` ran before the plugin was active, so the post type's rules aren't registered yet.
-        (new EventPost())->registerPostType();
-        flush_rewrite_rules();
+        // Saving settings before the move finishes would make the move drop the old ones.
+        if (self::legacyNamesMoved()) {
+            Settings::initEventSlug();
+        }
+
+        // WordPress rebuilds the rules on the next request, after `init` registers the post type.
+        delete_option('rewrite_rules');
         update_option('fevent_version', FLUENT_EVENT_PLUGIN_VERSION, true);
 
         // Left unset when a table is missing, so maybeUpgrade() tries again.
