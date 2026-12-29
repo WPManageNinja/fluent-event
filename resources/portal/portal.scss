@@ -30,7 +30,7 @@ html.dark .fe-portal {
     }
 
     // As strong as those rules, which come later: clears what they don't set, like a hover shadow or a heading's font.
-    &.fe-portal.fe-portal :where(button, input, h1[class^="fe-"], h2[class^="fe-"], h3[class^="fe-"]) {
+    &.fe-portal.fe-portal :where(a, button, input, h1, h2, h3, h4, h5, h6) {
         all: revert;
         box-sizing: border-box;
     }
@@ -805,7 +805,7 @@ html.dark .fe-portal {
         }
 
         // Rows keep their height and the popover scrolls; a chip clips its overflow, so it would otherwise shrink.
-        > * {
+        #{$own} & > * {
             flex-shrink: 0;
         }
 
@@ -1282,29 +1282,21 @@ html.dark .fe-portal {
         }
 
         // Three steps, as the admin shows them: the editor offers six heading levels.
-        h1,
-        h2,
-        h3,
-        h4,
-        h5,
-        h6 {
+        #{$own} & :is(h1, h2, h3, h4, h5, h6) {
             margin: 18px 0 8px;
             font-weight: 600;
             line-height: 1.4;
         }
 
-        h1,
-        h2 {
+        #{$own} & :is(h1, h2) {
             font-size: 18px;
         }
 
-        h3,
-        h4 {
+        #{$own} & :is(h3, h4) {
             font-size: 16px;
         }
 
-        h5,
-        h6 {
+        #{$own} & :is(h5, h6) {
             font-size: 15px;
         }
 
