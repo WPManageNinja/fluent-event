@@ -269,9 +269,14 @@ class CommunityEventController extends Controller
         $seats = EventService::seatCounts([$event->id]);
         $formatted = EventService::formatEvent($event, $seats[(int) $event->id] ?? 0, $status, false);
 
+        // Feed and list cards omit the description needed by the registration dialog's calendar file.
+        if ($status === 'going' && $formatted['entry_type'] === 'open') {
+            $formatted['description'] = $event->description;
+        }
+
         return array_merge(
             ['message' => $message, 'status' => $status],
-            Arr::only($formatted, ['online_meeting_url', 'guest_count', 'spots_left', 'is_full'])
+            Arr::only($formatted, ['online_meeting_url', 'guest_count', 'spots_left', 'is_full', 'description'])
         );
     }
 }

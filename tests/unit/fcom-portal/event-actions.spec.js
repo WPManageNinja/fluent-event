@@ -180,6 +180,24 @@ describe('EventActions', () => {
         expect(new URL(href).searchParams.get('location')).toBe('Hall A, 12 Road, London WC2B 6XF, United Kingdom');
     });
 
+    it('includes the plain-text event description in the registration calendar file', async () => {
+        fetch.mockResolvedValue(new Response(JSON.stringify({ status: 'going', description: '<p>Bring <strong>tea</strong> &amp; snacks.</p>' })));
+        const download = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:ics');
+        vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+        wrapper = actions(rsvp({
+            entry_type: 'open', title: 'Launch', slug: 'launch',
+            start_at: '2027-01-19 10:00:00', end_at: '2027-01-19 11:00:00',
+        }));
+
+        await wrapper.vm.register();
+        await flushPromises();
+        const dialog = mount({ render: () => ElMessageBox.alert.mock.calls[0][0] });
+        await dialog.find('button.fe-registered__calendar-link').trigger('click');
+        dialog.unmount();
+
+        expect(await download.mock.calls[0][0].text()).toContain('DESCRIPTION:Bring tea & snacks.');
+    });
+
     it('registers a visitor for an open event by name and email', async () => {
         window.fluentEventFcomPortal.is_logged_in = false;
         wrapper = actions(rsvp({ entry_type: 'open', register_nonce: 'n0nce' }));
