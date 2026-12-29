@@ -109,7 +109,10 @@ class ActivationHandler
         // `init` ran while the plugin was inactive, so no post type is registered yet and activation may run the move itself.
         $migrated = (!class_exists(LegacyPrefixMigrator::class) || LegacyPrefixMigrator::run()) && DBMigrator::run();
 
-        Settings::initEventSlug();
+        // Saving settings before the move finishes would make the move drop the old ones.
+        if (self::legacyNamesMoved()) {
+            Settings::initEventSlug();
+        }
 
         // WordPress rebuilds the rules on the next request, after `init` registers the post type.
         delete_option('rewrite_rules');
