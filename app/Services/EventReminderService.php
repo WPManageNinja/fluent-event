@@ -74,6 +74,12 @@ class EventReminderService
                 continue;
             }
 
+            // The start has not moved, so a queued send still wanted keeps its action, overdue or not.
+            if (!$resend && in_array($leadTime, $leadTimes, true)) {
+                $leadTimes = array_diff($leadTimes, [$leadTime]);
+                continue;
+            }
+
             as_unschedule_all_actions('fluent_event/send_event_reminders_to_guests', [$eventId, $leadTime], 'fluent-event');
             $reminderMeta->delete();
         }
