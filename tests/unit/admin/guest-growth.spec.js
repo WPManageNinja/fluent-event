@@ -34,7 +34,7 @@ describe('GuestGrowth date range width', () => {
 });
 
 describe('GuestGrowth range', () => {
-    it('offers only the last five years, up to today', () => {
+    it('offers any past day up to today', () => {
         const vm = shallowMount(GuestGrowth, {
             props: { sectionTitle: 'Guest Trends', endPoint: '' },
             global: { mixins: [main, { methods: { $requestServer: vi.fn() } }] }
@@ -42,9 +42,8 @@ describe('GuestGrowth range', () => {
         const day = (offset, unit) => dayjs().add(offset, unit).toDate();
 
         expect(vm.outsideReportWindow(day(0, 'day'))).toBe(false);
-        expect(vm.outsideReportWindow(day(-5, 'year'))).toBe(false);
+        expect(vm.outsideReportWindow(day(-25, 'year'))).toBe(false);
         expect(vm.outsideReportWindow(day(1, 'day'))).toBe(true);
-        expect(vm.outsideReportWindow(dayjs().subtract(5, 'year').subtract(1, 'day').toDate())).toBe(true);
     });
 
     it('counts today on the site clock, where a site ahead of the browser is already tomorrow', () => {

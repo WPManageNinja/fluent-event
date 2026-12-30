@@ -103,12 +103,9 @@
             },
         },
         methods: {
-            // Guests are never created in the future, and the server draws at most five years.
+            // Guests are never created in the future.
             outsideReportWindow(date) {
-                const day = dayjs(date);
-                const today = siteToday();
-
-                return day.isAfter(today, 'day') || day.isBefore(today.subtract(5, 'year'), 'day');
+                return dayjs(date).isAfter(siteToday(), 'day');
             },
             fetchChartData() {
                 if (!this.endPoint) return;
