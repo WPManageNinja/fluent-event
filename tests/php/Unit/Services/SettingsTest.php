@@ -31,21 +31,15 @@ class SettingsTest extends TestCase
         ];
     }
 
-    public function test_the_longest_reminder_is_thirty_days()
+    public function test_the_closest_reminder_is_five_minutes_before_the_event()
     {
-        $this->assertSame(30 * DAY_IN_SECONDS, Settings::MAX_REMINDER_TIME);
-    }
-
-    public function test_reminder_bounds_are_five_reminders_between_five_minutes_and_thirty_days()
-    {
-        $this->assertSame(5, Settings::MAX_REMINDERS);
         $this->assertSame(5 * MINUTE_IN_SECONDS, Settings::MIN_REMINDER_TIME);
     }
 
     /**
      * @dataProvider reminderTimes
      */
-    public function test_a_reminder_time_is_allowed_only_within_the_bounds($seconds, $allowed)
+    public function test_a_reminder_time_is_allowed_from_five_minutes_with_no_maximum($seconds, $allowed)
     {
         $this->assertSame($allowed, Settings::isReminderTimeAllowed($seconds));
     }
@@ -58,7 +52,7 @@ class SettingsTest extends TestCase
             '5 min'             => [5 * MINUTE_IN_SECONDS, true],
             '1 day'             => [DAY_IN_SECONDS, true],
             '30 days'           => [30 * DAY_IN_SECONDS, true],
-            'just over 30 days' => [30 * DAY_IN_SECONDS + 1, false],
+            '365 days'          => [365 * DAY_IN_SECONDS, true],
         ];
     }
 

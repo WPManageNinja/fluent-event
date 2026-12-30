@@ -238,15 +238,20 @@ class SettingsAndCalendarEndpointsTest extends IntegrationTestCase
                     : $this->assertStringNotContainsString($message, $errors);
             }
 
-            $this->assertStringNotContainsString('between 5 minutes and 30 days', $errors);
+            $this->assertStringNotContainsString('at least 5 minutes before the event', $errors);
         }
     }
 
-    public function test_more_than_five_reminders_are_rejected()
+    public function test_more_than_five_reminders_and_one_a_year_ahead_are_saved()
     {
-        $times = array_fill(0, 6, ['value' => 1, 'unit' => 'hours']);
+        $times = array_map(function ($days) {
+            return ['value' => $days, 'unit' => 'days'];
+        }, [1, 2, 3, 7, 14, 365]);
 
-        $this->assertSame(422, $this->rest('POST', 'settings/email-notifications', $this->reminders($times))['status']);
+        $response = $this->rest('POST', 'settings/email-notifications', $this->reminders($times));
+
+        $this->assertSame(200, $response['status'], wp_json_encode($response['data']));
+        $this->assertSame($times, Settings::get(Settings::EMAIL_NOTIFICATIONS)['reminder_to_guest']['times']);
     }
 
     public function test_email_notification_settings_store_only_their_known_keys()

@@ -38,7 +38,7 @@ class SettingsRequest extends BaseRequest
         'registration_waitlist'           => 'nullable|array',
         'reminder_to_guest'               => 'required|array',
         'reminder_to_guest.enabled'       => 'required',
-        'reminder_to_guest.times'         => 'required|array|max:' . Settings::MAX_REMINDERS,
+        'reminder_to_guest.times'         => 'required|array',
         'reminder_to_guest.times.*.unit'  => 'required|string|in:minutes,hours,days',
     ];
 
@@ -81,7 +81,7 @@ class SettingsRequest extends BaseRequest
                 $seconds = Settings::reminderInSeconds($reminder);
 
                 if ($seconds && !Settings::isReminderTimeAllowed($seconds)) {
-                    return __('The reminder must be between 5 minutes and 30 days before the event.', 'fluent-event');
+                    return __('The reminder must be at least 5 minutes before the event.', 'fluent-event');
                 }
             }],
         ]);
@@ -122,7 +122,6 @@ class SettingsRequest extends BaseRequest
             'reminder_to_guest.enabled.required'       => __('Choose whether guest reminders are on or off.', 'fluent-event'),
             'reminder_to_guest.times.required'         => __('Add an guest email reminder.', 'fluent-event'),
             'reminder_to_guest.times.array'            => __('Guest email reminders must be a list.', 'fluent-event'),
-            'reminder_to_guest.times.max'              => __('Max guest email reminder reached.', 'fluent-event'),
             'reminder_to_guest.times.*.unit.required'  => __('Choose minutes, hours or days for the reminder.', 'fluent-event'),
             'reminder_to_guest.times.*.unit.in'        => __('The reminder unit must be minutes, hours or days.', 'fluent-event'),
 

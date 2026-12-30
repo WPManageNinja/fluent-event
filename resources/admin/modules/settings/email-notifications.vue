@@ -136,7 +136,6 @@
                     <div v-if="reminder.enabled" class="fe-form__panel">
                         <div class="fe-form__panel-head">
                             <span class="fe-form__panel-title">{{ $t('Schedule') }}</span>
-                            <span class="fe-form__count">{{ $t('%d of %d', times.length, maxTimes) }}</span>
                         </div>
 
                         <div class="fe-form__times">
@@ -174,7 +173,7 @@
                                 </el-button>
                             </div>
 
-                            <el-button v-if="times.length < maxTimes" link @click="addTime">
+                            <el-button link @click="addTime">
                                 <el-icon><Plus /></el-icon>
                                 <span>{{ $t('Add Reminder') }}</span>
                             </el-button>
@@ -239,7 +238,6 @@
                 waitlist: { enabled: true },
                 reminder: { enabled: true },
                 times: [{ value: 24, unit: 'hours' }],
-                maxTimes: 5,
                 preview: { visible: false, subject: '', html: '' },
                 previewLoading: false,
             };

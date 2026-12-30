@@ -22,11 +22,8 @@ class Settings
         self::UNIT_HOURS   => HOUR_IN_SECONDS,
         self::UNIT_DAYS    => DAY_IN_SECONDS,
     ];
-    // Guest reminder bounds: they keep a typo from queuing a reminder a year ahead, or
-    // seconds before the start, or dozens of emails for one event.
-    const MAX_REMINDERS = 5;
+    // A reminder closer than this to the start can reach the guest after the event has begun.
     const MIN_REMINDER_TIME = 5 * MINUTE_IN_SECONDS;
-    const MAX_REMINDER_TIME = 30 * DAY_IN_SECONDS;
 
     const DEFAULTS = [
         self::GENERAL => [
@@ -97,7 +94,7 @@ class Settings
     // The one check both the settings form and the scheduler use, so the two cannot disagree.
     public static function isReminderTimeAllowed($seconds)
     {
-        return $seconds >= self::MIN_REMINDER_TIME && $seconds <= self::MAX_REMINDER_TIME;
+        return $seconds >= self::MIN_REMINDER_TIME;
     }
 
     // Event rules come before page rules, so a page at /<slug>/ and its child pages would stop opening.

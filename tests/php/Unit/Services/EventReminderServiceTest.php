@@ -50,27 +50,23 @@ class EventReminderServiceTest extends TestCase
         $this->assertSame([1800, 86400], $leadTimes);
     }
 
-    // A stored value that skipped the settings form (an event override, an old row) is held to the form's bounds.
-    public function test_lead_times_outside_the_settings_bounds_are_not_scheduled()
+    // A stored value that skipped the settings form (an event override, an old row) is held to the form's check.
+    public function test_lead_times_closer_than_five_minutes_are_not_scheduled()
     {
         $leadTimes = $this->leadTimes(['enabled' => true, 'times' => [
             ['value' => 4, 'unit' => 'minutes'],
             ['value' => 5, 'unit' => 'minutes'],
-            ['value' => 30, 'unit' => 'days'],
-            ['value' => 31, 'unit' => 'days'],
             ['value' => 365, 'unit' => 'days'],
         ]]);
 
-        $this->assertSame([5 * MINUTE_IN_SECONDS, 30 * DAY_IN_SECONDS], $leadTimes);
+        $this->assertSame([5 * MINUTE_IN_SECONDS, 365 * DAY_IN_SECONDS], $leadTimes);
     }
 
-    public function test_no_more_than_five_reminders_are_scheduled_keeping_the_first_listed()
+    public function test_every_distinct_reminder_is_scheduled()
     {
-        // Duplicates and out-of-bounds entries do not use up one of the five.
         $leadTimes = $this->leadTimes(['enabled' => true, 'times' => [
             ['value' => 1, 'unit' => 'days'],
             ['value' => 24, 'unit' => 'hours'],
-            ['value' => 1, 'unit' => 'minutes'],
             ['value' => 2, 'unit' => 'days'],
             ['value' => 3, 'unit' => 'days'],
             ['value' => 1, 'unit' => 'hours'],
@@ -78,8 +74,7 @@ class EventReminderServiceTest extends TestCase
             ['value' => 7, 'unit' => 'days'],
         ]]);
 
-        $this->assertCount(5, $leadTimes);
-        $this->assertSame([1800, 3600, 86400, 172800, 259200], $leadTimes);
+        $this->assertSame([1800, 3600, 86400, 172800, 259200, 604800], $leadTimes);
     }
 
     public function test_a_reminder_for_an_online_event_carries_the_meeting_link()
