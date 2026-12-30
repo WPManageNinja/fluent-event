@@ -228,7 +228,7 @@ class PluginUpgradeTest extends TestCase
         file_put_contents($dir . '/facades/FluentEvent_Facade_DB.php', '<?php');
 
         foreach ($extraFiles as $file) {
-            file_put_contents($dir . '/' . $file, '');
+            file_put_contents($dir . '/' . $file, '<?php');
         }
 
         return $dir;
@@ -282,6 +282,20 @@ class PluginUpgradeTest extends TestCase
 
         $this->assertDirectoryDoesNotExist($dir . '/facades');
         $this->assertFileExists($dir . '/.htaccess');
+
+        $this->removeFolder($dir);
+    }
+
+    public function test_an_update_deletes_only_the_old_facade_file()
+    {
+        update_option('fevent_version', '0.9.0');
+        update_option(ActivationHandler::DB_VERSION_OPTION, FLUENT_EVENT_DB_VERSION);
+        $dir = $this->leftoverFacade(['facades/custom.php']);
+
+        $this->upgrade();
+
+        $this->assertFileDoesNotExist($dir . '/facades/FluentEvent_Facade_DB.php');
+        $this->assertFileExists($dir . '/facades/custom.php');
 
         $this->removeFolder($dir);
     }

@@ -142,9 +142,8 @@ class ActivationHandler
             return;
         }
 
-        foreach (glob($facades . '/*.php') ?: [] as $file) {
-            wp_delete_file($file);
-        }
+        // The only facade older versions asked for; any other file here is not ours to delete.
+        wp_delete_file($facades . '/FluentEvent_Facade_DB.php');
 
         // Not WP_Filesystem: on FTP/SSH hosts it can't connect without credentials.
         // Requests right after an update run this at the same time, so a folder can vanish between
