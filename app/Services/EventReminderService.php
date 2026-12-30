@@ -147,10 +147,12 @@ class EventReminderService
 
         $event = Event::query()->find($eventId);
 
+        // At the paced send rate a big list can outlast a short lead time, so a send already begun
+        // finishes after the start, for the guests not reached yet, but never after the event ends.
         if (
             !$event
             || !in_array($event->status, Event::LIVE_STATUSES, true)
-            || $event->start_at <= gmdate(DateTimeHelper::FORMAT)
+            || (empty($reminderMeta->value['cursor']) ? $event->start_at : $event->end_at) <= gmdate(DateTimeHelper::FORMAT)
             || !in_array((int) $leadTime, self::leadTimes(self::reminderFor($eventId)), true)
         ) {
             self::finishReminderMeta($reminderMeta, 'skipped');

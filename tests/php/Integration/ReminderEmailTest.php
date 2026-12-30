@@ -233,6 +233,59 @@ class ReminderEmailTest extends IntegrationTestCase
         $this->assertSame('skipped', $this->reminderMeta($event->id, self::DAY)->value['status']);
     }
 
+    // An event that began 10 minutes ago, with a reminder sent to its first guest only.
+    private function halfSentReminder($endsIn, $cursorAfterFirst = true)
+    {
+        $event = $this->createEvent([
+            'start_at' => gmdate('Y-m-d H:i:s', strtotime('-10 minutes')),
+            'end_at'   => gmdate('Y-m-d H:i:s', strtotime($endsIn)),
+        ]);
+        $first = $this->createGuest($event);
+        $rest = $this->createGuest($event);
+        Meta::query()->create([
+            'object_type' => Meta::OBJECT_TYPE_EVENT,
+            'object_id'   => $event->id,
+            'meta_key'    => EventReminderService::META_KEY . ':' . self::DAY,
+            'value'       => ['status' => 'scheduled', 'cursor' => $cursorAfterFirst ? $first->id : 0],
+        ]);
+
+        return [$event, $first, $rest];
+    }
+
+    // At the paced send rate a big list can outlast a short lead time; the guests not reached yet still get it.
+    public function test_a_half_sent_reminder_finishes_after_the_event_starts()
+    {
+        $this->skipIfSendWouldYield();
+
+        [$event, , $rest] = $this->halfSentReminder('+1 hour');
+        EventReminderService::sendReminders($event->id, self::DAY);
+
+        $this->assertSame([$rest->email], array_column($this->sentMail, 'to'));
+        $this->assertSame('completed', $this->reminderMeta($event->id, self::DAY)->value['status']);
+    }
+
+    public function test_a_half_sent_reminder_stops_once_the_event_ends()
+    {
+        $this->skipIfSendWouldYield();
+
+        [$event] = $this->halfSentReminder('-1 minute');
+        EventReminderService::sendReminders($event->id, self::DAY);
+
+        $this->assertNoMailSent();
+        $this->assertSame('skipped', $this->reminderMeta($event->id, self::DAY)->value['status']);
+    }
+
+    public function test_a_reminder_not_started_by_the_event_start_is_skipped()
+    {
+        $this->skipIfSendWouldYield();
+
+        [$event] = $this->halfSentReminder('+1 hour', false);
+        EventReminderService::sendReminders($event->id, self::DAY);
+
+        $this->assertNoMailSent();
+        $this->assertSame('skipped', $this->reminderMeta($event->id, self::DAY)->value['status']);
+    }
+
     public function test_an_online_reminder_carries_the_meeting_link()
     {
         $this->skipIfSendWouldYield();
