@@ -10,7 +10,7 @@ use FluentEvent\App\Services\PostService;
 use FluentEvent\App\Services\VenueService;
 use FluentEvent\App\Utils\DateTimeHelper;
 use FluentEvent\App\Http\Requests\EventRequest;
-use FluentEvent\Facade\DB;
+use FluentEvent\App\Utils\DB;
 use FluentEvent\Framework\Support\Arr;
 use FluentEvent\Framework\Http\Request\Request;
 

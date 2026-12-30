@@ -4,7 +4,7 @@ namespace FluentEvent\Modules\FluentCommunity;
 
 use FluentCommunity\App\Models\BaseSpace as FcomBaseSpace;
 use FluentEvent\App\Services\CalendarService;
-use FluentEvent\Facade\DB;
+use FluentEvent\App\Utils\DB;
 use FluentEvent\Framework\Support\Arr;
 
 class SpaceHandler

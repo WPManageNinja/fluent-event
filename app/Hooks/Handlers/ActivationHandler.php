@@ -74,6 +74,7 @@ class ActivationHandler
         }
 
         flush_rewrite_rules(false);
+        self::removeGeneratedFacades();
 
         update_option('fevent_version', FLUENT_EVENT_PLUGIN_VERSION, true);
     }
@@ -116,6 +117,7 @@ class ActivationHandler
 
         // WordPress rebuilds the rules on the next request, after `init` registers the post type.
         delete_option('rewrite_rules');
+        self::removeGeneratedFacades();
         update_option('fevent_version', FLUENT_EVENT_PLUGIN_VERSION, true);
 
         // Left unset when a table is missing, so maybeUpgrade() tries again.
@@ -126,6 +128,31 @@ class ActivationHandler
         // Deactivation unschedules every queued action, reminder sends included.
         if (function_exists('as_enqueue_async_action')) {
             as_enqueue_async_action('fluent_event/reschedule_event_reminders', [0], 'fluent-event');
+        }
+    }
+
+    // Older versions had the framework write a DB facade class into uploads and load it from there.
+    // Nothing loads it now, so the leftover PHP file and its folders go.
+    protected static function removeGeneratedFacades()
+    {
+        $dir = wp_upload_dir(null, false)['basedir'] . '/fluent-event';
+        $facades = $dir . '/facades';
+
+        if (!is_dir($facades)) {
+            return;
+        }
+
+        // The only facade older versions asked for; any other file here is not ours to delete.
+        wp_delete_file($facades . '/FluentEvent_Facade_DB.php');
+
+        // Not WP_Filesystem: on FTP/SSH hosts it can't connect without credentials.
+        // Requests right after an update run this at the same time, so a folder can vanish between
+        // the check and the call: the request that finds it gone stays silent, the other did the job.
+        // A folder with any file left in it, hidden ones included, stays.
+        foreach ([$facades, $dir] as $folder) {
+            if (is_dir($folder) && !array_diff(@scandir($folder) ?: ['unreadable'], ['.', '..'])) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+                @rmdir($folder); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_rmdir
+            }
         }
     }
 

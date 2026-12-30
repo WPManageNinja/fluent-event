@@ -5,7 +5,7 @@ namespace FluentEvent\App\Services;
 use FluentEvent\App\Models\Event;
 use FluentEvent\App\Models\Guest;
 use FluentEvent\App\Utils\DateTimeHelper;
-use FluentEvent\Facade\DB;
+use FluentEvent\App\Utils\DB;
 use FluentEvent\Framework\Support\Arr;
 
 /**

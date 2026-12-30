@@ -6,7 +6,7 @@ use FluentEvent\App\CPT\EventPost;
 use FluentEvent\App\Models\Event;
 use FluentEvent\App\Models\Guest;
 use FluentEvent\App\Models\Meta;
-use FluentEvent\Facade\DB;
+use FluentEvent\App\Utils\DB;
 use FluentEvent\Framework\Foundation\Exceptions\HttpException;
 
 class CleanupHandler

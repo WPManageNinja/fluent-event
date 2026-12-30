@@ -35,7 +35,7 @@
             "pattern": "Illuminate\\Support\\Facades\\",
             "match": "contains",
             "type": "violation",
-            "message": "Do not use Laravel facades. Use {namespace}\\Facade\\ServiceName for dynamic facades."
+            "message": "Do not use Laravel facades. Use a real facade class such as {namespace}\\App\\Utils\\DB; a {namespace}\\Facade\\ class is written into uploads at runtime."
         },
         {
             "id": "no-form-request",
