@@ -163,6 +163,25 @@ $readme = preg_replace("/^FluentEvent connects to two external services:.*$/m", 
 if ($dropped !== 1 || $reworded !== 1) { fwrite(STDERR, "readme.txt External services section did not match\n"); exit(1); }
 file_put_contents($file, $readme);
 ' "$STAGE/readme.txt" || die "Could not drop the update server from readme.txt."
+    # A reviewer reads the shipped files, so the zip names no updater: not its boot call, not its strings.
+    php -r '
+$file = $argv[1];
+$boot = preg_replace("/^[ \t]*\/\/ Absent from the WordPress\.org build.*\R[ \t]*if \(class_exists\(\\\\FluentEvent\\\\App\\\\Services\\\\PluginManager\\\\PluginUpdater::class\)\) \{\R.*\R[ \t]*\}\R\R?/m", "", file_get_contents($file), -1, $dropped);
+if ($dropped !== 1) { fwrite(STDERR, "boot/app.php updater block did not match\n"); exit(1); }
+file_put_contents($file, $boot);
+' "$STAGE/boot/app.php" || die "Could not drop the updater from boot/app.php."
+    php -r '
+$file = $argv[1];
+$entries = preg_split("/\R\R/", rtrim(file_get_contents($file)));
+$kept = [];
+foreach ($entries as $entry) {
+    $refs = preg_match_all("/^#: .*$/m", $entry);
+    $entry = preg_replace("/^#: app\/Services\/PluginManager\/.*\R/m", "", $entry);
+    if ($refs && !preg_match("/^#: /m", $entry)) continue;
+    $kept[] = $entry;
+}
+file_put_contents($file, implode("\n\n", $kept) . "\n");
+' "$STAGE/language/$SLUG.pot" || die "Could not drop the updater strings from the .pot."
 fi
 
 # Dumped in the copy so the working tree keeps its dev autoloader.
@@ -216,6 +235,9 @@ if "$wporg"; then
     if grep -rqE "fluentapi\.wpmanageninja\.com|pre_set_site_transient_update_plugins|upgrader_pre_download" "$STAGE" \
         --include='*.php' --exclude-dir=woocommerce; then
         die "The WordPress.org build still contains self-hosted update code."
+    fi
+    if grep -rqE "PluginManager|PluginUpdater" "$STAGE" --exclude-dir=woocommerce; then
+        die "The WordPress.org build still names the self-hosted updater."
     fi
     if grep -qiE "fluentapi\.wpmanageninja\.com|update server" "$STAGE/readme.txt"; then
         die "The WordPress.org readme.txt still describes the self-hosted update server."
