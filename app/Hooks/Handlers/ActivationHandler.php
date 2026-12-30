@@ -147,10 +147,12 @@ class ActivationHandler
         }
 
         // Not WP_Filesystem: on FTP/SSH hosts it can't connect without credentials.
+        // Requests right after an update run this at the same time, so a folder can vanish between
+        // the check and the call: the request that finds it gone stays silent, the other did the job.
+        // A folder with any file left in it, hidden ones included, stays.
         foreach ([$facades, $dir] as $folder) {
-            // Another request may have removed it already; a folder with any file left in it stays.
-            if (is_dir($folder) && !array_diff(scandir($folder) ?: ['unreadable'], ['.', '..'])) {
-                rmdir($folder); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir
+            if (is_dir($folder) && !array_diff(@scandir($folder) ?: ['unreadable'], ['.', '..'])) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+                @rmdir($folder); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_rmdir
             }
         }
     }
