@@ -102,7 +102,7 @@ class ComposerStaticInitadd0725c549f3f774957925fd356e3f5
         'FluentEvent\\App\\Utils\\Enqueuer\\Enqueue' => __DIR__ . '/../..' . '/app/Utils/Enqueuer/Enqueue.php',
         'FluentEvent\\App\\Utils\\Enqueuer\\Enqueuer' => __DIR__ . '/../..' . '/app/Utils/Enqueuer/Enqueuer.php',
         'FluentEvent\\App\\Utils\\Enqueuer\\Vite' => __DIR__ . '/../..' . '/app/Utils/Enqueuer/Vite.php',
-        'FluentEvent\\App\\Utils\\Parsedown' => __DIR__ . '/../..' . '/app/Utils/Parsedown.php',
+        'FluentEvent\\App\\Utils\\FluentEventParsedown' => __DIR__ . '/../..' . '/app/Utils/FluentEventParsedown.php',
         'FluentEvent\\App\\Utils\\Utility' => __DIR__ . '/../..' . '/app/Utils/Utility.php',
         'FluentEvent\\Database\\DBMigrator' => __DIR__ . '/../..' . '/database/DBMigrator.php',
         'FluentEvent\\Database\\Migrations\\CalendarsMigrator' => __DIR__ . '/../..' . '/database/Migrations/CalendarsMigrator.php',

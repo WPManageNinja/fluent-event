@@ -204,7 +204,7 @@ class Utility
         $markdown = str_replace('&#x20;', '', (string) $markdown);
 
         // Safe mode escapes HTML typed into the markdown; kses then holds the rest to post HTML.
-        $html = (new Parsedown())->setSafeMode(true)->setBreaksEnabled(true)->text($markdown);
+        $html = (new FluentEventParsedown())->setSafeMode(true)->setBreaksEnabled(true)->text($markdown);
 
         // fcom's editor (the portal's) saves each empty line as a lone "<br />", which safe mode escaped to text.
         $html = preg_replace('#<p>&lt;br\s*/?\s*&gt;</p>#i', '<p><br /></p>', $html);
