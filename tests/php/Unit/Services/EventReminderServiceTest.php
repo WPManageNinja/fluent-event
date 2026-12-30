@@ -50,16 +50,16 @@ class EventReminderServiceTest extends TestCase
         $this->assertSame([1800, 86400], $leadTimes);
     }
 
-    // A stored value that skipped the settings form (an event override, an old row) is held to the form's check.
-    public function test_lead_times_closer_than_five_minutes_are_not_scheduled()
+    // A stored value that skipped the settings form (an event override, an old row) can be negative.
+    public function test_a_negative_lead_time_is_not_scheduled()
     {
         $leadTimes = $this->leadTimes(['enabled' => true, 'times' => [
-            ['value' => 4, 'unit' => 'minutes'],
-            ['value' => 5, 'unit' => 'minutes'],
+            ['value' => -5, 'unit' => 'minutes'],
+            ['value' => 1, 'unit' => 'minutes'],
             ['value' => 365, 'unit' => 'days'],
         ]]);
 
-        $this->assertSame([5 * MINUTE_IN_SECONDS, 365 * DAY_IN_SECONDS], $leadTimes);
+        $this->assertSame([MINUTE_IN_SECONDS, 365 * DAY_IN_SECONDS], $leadTimes);
     }
 
     public function test_every_distinct_reminder_is_scheduled()

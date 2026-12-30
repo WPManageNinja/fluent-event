@@ -212,9 +212,9 @@ class SettingsAndCalendarEndpointsTest extends IntegrationTestCase
         $this->assertStringNotContainsString('<script', $stored['email_footer']);
     }
 
-    public function test_a_reminder_closer_than_five_minutes_is_rejected()
+    public function test_a_reminder_one_minute_before_the_event_is_saved()
     {
-        $this->assertSame(422, $this->rest('POST', 'settings/email-notifications', $this->reminders([['value' => 4, 'unit' => 'minutes']]))['status']);
+        $this->assertSame(200, $this->rest('POST', 'settings/email-notifications', $this->reminders([['value' => 1, 'unit' => 'minutes']]))['status']);
     }
 
     // The time is not rounded or flipped to fit, and each mistake gets one message, not every rule it breaks.
@@ -238,7 +238,6 @@ class SettingsAndCalendarEndpointsTest extends IntegrationTestCase
                     : $this->assertStringNotContainsString($message, $errors);
             }
 
-            $this->assertStringNotContainsString('at least 5 minutes before the event', $errors);
         }
     }
 

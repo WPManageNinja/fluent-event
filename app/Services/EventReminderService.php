@@ -287,8 +287,7 @@ class EventReminderService
     }
 
     // Sorted, so scheduleReminders() can compare it to what is queued; empty when the reminder is turned off.
-    // Held to the settings form's check, so a stored value that skipped the form (an event override, a
-    // filter, an old row) cannot schedule a reminder the form refuses.
+    // A stored value that skipped the settings form (an event override, a filter, an old row) is checked here too.
     protected static function leadTimes($reminder)
     {
         if (empty($reminder['enabled'])) return [];
