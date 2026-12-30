@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-10T11:58:10+00:00\n"
+"POT-Creation-Date: 2026-12-30T05:42:26+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: fluent-event\n"
@@ -51,7 +51,7 @@ msgstr ""
 
 #: app/CPT/EventPost.php:87
 #: app/Hooks/Handlers/FrontEndHandler.php:251
-#: config/i18n.php:214
+#: config/i18n.php:212
 #: Modules/FluentCommunity/PortalHandler.php:293
 msgid "Edit Event"
 msgstr ""
@@ -65,7 +65,7 @@ msgid "Search Events"
 msgstr ""
 
 #: app/CPT/EventPost.php:90
-#: config/i18n.php:370
+#: config/i18n.php:368
 #: Modules/FluentCommunity/PortalHandler.php:342
 msgid "No events found"
 msgstr ""
@@ -85,7 +85,7 @@ msgid "Add New Venue"
 msgstr ""
 
 #: app/CPT/VenueTaxonomy.php:51
-#: config/i18n.php:93
+#: config/i18n.php:91
 msgid "Edit Venue"
 msgstr ""
 
@@ -94,7 +94,7 @@ msgid "Search Venues"
 msgstr ""
 
 #: app/CPT/VenueTaxonomy.php:53
-#: config/i18n.php:98
+#: config/i18n.php:96
 msgid "No venues found"
 msgstr ""
 
@@ -105,7 +105,7 @@ msgstr ""
 
 #: app/Hooks/Handlers/AdminMenuHandler.php:75
 #: app/Hooks/Handlers/AdminMenuHandler.php:181
-#: config/i18n.php:177
+#: config/i18n.php:175
 #: Modules/FluentCommunity/PortalHandler.php:285
 msgid "Dashboard"
 msgstr ""
@@ -113,7 +113,7 @@ msgstr ""
 #: app/Hooks/Handlers/AdminMenuHandler.php:77
 #: app/Hooks/Handlers/AdminMenuHandler.php:186
 #: app/Views/portal/events.php:81
-#: config/i18n.php:135
+#: config/i18n.php:133
 #: Modules/FluentCommunity/PortalHandler.php:257
 msgid "Calendars"
 msgstr ""
@@ -122,7 +122,7 @@ msgstr ""
 #: app/Hooks/Handlers/AdminMenuHandler.php:191
 #: app/Hooks/Handlers/FrontEndHandler.php:295
 #: app/Hooks/Handlers/FrontEndHandler.php:320
-#: config/i18n.php:326
+#: config/i18n.php:324
 #: Modules/FluentCommunity/PortalHandler.php:83
 #: Modules/FluentCommunity/PortalHandler.php:107
 #: Modules/FluentCommunity/PortalHandler.php:138
@@ -132,24 +132,24 @@ msgid "Events"
 msgstr ""
 
 #: app/Hooks/Handlers/AdminMenuHandler.php:79
-#: config/i18n.php:147
+#: config/i18n.php:145
 msgid "Venues"
 msgstr ""
 
 #: app/Hooks/Handlers/AdminMenuHandler.php:80
 #: app/Hooks/Handlers/AdminMenuHandler.php:220
-#: config/i18n.php:437
+#: config/i18n.php:435
 #: Modules/FluentCommunity/PortalHandler.php:373
 msgid "Settings"
 msgstr ""
 
 #: app/Hooks/Handlers/AdminMenuHandler.php:207
-#: config/i18n.php:338
+#: config/i18n.php:336
 msgid "General"
 msgstr ""
 
 #: app/Hooks/Handlers/AdminMenuHandler.php:212
-#: config/i18n.php:219
+#: config/i18n.php:217
 msgid "Email Notifications"
 msgstr ""
 
@@ -193,7 +193,7 @@ msgstr ""
 #: app/Hooks/Handlers/BlockEditorHandler.php:159
 #: app/Hooks/Handlers/FrontEndHandler.php:495
 #: app/Views/portal/events.php:60
-#: config/i18n.php:116
+#: config/i18n.php:114
 #: Modules/FluentCommunity/PortalHandler.php:248
 #: resources/blocks/events/index.jsx:107
 #: resources/blocks/events/index.jsx:118
@@ -213,7 +213,7 @@ msgstr ""
 
 #: app/Hooks/Handlers/BlockEditorHandler.php:162
 #: app/Views/portal/events.php:68
-#: config/i18n.php:130
+#: config/i18n.php:128
 #: Modules/FluentCommunity/PortalHandler.php:256
 #: resources/blocks/event-parts/index.jsx:42
 #: resources/blocks/events/index.jsx:11
@@ -222,7 +222,7 @@ msgstr ""
 
 #: app/Hooks/Handlers/BlockEditorHandler.php:163
 #: app/Views/portal/events.php:66
-#: config/i18n.php:138
+#: config/i18n.php:136
 #: Modules/FluentCommunity/PortalHandler.php:261
 #: resources/blocks/events/index.jsx:9
 msgid "Cards"
@@ -245,7 +245,7 @@ msgstr ""
 
 #: app/Hooks/Handlers/BlockEditorHandler.php:167
 #: app/Views/portal/events.php:40
-#: config/i18n.php:181
+#: config/i18n.php:179
 #: Modules/FluentCommunity/PortalHandler.php:287
 #: resources/blocks/events/index.jsx:167
 msgid "Day"
@@ -352,7 +352,7 @@ msgstr ""
 
 #: app/Hooks/Handlers/BlockEditorHandler.php:187
 #: app/Views/portal/events.php:38
-#: config/i18n.php:360
+#: config/i18n.php:358
 #: Modules/FluentCommunity/PortalHandler.php:338
 #: resources/blocks/events/index.jsx:165
 msgid "Month"
@@ -371,7 +371,7 @@ msgstr ""
 #: app/Hooks/Handlers/BlockEditorHandler.php:190
 #: app/Models/Event.php:95
 #: app/Views/portal/event-part.php:33
-#: config/i18n.php:386
+#: config/i18n.php:384
 #: Modules/FluentCommunity/PortalHandler.php:353
 #: resources/blocks/event-parts/index.jsx:35
 #: resources/blocks/events/index.jsx:25
@@ -380,7 +380,7 @@ msgstr ""
 
 #: app/Hooks/Handlers/BlockEditorHandler.php:191
 #: app/Views/portal/events.php:62
-#: config/i18n.php:398
+#: config/i18n.php:396
 #: Modules/FluentCommunity/PortalHandler.php:357
 #: resources/blocks/events/index.jsx:107
 #: resources/blocks/events/index.jsx:258
@@ -412,7 +412,7 @@ msgstr ""
 #: app/Hooks/Handlers/BlockEditorHandler.php:196
 #: app/Views/portal/events.php:117
 #: app/Views/portal/events.php:118
-#: config/i18n.php:423
+#: config/i18n.php:421
 #: Modules/FluentCommunity/PortalHandler.php:371
 #: resources/blocks/events/index.jsx:135
 #: resources/blocks/events/index.jsx:136
@@ -472,7 +472,7 @@ msgstr ""
 
 #: app/Hooks/Handlers/BlockEditorHandler.php:207
 #: app/Views/portal/events.php:67
-#: config/i18n.php:473
+#: config/i18n.php:471
 #: Modules/FluentCommunity/PortalHandler.php:392
 #: resources/blocks/events/index.jsx:10
 msgid "Timeline"
@@ -480,7 +480,7 @@ msgstr ""
 
 #: app/Hooks/Handlers/BlockEditorHandler.php:208
 #: app/Views/portal/events.php:172
-#: config/i18n.php:480
+#: config/i18n.php:478
 #: Modules/FluentCommunity/PortalHandler.php:397
 #: resources/blocks/events/index.jsx:171
 msgid "Today"
@@ -488,7 +488,7 @@ msgstr ""
 
 #: app/Hooks/Handlers/BlockEditorHandler.php:209
 #: app/Views/portal/events.php:61
-#: config/i18n.php:486
+#: config/i18n.php:484
 #: Modules/FluentCommunity/PortalHandler.php:401
 #: resources/blocks/event-parts/index.jsx:66
 #: resources/blocks/events/index.jsx:107
@@ -503,7 +503,7 @@ msgid "Use the setting"
 msgstr ""
 
 #: app/Hooks/Handlers/BlockEditorHandler.php:211
-#: config/i18n.php:499
+#: config/i18n.php:497
 #: resources/blocks/events/index.jsx:234
 msgid "View"
 msgstr ""
@@ -520,7 +520,7 @@ msgstr ""
 
 #: app/Hooks/Handlers/BlockEditorHandler.php:214
 #: app/Views/portal/events.php:39
-#: config/i18n.php:510
+#: config/i18n.php:508
 #: Modules/FluentCommunity/PortalHandler.php:412
 #: resources/blocks/events/index.jsx:166
 msgid "Week"
@@ -718,34 +718,38 @@ msgstr[1] ""
 
 #: app/Http/Controllers/SettingsController.php:37
 #: app/Http/Controllers/SettingsController.php:38
-#: app/Http/Requests/SettingsRequest.php:132
+#: app/Http/Requests/SettingsRequest.php:125
 msgid "Choose a published page."
 msgstr ""
 
-#: app/Http/Controllers/SettingsController.php:54
-#: app/Http/Controllers/SettingsController.php:164
-#: app/Http/Controllers/SettingsController.php:188
+#: app/Http/Controllers/SettingsController.php:48
+msgid "A page already uses this slug. Enter a different slug."
+msgstr ""
+
+#: app/Http/Controllers/SettingsController.php:66
+#: app/Http/Controllers/SettingsController.php:176
+#: app/Http/Controllers/SettingsController.php:200
 msgid "Settings have been saved."
 msgstr ""
 
-#: app/Http/Controllers/SettingsController.php:99
+#: app/Http/Controllers/SettingsController.php:111
 msgid "The page could not be created."
 msgstr ""
 
-#: app/Http/Controllers/SettingsController.php:107
+#: app/Http/Controllers/SettingsController.php:119
 msgid "The page has been created."
 msgstr ""
 
-#: app/Http/Controllers/SettingsController.php:136
+#: app/Http/Controllers/SettingsController.php:148
 msgid "(no title)"
 msgstr ""
 
-#: app/Http/Controllers/SettingsController.php:207
+#: app/Http/Controllers/SettingsController.php:219
 msgid "Community Meetup"
 msgstr ""
 
 #. translators: sample guest name shown in the email preview
-#: app/Http/Controllers/SettingsController.php:212
+#: app/Http/Controllers/SettingsController.php:224
 msgid "Jane Doe"
 msgstr ""
 
@@ -810,7 +814,7 @@ msgid "Status must be public, private or draft."
 msgstr ""
 
 #: app/Http/Requests/CalendarRequest.php:53
-#: config/i18n.php:465
+#: config/i18n.php:463
 msgid "Theme color must be a hex value like #0099ff."
 msgstr ""
 
@@ -1039,88 +1043,80 @@ msgstr ""
 msgid "The reminder time must be at least 1."
 msgstr ""
 
-#: app/Http/Requests/SettingsRequest.php:84
-msgid "The reminder must be between 5 minutes and 30 days before the event."
-msgstr ""
-
-#: app/Http/Requests/SettingsRequest.php:117
+#: app/Http/Requests/SettingsRequest.php:111
 msgid "The from name is required."
 msgstr ""
 
-#: app/Http/Requests/SettingsRequest.php:118
+#: app/Http/Requests/SettingsRequest.php:112
 msgid "The from email address is required."
 msgstr ""
 
-#: app/Http/Requests/SettingsRequest.php:119
+#: app/Http/Requests/SettingsRequest.php:113
 msgid "The from email must be a valid email address."
 msgstr ""
 
-#: app/Http/Requests/SettingsRequest.php:120
+#: app/Http/Requests/SettingsRequest.php:114
 msgid "The reply-to email must be a valid email address."
 msgstr ""
 
-#: app/Http/Requests/SettingsRequest.php:121
+#: app/Http/Requests/SettingsRequest.php:115
 msgid "The guest reminder settings are required."
 msgstr ""
 
-#: app/Http/Requests/SettingsRequest.php:122
+#: app/Http/Requests/SettingsRequest.php:116
 msgid "Choose whether guest reminders are on or off."
 msgstr ""
 
-#: app/Http/Requests/SettingsRequest.php:123
+#: app/Http/Requests/SettingsRequest.php:117
 msgid "Add an guest email reminder."
 msgstr ""
 
-#: app/Http/Requests/SettingsRequest.php:124
+#: app/Http/Requests/SettingsRequest.php:118
 msgid "Guest email reminders must be a list."
 msgstr ""
 
-#: app/Http/Requests/SettingsRequest.php:125
-msgid "Max guest email reminder reached."
-msgstr ""
-
-#: app/Http/Requests/SettingsRequest.php:126
+#: app/Http/Requests/SettingsRequest.php:119
 msgid "Choose minutes, hours or days for the reminder."
 msgstr ""
 
-#: app/Http/Requests/SettingsRequest.php:127
+#: app/Http/Requests/SettingsRequest.php:120
 msgid "The reminder unit must be minutes, hours or days."
 msgstr ""
 
-#: app/Http/Requests/SettingsRequest.php:129
+#: app/Http/Requests/SettingsRequest.php:122
 msgid "Choose a default events view."
 msgstr ""
 
-#: app/Http/Requests/SettingsRequest.php:130
+#: app/Http/Requests/SettingsRequest.php:123
 msgid "The default events view must be cards, timeline or calendar."
 msgstr ""
 
-#: app/Http/Requests/SettingsRequest.php:131
+#: app/Http/Requests/SettingsRequest.php:124
 msgid "The view switch option must be yes or no."
 msgstr ""
 
-#: app/Http/Requests/SettingsRequest.php:133
+#: app/Http/Requests/SettingsRequest.php:126
 msgid "Enter an event slug."
 msgstr ""
 
-#: app/Http/Requests/SettingsRequest.php:134
+#: app/Http/Requests/SettingsRequest.php:127
 msgid "The event slug can only use letters, numbers, hyphens and underscores."
 msgstr ""
 
-#: app/Http/Requests/SettingsRequest.php:135
+#: app/Http/Requests/SettingsRequest.php:128
 msgid "The event slug cannot exceed 100 characters."
 msgstr ""
 
-#: app/Http/Requests/SettingsRequest.php:136
-#: app/Http/Requests/SettingsRequest.php:137
+#: app/Http/Requests/SettingsRequest.php:129
+#: app/Http/Requests/SettingsRequest.php:130
 msgid "Choose which page to create."
 msgstr ""
 
-#: app/Http/Requests/SettingsRequest.php:138
+#: app/Http/Requests/SettingsRequest.php:131
 msgid "Enter a page title."
 msgstr ""
 
-#: app/Http/Requests/SettingsRequest.php:139
+#: app/Http/Requests/SettingsRequest.php:132
 msgid "The page title cannot exceed 255 characters."
 msgstr ""
 
@@ -1177,7 +1173,7 @@ msgstr ""
 
 #. translators: %s: the venue name
 #: app/Models/Event.php:100
-#: config/i18n.php:226
+#: config/i18n.php:224
 #: Modules/FluentCommunity/PortalHandler.php:317
 msgid "Hybrid"
 msgstr ""
@@ -1248,86 +1244,86 @@ msgid "This event is full and no longer taking registrations."
 msgstr ""
 
 #. translators: %s is the event title
-#: app/Services/EventReminderService.php:262
+#: app/Services/EventReminderService.php:268
 #, php-format
 msgid "You are registered for %s"
 msgstr ""
 
 #. translators: 1: event title, 2: formatted start date/time, 3: timezone
-#: app/Services/EventReminderService.php:264
+#: app/Services/EventReminderService.php:270
 #, php-format
 msgid "You are registered for %1$s on %2$s (%3$s)."
 msgstr ""
 
 #. translators: %s is the event title
-#: app/Services/EventReminderService.php:267
+#: app/Services/EventReminderService.php:273
 #, php-format
 msgid "Your registration for %s is cancelled"
 msgstr ""
 
 #. translators: 1: event title, 2: formatted start date/time, 3: timezone
-#: app/Services/EventReminderService.php:269
+#: app/Services/EventReminderService.php:275
 #, php-format
 msgid "Your registration for %1$s on %2$s (%3$s) has been cancelled."
 msgstr ""
 
 #. translators: %s is the event title
-#: app/Services/EventReminderService.php:272
+#: app/Services/EventReminderService.php:278
 #, php-format
 msgid "You're on the waitlist for %s"
 msgstr ""
 
 #. translators: 1: event title, 2: formatted start date/time, 3: timezone
-#: app/Services/EventReminderService.php:275
+#: app/Services/EventReminderService.php:281
 #, php-format
 msgid "You're on the waitlist for %1$s on %2$s (%3$s). The host will let you know if a spot opens up."
 msgstr ""
 
 #. translators: %s is the event title
-#: app/Services/EventReminderService.php:278
+#: app/Services/EventReminderService.php:284
 #, php-format
 msgid "Reminder: %s is coming up"
 msgstr ""
 
 #. translators: 1: event title, 2: formatted start date/time, 3: timezone
-#: app/Services/EventReminderService.php:280
+#: app/Services/EventReminderService.php:286
 #, php-format
 msgid "This is a friendly reminder that %1$s starts on %2$s (%3$s)."
 msgstr ""
 
 #. translators: %s is the venue name and address
-#: app/Services/EventReminderService.php:353
+#: app/Services/EventReminderService.php:354
 #, php-format
 msgid "Attend in person: %s"
 msgstr ""
 
-#: app/Services/EventReminderService.php:356
+#: app/Services/EventReminderService.php:357
 msgid "View map"
 msgstr ""
 
 #. translators: %s is the online URL
-#: app/Services/EventReminderService.php:364
+#: app/Services/EventReminderService.php:365
 #, php-format
 msgid "Or join online: %s"
 msgstr ""
 
 #. translators: %s is the online URL
-#: app/Services/EventReminderService.php:366
+#: app/Services/EventReminderService.php:367
 #, php-format
 msgid "Join online: %s"
 msgstr ""
 
-#: app/Services/EventReminderService.php:372
+#: app/Services/EventReminderService.php:373
 msgid "See you there!"
 msgstr ""
 
 #. translators: %s is the guest's name
-#: app/Services/EventReminderService.php:391
+#: app/Services/EventReminderService.php:392
 #, php-format
 msgid "Hi %s,"
 msgstr ""
 
-#: app/Services/EventReminderService.php:392
+#: app/Services/EventReminderService.php:393
 msgid "there"
 msgstr ""
 
@@ -1377,53 +1373,53 @@ msgstr ""
 msgid "You're already on the waitlist for this event."
 msgstr ""
 
-#: app/Services/ReportService.php:37
-#: app/Services/ReportService.php:102
+#: app/Services/ReportService.php:39
+#: app/Services/ReportService.php:104
 msgid "Total Events"
 msgstr ""
 
-#: app/Services/ReportService.php:42
-#: app/Services/ReportService.php:107
-#: config/i18n.php:487
+#: app/Services/ReportService.php:44
+#: app/Services/ReportService.php:109
+#: config/i18n.php:485
 #: Modules/FluentCommunity/PortalHandler.php:402
 msgid "Upcoming Events"
 msgstr ""
 
-#: app/Services/ReportService.php:47
-#: config/i18n.php:385
+#: app/Services/ReportService.php:49
+#: config/i18n.php:383
 msgid "Ongoing Events"
 msgstr ""
 
-#: app/Services/ReportService.php:52
+#: app/Services/ReportService.php:54
 msgid "Completed Events"
 msgstr ""
 
-#: app/Services/ReportService.php:57
-#: app/Services/ReportService.php:112
-#: app/Services/ReportService.php:162
+#: app/Services/ReportService.php:59
+#: app/Services/ReportService.php:114
+#: app/Services/ReportService.php:167
 msgid "Total Guests"
 msgstr ""
 
-#: app/Services/ReportService.php:62
+#: app/Services/ReportService.php:64
 msgid "Going Guests"
 msgstr ""
 
-#: app/Services/ReportService.php:67
-#: app/Services/ReportService.php:117
+#: app/Services/ReportService.php:69
+#: app/Services/ReportService.php:119
 msgid "Checked In Guests"
 msgstr ""
 
-#: app/Services/ReportService.php:72
+#: app/Services/ReportService.php:74
 msgid "Cancelled Guests"
 msgstr ""
 
-#: app/Services/ReportService.php:166
-#: config/i18n.php:144
+#: app/Services/ReportService.php:171
+#: config/i18n.php:142
 msgid "Checked In"
 msgstr ""
 
-#: app/Services/ReportService.php:170
-#: config/i18n.php:137
+#: app/Services/ReportService.php:175
+#: config/i18n.php:135
 msgid "Cancelled"
 msgstr ""
 
@@ -1463,7 +1459,7 @@ msgstr ""
 #: app/Views/portal/event-side.php:159
 #: app/Views/portal/event-side.php:217
 #: app/Views/portal/event-side.php:228
-#: config/i18n.php:341
+#: config/i18n.php:339
 #: Modules/FluentCommunity/PortalHandler.php:313
 msgid "Going"
 msgstr ""
@@ -1477,7 +1473,7 @@ msgstr ""
 
 #: app/Views/portal/event-side.php:45
 #: app/Views/portal/event-side.php:212
-#: config/i18n.php:148
+#: config/i18n.php:146
 #: Modules/FluentCommunity/PortalHandler.php:411
 msgid "Waitlisted"
 msgstr ""
@@ -1495,7 +1491,7 @@ msgstr ""
 
 #: app/Views/portal/event-side.php:52
 #: app/Views/portal/event-side.php:182
-#: config/i18n.php:406
+#: config/i18n.php:404
 #: Modules/FluentCommunity/PortalHandler.php:369
 msgid "Registration"
 msgstr ""
@@ -1506,7 +1502,7 @@ msgid "Something went wrong. Please try again."
 msgstr ""
 
 #: app/Views/portal/event-side.php:86
-#: config/i18n.php:324
+#: config/i18n.php:322
 #: Modules/FluentCommunity/PortalHandler.php:304
 msgid "Event local time:"
 msgstr ""
@@ -1523,31 +1519,31 @@ msgid "Time until the event starts"
 msgstr ""
 
 #: app/Views/portal/event-side.php:103
-#: config/i18n.php:184
+#: config/i18n.php:182
 #: Modules/FluentCommunity/PortalHandler.php:441
 msgid "Days"
 msgstr ""
 
 #: app/Views/portal/event-side.php:103
-#: config/i18n.php:225
+#: config/i18n.php:223
 #: Modules/FluentCommunity/PortalHandler.php:442
 msgid "Hours"
 msgstr ""
 
 #: app/Views/portal/event-side.php:103
-#: config/i18n.php:236
+#: config/i18n.php:234
 #: Modules/FluentCommunity/PortalHandler.php:443
 msgid "Minutes"
 msgstr ""
 
 #: app/Views/portal/event-side.php:103
-#: config/i18n.php:246
+#: config/i18n.php:244
 #: Modules/FluentCommunity/PortalHandler.php:444
 msgid "Seconds"
 msgstr ""
 
 #: app/Views/portal/event-side.php:129
-#: config/i18n.php:294
+#: config/i18n.php:292
 #: Modules/FluentCommunity/PortalHandler.php:258
 msgid "Capacity"
 msgstr ""
@@ -1564,7 +1560,7 @@ msgid "On the waitlist"
 msgstr ""
 
 #: app/Views/portal/event-side.php:169
-#: config/i18n.php:298
+#: config/i18n.php:296
 msgid "Waitlist"
 msgstr ""
 
@@ -1574,7 +1570,7 @@ msgid "Leave waitlist"
 msgstr ""
 
 #: app/Views/portal/event-side.php:205
-#: config/i18n.php:306
+#: config/i18n.php:304
 #: Modules/FluentCommunity/PortalHandler.php:366
 msgid "RSVP"
 msgstr ""
@@ -1583,24 +1579,24 @@ msgstr ""
 #: app/Views/portal/event-side.php:336
 #: app/Views/portal/event-side.php:412
 #: app/Views/portal/event-side.php:437
-#: config/i18n.php:156
+#: config/i18n.php:154
 msgid "Close"
 msgstr ""
 
 #: app/Views/portal/event-side.php:266
-#: config/i18n.php:362
+#: config/i18n.php:360
 #: Modules/FluentCommunity/PortalHandler.php:340
 msgid "Name"
 msgstr ""
 
 #: app/Views/portal/event-side.php:269
-#: config/i18n.php:216
+#: config/i18n.php:214
 #: Modules/FluentCommunity/PortalHandler.php:294
 msgid "Email"
 msgstr ""
 
 #: app/Views/portal/event-side.php:292
-#: config/i18n.php:101
+#: config/i18n.php:99
 #: Modules/FluentCommunity/PortalHandler.php:272
 msgid "Open map"
 msgstr ""
@@ -1696,7 +1692,7 @@ msgstr ""
 
 #. translators: %d: the day number within a multi-day event
 #: app/Views/portal/events.php:51
-#: config/i18n.php:183
+#: config/i18n.php:181
 #: Modules/FluentCommunity/PortalHandler.php:289
 #, php-format
 msgid "Day %d"
@@ -1729,13 +1725,13 @@ msgid "Show events"
 msgstr ""
 
 #: app/Views/portal/events.php:138
-#: config/i18n.php:453
+#: config/i18n.php:451
 #: Modules/FluentCommunity/PortalHandler.php:385
 msgid "Switch between card, timeline and calendar view"
 msgstr ""
 
 #: app/Views/portal/events.php:157
-#: config/i18n.php:455
+#: config/i18n.php:453
 #: Modules/FluentCommunity/PortalHandler.php:386
 msgid "Switch between month, week and day view"
 msgstr ""
@@ -1746,14 +1742,14 @@ msgstr ""
 
 #: app/Views/portal/events.php:169
 #: app/Views/portal/events.php:414
-#: config/i18n.php:400
+#: config/i18n.php:398
 #: Modules/FluentCommunity/PortalHandler.php:365
 msgid "Previous"
 msgstr ""
 
 #: app/Views/portal/events.php:173
 #: app/Views/portal/events.php:427
-#: config/i18n.php:364
+#: config/i18n.php:362
 #: Modules/FluentCommunity/PortalHandler.php:341
 msgid "Next"
 msgstr ""
@@ -1773,7 +1769,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: app/Views/portal/events.php:285
-#: config/i18n.php:372
+#: config/i18n.php:370
 #: Modules/FluentCommunity/PortalHandler.php:343
 msgid "No events on this day."
 msgstr ""
@@ -1784,7 +1780,7 @@ msgstr ""
 
 #. translators: %s: timezone name, e.g. "Asia/Dhaka"
 #: app/Views/portal/events.php:404
-#: config/i18n.php:118
+#: config/i18n.php:116
 #: Modules/FluentCommunity/PortalHandler.php:250
 #, php-format
 msgid "All times are shown in %s timezone"
@@ -1801,7 +1797,7 @@ msgid "Page %1$d of %2$d"
 msgstr ""
 
 #: app/Views/portal/not-found.php:12
-#: config/i18n.php:396
+#: config/i18n.php:394
 msgid "Page not found"
 msgstr ""
 
@@ -1852,1640 +1848,1634 @@ msgstr ""
 msgid "%d more"
 msgstr ""
 
-#. translators: 1: number of reminders set, 2: most reminders allowed
-#: config/i18n.php:61
-#, php-format
-msgid "%1$d of %2$d"
-msgstr ""
-
 #. translators: 1: tab or filter label, 2: number of items
-#: config/i18n.php:63
+#: config/i18n.php:61
 #, php-format
 msgid "%1$s (%2$d)"
 msgstr ""
 
 #. translators: %s is the venue name
-#: config/i18n.php:65
+#: config/i18n.php:63
 #, php-format
 msgid "%s will be deleted. Events that use it keep its name and address."
 msgstr ""
 
 #. translators: %s is the guest's name
-#: config/i18n.php:67
+#: config/i18n.php:65
 #, php-format
 msgid "%s will be removed from this event. This cannot be undone."
 msgstr ""
 
 #. translators: 1: filter name, 2: selected filter value
-#: config/i18n.php:69
+#: config/i18n.php:67
 #, php-format
 msgid "%1$s: %2$s"
 msgstr ""
 
-#: config/i18n.php:70
+#: config/i18n.php:68
 msgid "A calendar holds your events. Give it a title and you can start adding events to it."
 msgstr ""
 
-#: config/i18n.php:71
+#: config/i18n.php:69
 msgid "A calendar holds your events. You need one before you can add an event."
 msgstr ""
 
-#: config/i18n.php:72
+#: config/i18n.php:70
 #: Modules/FluentCommunity/PortalHandler.php:265
 msgid "A Google Maps or other map link for guests."
 msgstr ""
 
 #. translators: the hint under the "Time Left" choice; keep the example in quotes
-#: config/i18n.php:74
+#: config/i18n.php:72
 #: Modules/FluentCommunity/PortalHandler.php:433
 msgid "A short line, like \"Starts in 3 days\"."
 msgstr ""
 
-#: config/i18n.php:75
+#: config/i18n.php:73
 #: Modules/FluentCommunity/PortalHandler.php:243
 msgid "A venue for in-person events, a link for online ones, both for hybrid."
 msgstr ""
 
 #. translators: %s is the name of the item the actions apply to
-#: config/i18n.php:77
+#: config/i18n.php:75
 #, php-format
 msgid "Actions for %s"
 msgstr ""
 
-#: config/i18n.php:78
+#: config/i18n.php:76
 msgid "Add"
 msgstr ""
 
-#: config/i18n.php:79
+#: config/i18n.php:77
 #: Modules/FluentCommunity/PortalHandler.php:245
 msgid "Add a cover image"
 msgstr ""
 
-#: config/i18n.php:80
+#: config/i18n.php:78
 msgid "Add a custom color"
 msgstr ""
 
-#: config/i18n.php:81
+#: config/i18n.php:79
 msgid "Add Page"
 msgstr ""
 
-#: config/i18n.php:82
+#: config/i18n.php:80
 msgid "Add Reminder"
 msgstr ""
 
-#: config/i18n.php:83
+#: config/i18n.php:81
 msgid "Add Description"
 msgstr ""
 
-#: config/i18n.php:84
+#: config/i18n.php:82
 msgid "Add Event"
 msgstr ""
 
-#: config/i18n.php:85
+#: config/i18n.php:83
 msgid "Add Guest"
 msgstr ""
 
-#: config/i18n.php:86
+#: config/i18n.php:84
 msgid "Add this shortcode to any page or post to show this event."
 msgstr ""
 
-#: config/i18n.php:87
+#: config/i18n.php:85
 msgid "Add to Block"
 msgstr ""
 
-#: config/i18n.php:88
+#: config/i18n.php:86
 msgid "Add Venue"
 msgstr ""
 
-#: config/i18n.php:89
+#: config/i18n.php:87
 #: Modules/FluentCommunity/PortalHandler.php:266
 msgid "Choose a saved venue"
 msgstr ""
 
-#: config/i18n.php:90
+#: config/i18n.php:88
 #: Modules/FluentCommunity/PortalHandler.php:268
 msgid "City"
 msgstr ""
 
-#: config/i18n.php:91
+#: config/i18n.php:89
 #: Modules/FluentCommunity/PortalHandler.php:269
 msgid "Country"
 msgstr ""
 
-#: config/i18n.php:92
+#: config/i18n.php:90
 msgid "Delete venue"
 msgstr ""
 
-#: config/i18n.php:94
+#: config/i18n.php:92
 msgid "Full Address"
 msgstr ""
 
-#: config/i18n.php:95
+#: config/i18n.php:93
 msgid "In the block editor, add the FluentEvent Single Event block, then pick this event in its settings."
 msgstr ""
 
-#: config/i18n.php:96
+#: config/i18n.php:94
 #: Modules/FluentCommunity/PortalHandler.php:270
 msgid "Map Link"
 msgstr ""
 
-#: config/i18n.php:97
+#: config/i18n.php:95
 #: Modules/FluentCommunity/PortalHandler.php:271
 msgid "New Venue"
 msgstr ""
 
-#: config/i18n.php:99
+#: config/i18n.php:97
 msgid "No venues match your search."
 msgstr ""
 
-#: config/i18n.php:100
+#: config/i18n.php:98
 msgid "No venues yet"
 msgstr ""
 
 #. translators: %s is the venue name
-#: config/i18n.php:103
+#: config/i18n.php:101
 #, php-format
 msgid "Open map for %s"
 msgstr ""
 
-#: config/i18n.php:104
+#: config/i18n.php:102
 msgid "Save a venue once, then pick it for any in-person event."
 msgstr ""
 
-#: config/i18n.php:105
+#: config/i18n.php:103
 #: Modules/FluentCommunity/PortalHandler.php:273
 msgid "Saved Venue"
 msgstr ""
 
-#: config/i18n.php:106
+#: config/i18n.php:104
 msgid "Search venues"
 msgstr ""
 
-#: config/i18n.php:107
+#: config/i18n.php:105
 #: Modules/FluentCommunity/PortalHandler.php:274
 msgid "Select Venue"
 msgstr ""
 
-#: config/i18n.php:108
+#: config/i18n.php:106
 #: Modules/FluentCommunity/PortalHandler.php:275
 msgid "Street and number"
 msgstr ""
 
-#: config/i18n.php:109
+#: config/i18n.php:107
 msgid "The block inserter with the FluentEvent Single Event block selected"
 msgstr ""
 
-#: config/i18n.php:110
+#: config/i18n.php:108
 msgid "Anyone with this link can open the event page."
 msgstr ""
 
-#: config/i18n.php:111
+#: config/i18n.php:109
 msgid "Share"
 msgstr ""
 
-#: config/i18n.php:112
+#: config/i18n.php:110
 msgid "Share Event"
 msgstr ""
 
-#: config/i18n.php:113
+#: config/i18n.php:111
 msgid "Add this shortcode to the page:"
 msgstr ""
 
-#: config/i18n.php:114
+#: config/i18n.php:112
 #: Modules/FluentCommunity/PortalHandler.php:247
 msgid "Address"
 msgstr ""
 
-#: config/i18n.php:115
+#: config/i18n.php:113
 msgid "Advanced"
 msgstr ""
 
-#: config/i18n.php:119
+#: config/i18n.php:117
 msgid "All Events Page"
 msgstr ""
 
-#: config/i18n.php:120
+#: config/i18n.php:118
 msgid "Amber"
 msgstr ""
 
-#: config/i18n.php:121
+#: config/i18n.php:119
 msgid "An event needs a calendar to live in, and there are none yet."
 msgstr ""
 
-#: config/i18n.php:122
+#: config/i18n.php:120
 msgid "Anyone can find it."
 msgstr ""
 
-#: config/i18n.php:123
+#: config/i18n.php:121
 msgid "Apply"
 msgstr ""
 
 #. translators: %s is the formatted check-in date and time
-#: config/i18n.php:125
+#: config/i18n.php:123
 #, php-format
 msgid "at: %s"
 msgstr ""
 
-#: config/i18n.php:126
+#: config/i18n.php:124
 msgid "Back to Dashboard"
 msgstr ""
 
-#: config/i18n.php:127
+#: config/i18n.php:125
 #: Modules/FluentCommunity/PortalHandler.php:255
 msgid "Basics"
 msgstr ""
 
-#: config/i18n.php:128
+#: config/i18n.php:126
 msgid "Breadcrumb"
 msgstr ""
 
-#: config/i18n.php:129
+#: config/i18n.php:127
 msgid "Bullet list"
 msgstr ""
 
 #. translators: %s is the translated calendar status
-#: config/i18n.php:132
+#: config/i18n.php:130
 #, php-format
 msgid "Calendar status: %s"
 msgstr ""
 
 #. translators: %s is the calendar title
-#: config/i18n.php:134
+#: config/i18n.php:132
 #, php-format
 msgid "Calendar: %s"
 msgstr ""
 
-#: config/i18n.php:136
+#: config/i18n.php:134
 msgid "Cancel"
 msgstr ""
 
-#: config/i18n.php:139
+#: config/i18n.php:137
 msgid "Change"
 msgstr ""
 
-#: config/i18n.php:140
+#: config/i18n.php:138
 msgid "Change Cover Image"
 msgstr ""
 
-#: config/i18n.php:141
+#: config/i18n.php:139
 msgid "Change Slug"
 msgstr ""
 
 #. translators: %s is the guest's name
-#: config/i18n.php:143
+#: config/i18n.php:141
 #, php-format
 msgid "Change status of %s"
 msgstr ""
 
-#: config/i18n.php:145
+#: config/i18n.php:143
 msgid "Update Venue"
 msgstr ""
 
-#: config/i18n.php:146
+#: config/i18n.php:144
 #: Modules/FluentCommunity/PortalHandler.php:264
 msgid "Venue"
 msgstr ""
 
-#: config/i18n.php:149
+#: config/i18n.php:147
 msgid "Choose a calendar"
 msgstr ""
 
-#: config/i18n.php:150
+#: config/i18n.php:148
 msgid "Choose how to identify the guest"
 msgstr ""
 
-#: config/i18n.php:151
+#: config/i18n.php:149
 msgid "Choose image"
 msgstr ""
 
-#: config/i18n.php:152
+#: config/i18n.php:150
 msgid "Choose who can find this calendar."
 msgstr ""
 
-#: config/i18n.php:153
+#: config/i18n.php:151
 msgid "Choose who can find this event."
 msgstr ""
 
-#: config/i18n.php:154
+#: config/i18n.php:152
 #: Modules/FluentCommunity/PortalHandler.php:279
 msgid "Click to add a cover image"
 msgstr ""
 
-#: config/i18n.php:155
+#: config/i18n.php:153
 #: Modules/FluentCommunity/PortalHandler.php:280
 msgid "Clone Event"
 msgstr ""
 
-#: config/i18n.php:157
+#: config/i18n.php:155
 msgid "Code"
 msgstr ""
 
-#: config/i18n.php:158
+#: config/i18n.php:156
 msgid "Color"
 msgstr ""
 
-#: config/i18n.php:159
+#: config/i18n.php:157
 msgid "Copy Link"
 msgstr ""
 
-#: config/i18n.php:160
+#: config/i18n.php:158
 msgid "Copy shortcode"
 msgstr ""
 
-#: config/i18n.php:161
+#: config/i18n.php:159
 msgid "Could not load this event. Please try again."
 msgstr ""
 
-#: config/i18n.php:162
+#: config/i18n.php:160
 #: Modules/FluentCommunity/PortalHandler.php:432
 msgid "Countdown"
 msgstr ""
 
-#: config/i18n.php:163
+#: config/i18n.php:161
 #: Modules/FluentCommunity/PortalHandler.php:283
 msgid "Cover Image"
 msgstr ""
 
 #. translators: %s is the event title
-#: config/i18n.php:165
+#: config/i18n.php:163
 #, php-format
 msgid "Cover image of %s"
 msgstr ""
 
-#: config/i18n.php:166
+#: config/i18n.php:164
 msgid "Create a Calendar"
 msgstr ""
 
-#: config/i18n.php:167
+#: config/i18n.php:165
 msgid "Create a new page"
 msgstr ""
 
-#: config/i18n.php:168
+#: config/i18n.php:166
 msgid "Create Calendar"
 msgstr ""
 
-#: config/i18n.php:169
+#: config/i18n.php:167
 #: Modules/FluentCommunity/PortalHandler.php:284
 msgid "Create Event"
 msgstr ""
 
-#: config/i18n.php:170
+#: config/i18n.php:168
 msgid "Create your first calendar"
 msgstr ""
 
 #. translators: %s is the date the calendar was created
-#: config/i18n.php:172
+#: config/i18n.php:170
 #, php-format
 msgid "Created %s"
 msgstr ""
 
 #. translators: 1: date the calendar was created, 2: the creator's name
-#: config/i18n.php:174
+#: config/i18n.php:172
 #, php-format
 msgid "Created %1$s by %2$s"
 msgstr ""
 
-#: config/i18n.php:175
+#: config/i18n.php:173
 msgid "Cyan"
 msgstr ""
 
-#: config/i18n.php:176
+#: config/i18n.php:174
 msgid "Danger Zone"
 msgstr ""
 
-#: config/i18n.php:178
+#: config/i18n.php:176
 msgid "Date"
 msgstr ""
 
-#: config/i18n.php:179
+#: config/i18n.php:177
 #: Modules/FluentCommunity/PortalHandler.php:286
 msgid "Date and Time"
 msgstr ""
 
-#: config/i18n.php:180
+#: config/i18n.php:178
 msgid "Date Range"
 msgstr ""
 
-#: config/i18n.php:185
+#: config/i18n.php:183
 msgid "Days Before"
 msgstr ""
 
-#: config/i18n.php:186
+#: config/i18n.php:184
 #: Modules/FluentCommunity/PortalHandler.php:434
 msgid "Days, hours, minutes and seconds, ticking down to the start."
 msgstr ""
 
-#: config/i18n.php:187
+#: config/i18n.php:185
 #: Modules/FluentCommunity/PortalHandler.php:436
 msgid "Days, hours, minutes and seconds, ticking down every second while the page is open. Anything over a day stays in days, so six weeks reads 42 days."
 msgstr ""
 
-#: config/i18n.php:188
+#: config/i18n.php:186
 msgid "Deep Lilac"
 msgstr ""
 
-#: config/i18n.php:189
+#: config/i18n.php:187
 msgid "Default Events List View"
 msgstr ""
 
-#: config/i18n.php:190
+#: config/i18n.php:188
 msgid "Delete"
 msgstr ""
 
-#: config/i18n.php:191
+#: config/i18n.php:189
 msgid "Delete Calendar"
 msgstr ""
 
-#: config/i18n.php:192
+#: config/i18n.php:190
 msgid "Delete Event"
 msgstr ""
 
-#: config/i18n.php:193
+#: config/i18n.php:191
 msgid "Delete Guest"
 msgstr ""
 
-#: config/i18n.php:194
+#: config/i18n.php:192
 msgid "Delete this calendar"
 msgstr ""
 
-#: config/i18n.php:195
+#: config/i18n.php:193
 msgid "Delete this event"
 msgstr ""
 
-#: config/i18n.php:196
+#: config/i18n.php:194
 msgid "Deleting this calendar also permanently deletes all of its events and their guests. This cannot be undone."
 msgstr ""
 
-#: config/i18n.php:197
+#: config/i18n.php:195
 msgid "Deleting an event is permanent. The event and all of its data — guests and settings — are removed for good and cannot be undone."
 msgstr ""
 
-#: config/i18n.php:198
+#: config/i18n.php:196
 #: Modules/FluentCommunity/PortalHandler.php:290
 msgid "Describe the event, or type / to add images, lists and more"
 msgstr ""
 
-#: config/i18n.php:199
+#: config/i18n.php:197
 #: Modules/FluentCommunity/PortalHandler.php:291
 msgid "Description"
 msgstr ""
 
-#: config/i18n.php:200
+#: config/i18n.php:198
 msgid "Disable View Change Option"
 msgstr ""
 
-#: config/i18n.php:201
+#: config/i18n.php:199
 msgid "Divider"
 msgstr ""
 
-#: config/i18n.php:202
+#: config/i18n.php:200
 msgid "Draft"
 msgstr ""
 
-#: config/i18n.php:203
+#: config/i18n.php:201
 #: Modules/FluentCommunity/PortalHandler.php:426
 msgid "e.g. Friday Q&A"
 msgstr ""
 
-#: config/i18n.php:204
+#: config/i18n.php:202
 msgid "e.g. Jane Cooper"
 msgstr ""
 
-#: config/i18n.php:205
+#: config/i18n.php:203
 msgid "e.g. jane@example.com"
 msgstr ""
 
-#: config/i18n.php:206
+#: config/i18n.php:204
 #: Modules/FluentCommunity/PortalHandler.php:427
 msgid "e.g. Kingsway Hall"
 msgstr ""
 
-#: config/i18n.php:207
+#: config/i18n.php:205
 msgid "e.g. Personal"
 msgstr ""
 
-#: config/i18n.php:208
+#: config/i18n.php:206
 msgid "e.g. personal"
 msgstr ""
 
-#: config/i18n.php:209
+#: config/i18n.php:207
 msgid "e.g. your business name"
 msgstr ""
 
 #. translators: %s is the event URL slug setting, e.g. event
-#: config/i18n.php:211
+#: config/i18n.php:209
 #, php-format
 msgid "Each event opens at /%s/event-name/."
 msgstr ""
 
-#: config/i18n.php:212
+#: config/i18n.php:210
 msgid "Edit"
 msgstr ""
 
-#: config/i18n.php:213
+#: config/i18n.php:211
 msgid "Edit Calendar"
 msgstr ""
 
-#: config/i18n.php:215
+#: config/i18n.php:213
 msgid "Edit Guest"
 msgstr ""
 
-#: config/i18n.php:217
+#: config/i18n.php:215
 msgid "Email Footer for Event Related Emails"
 msgstr ""
 
-#: config/i18n.php:218
+#: config/i18n.php:216
 msgid "Email guests a reminder before an event starts."
 msgstr ""
 
-#: config/i18n.php:220
+#: config/i18n.php:218
 msgid "Event Slug"
 msgstr ""
 
-#: config/i18n.php:221
+#: config/i18n.php:219
 msgid "Existing links to this calendar will be affected. Do you still want to change the slug?"
 msgstr ""
 
-#: config/i18n.php:222
+#: config/i18n.php:220
 msgid "Guest Emails"
 msgstr ""
 
-#: config/i18n.php:223
+#: config/i18n.php:221
 msgid "Confirmation Email"
 msgstr ""
 
-#: config/i18n.php:224
+#: config/i18n.php:222
 msgid "Heading 1"
 msgstr ""
 
-#: config/i18n.php:227
+#: config/i18n.php:225
 #: Modules/FluentCommunity/PortalHandler.php:430
 msgid "How the event page shows the time until the start."
 msgstr ""
 
-#: config/i18n.php:228
+#: config/i18n.php:226
 msgid "Heading 2"
 msgstr ""
 
-#: config/i18n.php:229
+#: config/i18n.php:227
 msgid "Heading 3"
 msgstr ""
 
-#: config/i18n.php:230
+#: config/i18n.php:228
 msgid "Heading 4"
 msgstr ""
 
-#: config/i18n.php:231
+#: config/i18n.php:229
 msgid "Heading 5"
 msgstr ""
 
-#: config/i18n.php:232
+#: config/i18n.php:230
 msgid "Heading 6"
 msgstr ""
 
-#: config/i18n.php:233
+#: config/i18n.php:231
 msgid "Image"
 msgstr ""
 
-#: config/i18n.php:234
+#: config/i18n.php:232
 msgid "Its calendar is not public, so this event has no public page."
 msgstr ""
 
-#: config/i18n.php:235
+#: config/i18n.php:233
 msgid "Link copied."
 msgstr ""
 
-#: config/i18n.php:237
+#: config/i18n.php:235
 msgid "No languages found"
 msgstr ""
 
-#: config/i18n.php:238
+#: config/i18n.php:236
 msgid "Numbered list"
 msgstr ""
 
-#: config/i18n.php:239
+#: config/i18n.php:237
 msgid "Only public and unlisted events have a public page."
 msgstr ""
 
-#: config/i18n.php:240
+#: config/i18n.php:238
 msgid "or paste an image link"
 msgstr ""
 
-#: config/i18n.php:241
+#: config/i18n.php:239
 msgid "Paste a link"
 msgstr ""
 
-#: config/i18n.php:242
+#: config/i18n.php:240
 msgid "Preview"
 msgstr ""
 
-#: config/i18n.php:243
+#: config/i18n.php:241
 msgid "Public Page"
 msgstr ""
 
-#: config/i18n.php:244
+#: config/i18n.php:242
 msgid "Quote"
 msgstr ""
 
-#: config/i18n.php:245
+#: config/i18n.php:243
 msgid "Search languages"
 msgstr ""
 
-#: config/i18n.php:247
+#: config/i18n.php:245
 msgid "Select a page"
 msgstr ""
 
-#: config/i18n.php:248
+#: config/i18n.php:246
 msgid "Send a confirmation email when a guest registers"
 msgstr ""
 
-#: config/i18n.php:249
+#: config/i18n.php:247
 msgid "Email guests a confirmation when they register for an event."
 msgstr ""
 
-#: config/i18n.php:250
+#: config/i18n.php:248
 msgid "Guests get no email when they register."
 msgstr ""
 
-#: config/i18n.php:251
+#: config/i18n.php:249
 msgid "No public page."
 msgstr ""
 
-#: config/i18n.php:252
+#: config/i18n.php:250
 msgid "Not ready yet."
 msgstr ""
 
-#: config/i18n.php:253
+#: config/i18n.php:251
 msgid "Only accessible via direct link."
 msgstr ""
 
-#: config/i18n.php:254
+#: config/i18n.php:252
 msgid "Send Confirmation Email"
 msgstr ""
 
-#: config/i18n.php:255
+#: config/i18n.php:253
 msgid "Send Cancellation Email"
 msgstr ""
 
-#: config/i18n.php:256
+#: config/i18n.php:254
 msgid "Send Waitlist Email"
 msgstr ""
 
-#: config/i18n.php:257
+#: config/i18n.php:255
 #: Modules/FluentCommunity/PortalHandler.php:391
 msgid "The event to clone was not found."
 msgstr ""
 
-#: config/i18n.php:258
+#: config/i18n.php:256
 msgid "Send Confirmation Emails"
 msgstr ""
 
-#: config/i18n.php:259
+#: config/i18n.php:257
 msgid "Send Cancellation Emails"
 msgstr ""
 
-#: config/i18n.php:260
+#: config/i18n.php:258
 msgid "Send Waitlist Emails"
 msgstr ""
 
 #. translators: %d is 1, the number of selected guests
-#: config/i18n.php:262
+#: config/i18n.php:260
 #, php-format
 msgid "%d guest selected"
 msgstr ""
 
 #. translators: %d is a number of selected guests
-#: config/i18n.php:264
+#: config/i18n.php:262
 #, php-format
 msgid "%d guests selected"
 msgstr ""
 
-#: config/i18n.php:265
+#: config/i18n.php:263
 msgid "Change status"
 msgstr ""
 
-#: config/i18n.php:266
+#: config/i18n.php:264
 msgid "Clear selection"
 msgstr ""
 
-#: config/i18n.php:267
+#: config/i18n.php:265
 msgid "Select all guests on this page"
 msgstr ""
 
 #. translators: %s is a guest's name
-#: config/i18n.php:269
+#: config/i18n.php:267
 #, php-format
 msgid "Select %s"
 msgstr ""
 
 #. translators: %d is 1, the number of guests to delete
-#: config/i18n.php:271
+#: config/i18n.php:269
 #, php-format
 msgid "Delete %d Guest"
 msgstr ""
 
 #. translators: %d is a number of guests to delete
-#: config/i18n.php:273
+#: config/i18n.php:271
 #, php-format
 msgid "Delete %d Guests"
 msgstr ""
 
 #. translators: %d is 1, the number of guests whose status changes
-#: config/i18n.php:275
+#: config/i18n.php:273
 #, php-format
 msgid "Change Status of %d Guest"
 msgstr ""
 
 #. translators: %d is a number of guests whose status changes
-#: config/i18n.php:277
+#: config/i18n.php:275
 #, php-format
 msgid "Change Status of %d Guests"
 msgstr ""
 
-#: config/i18n.php:278
+#: config/i18n.php:276
 msgid "The selected guests will be removed from this event. This cannot be undone."
 msgstr ""
 
 #. translators: %s is the status the guests move to, e.g. Going
-#: config/i18n.php:280
+#: config/i18n.php:278
 #, php-format
 msgid "The selected guests will be moved to %s."
 msgstr ""
 
-#: config/i18n.php:281
+#: config/i18n.php:279
 msgid "Cancellation Email"
 msgstr ""
 
-#: config/i18n.php:282
+#: config/i18n.php:280
 msgid "Send an email when a registration is cancelled"
 msgstr ""
 
-#: config/i18n.php:283
+#: config/i18n.php:281
 msgid "Email guests when they cancel or an admin cancels their registration."
 msgstr ""
 
-#: config/i18n.php:284
+#: config/i18n.php:282
 msgid "Guests get no email when their registration is cancelled."
 msgstr ""
 
-#: config/i18n.php:285
+#: config/i18n.php:283
 msgid "Waitlist Email"
 msgstr ""
 
-#: config/i18n.php:286
+#: config/i18n.php:284
 msgid "Email guests when they join the waitlist of a full event."
 msgstr ""
 
-#: config/i18n.php:287
+#: config/i18n.php:285
 msgid "Guests get no email when they join a waitlist."
 msgstr ""
 
-#: config/i18n.php:288
+#: config/i18n.php:286
 msgid "Send an email when a guest joins the waitlist"
 msgstr ""
 
-#: config/i18n.php:289
+#: config/i18n.php:287
 msgid "Shortcode"
 msgstr ""
 
-#: config/i18n.php:290
+#: config/i18n.php:288
 msgid "Shortcode copied."
 msgstr ""
 
-#: config/i18n.php:291
+#: config/i18n.php:289
 #: Modules/FluentCommunity/PortalHandler.php:374
 msgid "Show how many guests are going"
 msgstr ""
 
-#: config/i18n.php:292
+#: config/i18n.php:290
 #: Modules/FluentCommunity/PortalHandler.php:375
 msgid "Show how many spots are left"
 msgstr ""
 
-#: config/i18n.php:293
+#: config/i18n.php:291
 #: Modules/FluentCommunity/PortalHandler.php:329
 msgid "Let guests join a waitlist when the event is full"
 msgstr ""
 
-#: config/i18n.php:295
+#: config/i18n.php:293
 #: Modules/FluentCommunity/PortalHandler.php:259
 msgid "Guest control"
 msgstr ""
 
-#: config/i18n.php:296
+#: config/i18n.php:294
 msgid "Guest count"
 msgstr ""
 
-#: config/i18n.php:297
+#: config/i18n.php:295
 msgid "Spots left"
 msgstr ""
 
-#: config/i18n.php:299
+#: config/i18n.php:297
 msgid "On"
 msgstr ""
 
-#: config/i18n.php:300
+#: config/i18n.php:298
 msgid "Off"
 msgstr ""
 
-#: config/i18n.php:301
+#: config/i18n.php:299
 msgid "Shown"
 msgstr ""
 
-#: config/i18n.php:302
+#: config/i18n.php:300
 msgid "Hidden"
 msgstr ""
 
-#: config/i18n.php:303
+#: config/i18n.php:301
 #: Modules/FluentCommunity/PortalHandler.php:260
 msgid "Seats and the guest count guests see."
 msgstr ""
 
-#: config/i18n.php:304
+#: config/i18n.php:302
 #: Modules/FluentCommunity/PortalHandler.php:400
 msgid "Unlimited"
 msgstr ""
 
-#: config/i18n.php:305
+#: config/i18n.php:303
 #: Modules/FluentCommunity/PortalHandler.php:319
 msgid "How many guests can be going at once. Leave empty for no limit."
 msgstr ""
 
-#: config/i18n.php:307
+#: config/i18n.php:305
 #: Modules/FluentCommunity/PortalHandler.php:355
 msgid "Open"
 msgstr ""
 
-#: config/i18n.php:308
+#: config/i18n.php:306
 #: Modules/FluentCommunity/PortalHandler.php:348
 msgid "None"
 msgstr ""
 
-#: config/i18n.php:309
+#: config/i18n.php:307
 #: Modules/FluentCommunity/PortalHandler.php:334
 msgid "Logged-in members say whether they are going."
 msgstr ""
 
-#: config/i18n.php:310
+#: config/i18n.php:308
 #: Modules/FluentCommunity/PortalHandler.php:315
 msgid "Guests register with their name and email, no login needed."
 msgstr ""
 
-#: config/i18n.php:311
+#: config/i18n.php:309
 #: Modules/FluentCommunity/PortalHandler.php:347
 msgid "Nobody registers. Anyone who can see the event sees all of it, online URL included."
 msgstr ""
 
-#: config/i18n.php:312
+#: config/i18n.php:310
 msgid "Emerald Green"
 msgstr ""
 
-#: config/i18n.php:313
+#: config/i18n.php:311
 #: Modules/FluentCommunity/PortalHandler.php:295
 msgid "End"
 msgstr ""
 
-#: config/i18n.php:314
+#: config/i18n.php:312
 #: Modules/FluentCommunity/PortalHandler.php:296
 msgid "End date"
 msgstr ""
 
-#: config/i18n.php:315
+#: config/i18n.php:313
 #: Modules/FluentCommunity/PortalHandler.php:298
 msgid "End time"
 msgstr ""
 
 #. translators: %s is the formatted end date and time
-#: config/i18n.php:317
+#: config/i18n.php:315
 #, php-format
 msgid "Ends %s"
 msgstr ""
 
-#: config/i18n.php:318
+#: config/i18n.php:316
 msgid "Enter Page Title"
 msgstr ""
 
-#: config/i18n.php:319
+#: config/i18n.php:317
 msgid "Enter Manually"
 msgstr ""
 
-#: config/i18n.php:320
+#: config/i18n.php:318
 #: Modules/FluentCommunity/PortalHandler.php:301
 msgid "Entry Type"
 msgstr ""
 
-#: config/i18n.php:321
+#: config/i18n.php:319
 #: Modules/FluentCommunity/PortalHandler.php:302
 msgid "Error"
 msgstr ""
 
-#: config/i18n.php:322
+#: config/i18n.php:320
 #: Modules/FluentCommunity/PortalHandler.php:303
 msgid "Event cover image"
 msgstr ""
 
-#: config/i18n.php:323
+#: config/i18n.php:321
 msgid "Event Details"
 msgstr ""
 
-#: config/i18n.php:325
+#: config/i18n.php:323
 #: Modules/FluentCommunity/PortalHandler.php:305
 msgid "Event Name"
 msgstr ""
 
-#: config/i18n.php:327
+#: config/i18n.php:325
 msgid "Events live inside a calendar. Pick one, say when it happens, and publish."
 msgstr ""
 
-#: config/i18n.php:328
+#: config/i18n.php:326
 msgid "Events show up here once they end."
 msgstr ""
 
-#: config/i18n.php:329
+#: config/i18n.php:327
 msgid "Filter"
 msgstr ""
 
-#: config/i18n.php:330
+#: config/i18n.php:328
 msgid "Filter calendars by status"
 msgstr ""
 
-#: config/i18n.php:331
+#: config/i18n.php:329
 msgid "Filter events by period"
 msgstr ""
 
-#: config/i18n.php:332
+#: config/i18n.php:330
 msgid "Filter guests by stage"
 msgstr ""
 
-#: config/i18n.php:333
+#: config/i18n.php:331
 msgid "FluentCommunity"
 msgstr ""
 
-#: config/i18n.php:334
+#: config/i18n.php:332
 msgid "FluentCommunity Spaces"
 msgstr ""
 
-#: config/i18n.php:335
+#: config/i18n.php:333
 msgid "From"
 msgstr ""
 
-#: config/i18n.php:336
+#: config/i18n.php:334
 msgid "From Email Address"
 msgstr ""
 
-#: config/i18n.php:337
+#: config/i18n.php:335
 msgid "From Name"
 msgstr ""
 
-#: config/i18n.php:339
+#: config/i18n.php:337
 msgid "General Settings"
 msgstr ""
 
-#: config/i18n.php:340
+#: config/i18n.php:338
 msgid "Go Back"
 msgstr ""
 
-#: config/i18n.php:342
+#: config/i18n.php:340
 msgid "Guest Details"
 msgstr ""
 
-#: config/i18n.php:343
+#: config/i18n.php:341
 msgid "Guest Trends"
 msgstr ""
 
-#: config/i18n.php:344
+#: config/i18n.php:342
 msgid "Guests"
 msgstr ""
 
-#: config/i18n.php:345
+#: config/i18n.php:343
 msgid "Hours Before"
 msgstr ""
 
-#: config/i18n.php:346
+#: config/i18n.php:344
 #: Modules/FluentCommunity/PortalHandler.php:318
 msgid "How guests join and what they see."
 msgstr ""
 
-#: config/i18n.php:347
+#: config/i18n.php:345
 msgid "Identifies this calendar in links. Changing it later breaks existing ones."
 msgstr ""
 
-#: config/i18n.php:348
+#: config/i18n.php:346
 msgid "Identity"
 msgstr ""
 
-#: config/i18n.php:349
+#: config/i18n.php:347
 #: Modules/FluentCommunity/PortalHandler.php:321
 msgid "In Person"
 msgstr ""
 
-#: config/i18n.php:350
+#: config/i18n.php:348
 msgid "It has been removed from the events list."
 msgstr ""
 
-#: config/i18n.php:351
+#: config/i18n.php:349
 msgid "Items per page"
 msgstr ""
 
-#: config/i18n.php:352
+#: config/i18n.php:350
 msgid "Last Updated"
 msgstr ""
 
-#: config/i18n.php:353
+#: config/i18n.php:351
 msgid "Lime Green"
 msgstr ""
 
-#: config/i18n.php:354
+#: config/i18n.php:352
 msgid "List"
 msgstr ""
 
-#: config/i18n.php:355
+#: config/i18n.php:353
 msgid "Loading…"
 msgstr ""
 
-#: config/i18n.php:356
+#: config/i18n.php:354
 msgid "Manage Event"
 msgstr ""
 
-#: config/i18n.php:357
+#: config/i18n.php:355
 msgid "Manual"
 msgstr ""
 
-#: config/i18n.php:358
+#: config/i18n.php:356
 #: Modules/FluentCommunity/PortalHandler.php:335
 msgid "Online URL"
 msgstr ""
 
-#: config/i18n.php:359
+#: config/i18n.php:357
 msgid "Minutes Before"
 msgstr ""
 
-#: config/i18n.php:361
+#: config/i18n.php:359
 msgid "More"
 msgstr ""
 
-#: config/i18n.php:363
+#: config/i18n.php:361
 msgid "New events will show up here."
 msgstr ""
 
-#: config/i18n.php:365
+#: config/i18n.php:363
 msgid "No"
 msgstr ""
 
-#: config/i18n.php:366
+#: config/i18n.php:364
 msgid "No calendars found"
 msgstr ""
 
-#: config/i18n.php:367
+#: config/i18n.php:365
 msgid "No calendars match your search."
 msgstr ""
 
-#: config/i18n.php:368
+#: config/i18n.php:366
 msgid "No description yet"
 msgstr ""
 
-#: config/i18n.php:369
+#: config/i18n.php:367
 msgid "No events are running right now."
 msgstr ""
 
-#: config/i18n.php:371
+#: config/i18n.php:369
 msgid "No events match your search or filters."
 msgstr ""
 
-#: config/i18n.php:373
+#: config/i18n.php:371
 #: Modules/FluentCommunity/PortalHandler.php:344
 msgid "No events yet"
 msgstr ""
 
-#: config/i18n.php:374
+#: config/i18n.php:372
 msgid "No guest activity in this period."
 msgstr ""
 
-#: config/i18n.php:375
+#: config/i18n.php:373
 msgid "No guest will get a reminder before an event starts."
 msgstr ""
 
-#: config/i18n.php:376
+#: config/i18n.php:374
 msgid "No guests joined yet."
 msgstr ""
 
-#: config/i18n.php:377
+#: config/i18n.php:375
 msgid "No guests match your search or filter."
 msgstr ""
 
-#: config/i18n.php:378
+#: config/i18n.php:376
 msgid "No guests yet."
 msgstr ""
 
-#: config/i18n.php:379
+#: config/i18n.php:377
 #: Modules/FluentCommunity/PortalHandler.php:345
 msgid "No past events"
 msgstr ""
 
-#: config/i18n.php:380
+#: config/i18n.php:378
 #: Modules/FluentCommunity/PortalHandler.php:346
 msgid "No upcoming events"
 msgstr ""
 
-#: config/i18n.php:381
+#: config/i18n.php:379
 msgid "No venue yet"
 msgstr ""
 
-#: config/i18n.php:382
+#: config/i18n.php:380
 msgid "Not Going"
 msgstr ""
 
-#: config/i18n.php:383
+#: config/i18n.php:381
 msgid "Not set"
 msgstr ""
 
-#: config/i18n.php:384
+#: config/i18n.php:382
 msgid "Notification"
 msgstr ""
 
-#: config/i18n.php:387
+#: config/i18n.php:385
 msgid "Online Event"
 msgstr ""
 
-#: config/i18n.php:388
+#: config/i18n.php:386
 #: Modules/FluentCommunity/PortalHandler.php:354
 msgid "Only http and https links are accepted."
 msgstr ""
 
 #. translators: %s is the calendar title
-#: config/i18n.php:390
+#: config/i18n.php:388
 #, php-format
 msgid "Open %s"
 msgstr ""
 
-#: config/i18n.php:391
+#: config/i18n.php:389
 msgid "Open the community post in a new tab"
 msgstr ""
 
-#: config/i18n.php:392
+#: config/i18n.php:390
 msgid "Open your community space in a new tab"
 msgstr ""
 
-#: config/i18n.php:393
+#: config/i18n.php:391
 #: Modules/FluentCommunity/PortalHandler.php:356
 msgid "Optional. Shown on the event page."
 msgstr ""
 
-#: config/i18n.php:394
+#: config/i18n.php:392
 msgid "Overview"
 msgstr ""
 
-#: config/i18n.php:395
+#: config/i18n.php:393
 msgid "Page Not Found"
 msgstr ""
 
-#: config/i18n.php:397
+#: config/i18n.php:395
 msgid "Page Title"
 msgstr ""
 
-#: config/i18n.php:399
+#: config/i18n.php:397
 msgid "Prev"
 msgstr ""
 
-#: config/i18n.php:401
+#: config/i18n.php:399
 msgid "Private"
 msgstr ""
 
-#: config/i18n.php:402
+#: config/i18n.php:400
 msgid "Public"
 msgstr ""
 
-#: config/i18n.php:403
+#: config/i18n.php:401
 msgid "Public Pages"
 msgstr ""
 
-#: config/i18n.php:404
+#: config/i18n.php:402
 msgid "Purple"
 msgstr ""
 
-#: config/i18n.php:405
+#: config/i18n.php:403
 msgid "Red-Orange"
 msgstr ""
 
-#: config/i18n.php:407
+#: config/i18n.php:405
 msgid "Reminder Emails"
 msgstr ""
 
-#: config/i18n.php:408
+#: config/i18n.php:406
 msgid "Reminders"
 msgstr ""
 
-#: config/i18n.php:409
+#: config/i18n.php:407
 msgid "Reminder time"
 msgstr ""
 
-#: config/i18n.php:410
+#: config/i18n.php:408
 msgid "Reminder unit"
 msgstr ""
 
-#: config/i18n.php:411
+#: config/i18n.php:409
 #: Modules/FluentCommunity/PortalHandler.php:370
 msgid "Remove cover image"
 msgstr ""
 
-#: config/i18n.php:412
+#: config/i18n.php:410
 msgid "Remove reminder"
 msgstr ""
 
-#: config/i18n.php:413
+#: config/i18n.php:411
 msgid "Replies to event emails go to this address instead of the from address."
 msgstr ""
 
-#: config/i18n.php:414
+#: config/i18n.php:412
 msgid "Reply-To Email (Optional)"
 msgstr ""
 
-#: config/i18n.php:415
+#: config/i18n.php:413
 msgid "Reply-To Name (Optional)"
 msgstr ""
 
-#: config/i18n.php:416
+#: config/i18n.php:414
 msgid "Request aborted."
 msgstr ""
 
-#: config/i18n.php:417
+#: config/i18n.php:415
 msgid "Reset Calendar"
 msgstr ""
 
-#: config/i18n.php:418
+#: config/i18n.php:416
 msgid "Responded"
 msgstr ""
 
-#: config/i18n.php:419
+#: config/i18n.php:417
 msgid "Save Settings"
 msgstr ""
 
-#: config/i18n.php:420
+#: config/i18n.php:418
 msgid "Schedule"
 msgstr ""
 
-#: config/i18n.php:421
+#: config/i18n.php:419
 msgid "Search by name or email"
 msgstr ""
 
-#: config/i18n.php:422
+#: config/i18n.php:420
 msgid "Search calendars"
 msgstr ""
 
-#: config/i18n.php:424
+#: config/i18n.php:422
 msgid "Search guests"
 msgstr ""
 
-#: config/i18n.php:425
+#: config/i18n.php:423
 msgid "Select a cover image"
 msgstr ""
 
-#: config/i18n.php:426
+#: config/i18n.php:424
 msgid "Select an image"
 msgstr ""
 
-#: config/i18n.php:427
+#: config/i18n.php:425
 msgid "Select media"
 msgstr ""
 
-#: config/i18n.php:428
+#: config/i18n.php:426
 msgid "Send reminder emails to guests"
 msgstr ""
 
-#: config/i18n.php:429
+#: config/i18n.php:427
 msgid "Preview the confirmation email"
 msgstr ""
 
-#: config/i18n.php:430
+#: config/i18n.php:428
 msgid "Preview the cancellation email"
 msgstr ""
 
-#: config/i18n.php:431
+#: config/i18n.php:429
 msgid "Preview the waitlist email"
 msgstr ""
 
-#: config/i18n.php:432
+#: config/i18n.php:430
 msgid "Preview the reminder email"
 msgstr ""
 
-#: config/i18n.php:433
+#: config/i18n.php:431
 msgid "Email Preview"
 msgstr ""
 
-#: config/i18n.php:434
+#: config/i18n.php:432
 msgid "Subject"
 msgstr ""
 
-#: config/i18n.php:435
+#: config/i18n.php:433
 msgid "Sent right after a guest registers, joins a waitlist or cancels."
 msgstr ""
 
-#: config/i18n.php:436
+#: config/i18n.php:434
 msgid "Sent to registered guests before the event starts."
 msgstr ""
 
-#: config/i18n.php:438
+#: config/i18n.php:436
 msgid "Shown at the bottom of every event email. You may include your business name, address, or why the recipient got this email."
 msgstr ""
 
-#: config/i18n.php:439
+#: config/i18n.php:437
 #: Modules/FluentCommunity/PortalHandler.php:376
 msgid "Shown at the top of the event page and on event cards."
 msgstr ""
 
-#: config/i18n.php:440
+#: config/i18n.php:438
 msgid "Own calendars"
 msgstr ""
 
-#: config/i18n.php:441
+#: config/i18n.php:439
 msgid "Slug"
 msgstr ""
 
-#: config/i18n.php:442
+#: config/i18n.php:440
 msgid "Something went wrong"
 msgstr ""
 
-#: config/i18n.php:443
+#: config/i18n.php:441
 msgid "Source"
 msgstr ""
 
-#: config/i18n.php:444
+#: config/i18n.php:442
 #: Modules/FluentCommunity/PortalHandler.php:379
 msgid "Start"
 msgstr ""
 
-#: config/i18n.php:445
+#: config/i18n.php:443
 #: Modules/FluentCommunity/PortalHandler.php:380
 msgid "Start date"
 msgstr ""
 
-#: config/i18n.php:446
+#: config/i18n.php:444
 #: Modules/FluentCommunity/PortalHandler.php:381
 msgid "Start time"
 msgstr ""
 
-#: config/i18n.php:447
+#: config/i18n.php:445
 #: Modules/FluentCommunity/PortalHandler.php:429
 msgid "Start Time Display"
 msgstr ""
 
 #. translators: %s: when the event starts, as a date and time or as a relative time such as "in 3 days"
-#: config/i18n.php:449
+#: config/i18n.php:447
 #: Modules/FluentCommunity/PortalHandler.php:383
 #, php-format
 msgid "Starts %s"
 msgstr ""
 
-#: config/i18n.php:450
+#: config/i18n.php:448
 #: Modules/FluentCommunity/PortalHandler.php:440
 msgid "Starts in 2 days"
 msgstr ""
 
-#: config/i18n.php:451
+#: config/i18n.php:449
 msgid "Status"
 msgstr ""
 
-#: config/i18n.php:452
+#: config/i18n.php:450
 msgid "Success"
 msgstr ""
 
-#: config/i18n.php:454
+#: config/i18n.php:452
 msgid "Switch between list and card view"
 msgstr ""
 
-#: config/i18n.php:456
+#: config/i18n.php:454
 msgid "Text"
 msgstr ""
 
-#: config/i18n.php:457
+#: config/i18n.php:455
 msgid "The description tells guests what this event is about."
 msgstr ""
 
-#: config/i18n.php:458
+#: config/i18n.php:456
 msgid "The link could not be copied."
 msgstr ""
 
-#: config/i18n.php:459
+#: config/i18n.php:457
 msgid "The name and color people see wherever this calendar appears."
 msgstr ""
 
-#: config/i18n.php:460
+#: config/i18n.php:458
 msgid "The page you are looking for does not exist."
 msgstr ""
 
-#: config/i18n.php:461
+#: config/i18n.php:459
 msgid "The selected view is used for everyone. They cannot switch to a different view."
 msgstr ""
 
-#: config/i18n.php:462
+#: config/i18n.php:460
 msgid "The shortcode could not be copied."
 msgstr ""
 
-#: config/i18n.php:463
+#: config/i18n.php:461
 msgid "The WordPress media library is unavailable."
 msgstr ""
 
-#: config/i18n.php:464
+#: config/i18n.php:462
 msgid "Theme color"
 msgstr ""
 
-#: config/i18n.php:466
+#: config/i18n.php:464
 msgid "This calendar belongs to a FluentCommunity space."
 msgstr ""
 
-#: config/i18n.php:467
+#: config/i18n.php:465
 msgid "This calendar holds community-wide events."
 msgstr ""
 
-#: config/i18n.php:468
+#: config/i18n.php:466
 msgid "This event and all of its data will be permanently deleted."
 msgstr ""
 
-#: config/i18n.php:469
+#: config/i18n.php:467
 msgid "This event no longer exists"
 msgstr ""
 
-#: config/i18n.php:470
+#: config/i18n.php:468
 msgid "This page doesn’t contain the shortcode or block yet."
 msgstr ""
 
-#: config/i18n.php:471
+#: config/i18n.php:469
 #: Modules/FluentCommunity/PortalHandler.php:431
 msgid "Time Left"
 msgstr ""
 
-#: config/i18n.php:472
+#: config/i18n.php:470
 #: Modules/FluentCommunity/PortalHandler.php:435
 msgid "A short line with the time left, worked out when the page opens. It reads in the largest unit, like \"Starts in 2 days\" or \"Starts in 5 hours\"."
 msgstr ""
 
 #. translators: %s is a choice name, "Time Left" or "Countdown"; the alt text of its example screenshot
-#: config/i18n.php:475
+#: config/i18n.php:473
 #: Modules/FluentCommunity/PortalHandler.php:439
 #, php-format
 msgid "%s on the event page"
 msgstr ""
 
-#: config/i18n.php:476
+#: config/i18n.php:474
 #: Modules/FluentCommunity/PortalHandler.php:393
 msgid "Timezone"
 msgstr ""
 
-#: config/i18n.php:477
+#: config/i18n.php:475
 msgid "Title"
 msgstr ""
 
-#: config/i18n.php:478
+#: config/i18n.php:476
 #: Modules/FluentCommunity/PortalHandler.php:437
 msgid "What the two choices look like"
 msgstr ""
 
-#: config/i18n.php:479
+#: config/i18n.php:477
 msgid "To"
 msgstr ""
 
-#: config/i18n.php:481
+#: config/i18n.php:479
 msgid "Top Events"
 msgstr ""
 
-#: config/i18n.php:482
+#: config/i18n.php:480
 msgid "Try Again"
 msgstr ""
 
 #. translators: %s is the calendar or event title the user must type
-#: config/i18n.php:484
+#: config/i18n.php:482
 #, php-format
 msgid "Type \"%s\" to confirm (without quotes)."
 msgstr ""
 
-#: config/i18n.php:485
+#: config/i18n.php:483
 msgid "Unlisted"
 msgstr ""
 
-#: config/i18n.php:488
+#: config/i18n.php:486
 msgid "Upcoming events will be shown here."
 msgstr ""
 
-#: config/i18n.php:489
+#: config/i18n.php:487
 msgid "Update Calendar"
 msgstr ""
 
-#: config/i18n.php:490
+#: config/i18n.php:488
 #: Modules/FluentCommunity/PortalHandler.php:403
 msgid "Update Event"
 msgstr ""
 
-#: config/i18n.php:491
+#: config/i18n.php:489
 msgid "Update Guest"
 msgstr ""
 
-#: config/i18n.php:492
+#: config/i18n.php:490
 msgid "Update the calendar details. Events already in it are not affected."
 msgstr ""
 
-#: config/i18n.php:493
+#: config/i18n.php:491
 msgid "Update the event details. Guests already registered are not affected."
 msgstr ""
 
-#: config/i18n.php:494
+#: config/i18n.php:492
 msgid "Use this image"
 msgstr ""
 
-#: config/i18n.php:495
+#: config/i18n.php:493
 msgid "Use this media"
 msgstr ""
 
-#: config/i18n.php:496
+#: config/i18n.php:494
 msgid "Users can switch to the view they prefer."
 msgstr ""
 
-#: config/i18n.php:497
+#: config/i18n.php:495
 #: Modules/FluentCommunity/PortalHandler.php:404
 msgid "Venue Name"
 msgstr ""
 
-#: config/i18n.php:498
+#: config/i18n.php:496
 #: Modules/FluentCommunity/PortalHandler.php:405
 msgid "Venue Type"
 msgstr ""
 
 #. translators: %s: the event title
-#: config/i18n.php:501
+#: config/i18n.php:499
 #: Modules/FluentCommunity/PortalHandler.php:407
 #, php-format
 msgid "View %s"
 msgstr ""
 
-#: config/i18n.php:502
+#: config/i18n.php:500
 msgid "View actions"
 msgstr ""
 
-#: config/i18n.php:503
+#: config/i18n.php:501
 msgid "View Full Details"
 msgstr ""
 
-#: config/i18n.php:504
+#: config/i18n.php:502
 msgid "View in Community"
 msgstr ""
 
-#: config/i18n.php:505
+#: config/i18n.php:503
 msgid "Visibility"
 msgstr ""
 
-#: config/i18n.php:506
+#: config/i18n.php:504
 msgid "Vivid Blue"
 msgstr ""
 
-#: config/i18n.php:507
+#: config/i18n.php:505
 msgid "vs previous period"
 msgstr ""
 
-#: config/i18n.php:508
+#: config/i18n.php:506
 msgid "Warning"
 msgstr ""
 
-#: config/i18n.php:509
+#: config/i18n.php:507
 msgid "We could not load this. Please try again."
 msgstr ""
 
-#: config/i18n.php:511
+#: config/i18n.php:509
 msgid "Welcome to FluentEvent"
 msgstr ""
 
-#: config/i18n.php:512
+#: config/i18n.php:510
 msgid "What the event is called and which calendar it belongs to."
 msgstr ""
 
-#: config/i18n.php:513
+#: config/i18n.php:511
 msgid "What the reply-to email is for"
 msgstr ""
 
-#: config/i18n.php:514
+#: config/i18n.php:512
 #: Modules/FluentCommunity/PortalHandler.php:415
 msgid "When the event starts and ends."
 msgstr ""
 
-#: config/i18n.php:515
+#: config/i18n.php:513
 msgid "WordPress Pages"
 msgstr ""
 
-#: config/i18n.php:516
+#: config/i18n.php:514
 msgid "WordPress User"
 msgstr ""
 
-#: config/i18n.php:517
+#: config/i18n.php:515
 msgid "WP User"
 msgstr ""
 
-#: config/i18n.php:518
+#: config/i18n.php:516
 msgid "Write a caption"
 msgstr ""
 
-#: config/i18n.php:519
+#: config/i18n.php:517
 msgid "Yes"
 msgstr ""
 
-#: config/i18n.php:520
+#: config/i18n.php:518
 #: Modules/FluentCommunity/PortalHandler.php:446
 msgid "ZIP Code"
 msgstr ""
