@@ -68,7 +68,7 @@ return array(
     'FluentEvent\\App\\Utils\\Enqueuer\\Enqueue' => $baseDir . '/app/Utils/Enqueuer/Enqueue.php',
     'FluentEvent\\App\\Utils\\Enqueuer\\Enqueuer' => $baseDir . '/app/Utils/Enqueuer/Enqueuer.php',
     'FluentEvent\\App\\Utils\\Enqueuer\\Vite' => $baseDir . '/app/Utils/Enqueuer/Vite.php',
-    'FluentEvent\\App\\Utils\\Parsedown' => $baseDir . '/app/Utils/Parsedown.php',
+    'FluentEvent\\App\\Utils\\FluentEventParsedown' => $baseDir . '/app/Utils/FluentEventParsedown.php',
     'FluentEvent\\App\\Utils\\Utility' => $baseDir . '/app/Utils/Utility.php',
     'FluentEvent\\Database\\DBMigrator' => $baseDir . '/database/DBMigrator.php',
     'FluentEvent\\Database\\Migrations\\CalendarsMigrator' => $baseDir . '/database/Migrations/CalendarsMigrator.php',

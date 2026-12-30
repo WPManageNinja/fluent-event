@@ -3,7 +3,7 @@
 
 /*
  * Parsedown 1.8.0 (https://github.com/erusev/parsedown), the latest stable release.
- * Changed only by this namespace, so it cannot collide with another plugin's copy.
+ * Changed only by this namespace and the FluentEvent class prefix, so it cannot collide with another plugin's copy.
  *
  * The MIT License (MIT)
  *
@@ -43,7 +43,7 @@ namespace FluentEvent\App\Utils;
 #
 #
 
-class Parsedown
+class FluentEventParsedown
 {
     # ~
 
