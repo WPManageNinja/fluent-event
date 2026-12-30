@@ -58,7 +58,6 @@ return [
             /* translators: %d: the number of further events on that day */
             '%d more' => __('%d more', 'fluent-event'),
             /* translators: 1: number of reminders set, 2: most reminders allowed */
-            '%d of %d' => __('%1$d of %2$d', 'fluent-event'),
             /* translators: 1: tab or filter label, 2: number of items */
             '%s (%d)' => __('%1$s (%2$d)', 'fluent-event'),
             /* translators: %s is the venue name */

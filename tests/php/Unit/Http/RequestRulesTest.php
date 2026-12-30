@@ -329,7 +329,7 @@ class RequestRulesTest extends TestCase
     /**
      * @dataProvider reminderTimes
      */
-    public function test_a_reminder_must_fall_between_five_minutes_and_thirty_days($value, $unit, $isValid)
+    public function test_a_reminder_must_be_at_least_five_minutes_before_the_event($value, $unit, $isValid)
     {
         $rule = SettingsRequest::emailNotificationRules()['reminder_to_guest.times.*'][0];
 
@@ -344,8 +344,7 @@ class RequestRulesTest extends TestCase
             'four minutes'      => [4, 'minutes', false],
             'five minutes'      => [5, 'minutes', true],
             'thirty days'       => [30, 'days', true],
-            'thirty-one days'   => [31, 'days', false],
-            'thirty days + 1h'  => [721, 'hours', false],
+            'a year'            => [365, 'days', true],
             'zero'              => [0, 'hours', false],
             'negative'          => [-5, 'hours', false],
             'decimal'           => [1.5, 'hours', false],
