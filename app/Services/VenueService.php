@@ -6,7 +6,7 @@ use FluentEvent\App\CPT\EventPost;
 use FluentEvent\App\CPT\VenueTaxonomy;
 use FluentEvent\App\Http\Requests\EventRequest;
 use FluentEvent\App\Models\Event;
-use FluentEvent\Facade\DB;
+use FluentEvent\App\Utils\DB;
 use FluentEvent\Framework\Support\Arr;
 use FluentEvent\Framework\Foundation\Exceptions\HttpException;
 

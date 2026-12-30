@@ -92,6 +92,12 @@ abstract class TestCase extends BaseTestCase
         Monkey\Functions\when('current_user_can')->justReturn(false);
         Monkey\Functions\when('user_can')->justReturn(false);
         Monkey\Functions\when('is_multisite')->justReturn(false);
+
+        // A folder no test creates unless it means to.
+        Monkey\Functions\when('wp_upload_dir')->justReturn(['basedir' => sys_get_temp_dir() . '/fevent-unit-uploads']);
+        Monkey\Functions\when('wp_delete_file')->alias(function ($file) {
+            @unlink($file); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+        });
     }
 
     /**

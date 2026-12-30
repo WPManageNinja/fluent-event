@@ -218,4 +218,57 @@ class PluginUpgradeTest extends TestCase
         $this->assertSame(1, $this->flushes);
         $this->assertSame(FLUENT_EVENT_PLUGIN_VERSION, get_option('fevent_version'));
     }
+
+    // Older versions had the framework write this class into uploads at runtime.
+    private function leftoverFacade(array $extraFiles = [])
+    {
+        $dir = sys_get_temp_dir() . '/fevent-unit-uploads/fluent-event';
+        $this->removeFolder($dir);
+        mkdir($dir . '/facades', 0755, true);
+        file_put_contents($dir . '/facades/FluentEvent_Facade_DB.php', '<?php');
+
+        foreach ($extraFiles as $file) {
+            file_put_contents($dir . '/' . $file, '');
+        }
+
+        return $dir;
+    }
+
+    private function removeFolder($dir)
+    {
+        if (!is_dir($dir)) {
+            return;
+        }
+
+        foreach (array_diff(scandir($dir), ['.', '..']) as $item) {
+            is_dir("$dir/$item") ? $this->removeFolder("$dir/$item") : unlink("$dir/$item");
+        }
+
+        rmdir($dir);
+    }
+
+    public function test_an_update_removes_the_facade_folder_older_versions_wrote_to_uploads()
+    {
+        update_option('fevent_version', '0.9.0');
+        update_option(ActivationHandler::DB_VERSION_OPTION, FLUENT_EVENT_DB_VERSION);
+        $dir = $this->leftoverFacade();
+
+        $this->upgrade();
+
+        $this->assertDirectoryDoesNotExist($dir);
+    }
+
+    public function test_an_update_keeps_other_files_in_the_plugin_uploads_folder()
+    {
+        update_option('fevent_version', '0.9.0');
+        update_option(ActivationHandler::DB_VERSION_OPTION, FLUENT_EVENT_DB_VERSION);
+        $dir = $this->leftoverFacade(['keep.txt']);
+
+        $this->upgrade();
+
+        $this->assertDirectoryDoesNotExist($dir . '/facades');
+        $this->assertFileExists($dir . '/keep.txt');
+
+        $this->removeFolder($dir);
+    }
 }

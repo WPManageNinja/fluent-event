@@ -74,6 +74,7 @@ class ActivationHandler
         }
 
         flush_rewrite_rules(false);
+        self::removeGeneratedFacades();
 
         update_option('fevent_version', FLUENT_EVENT_PLUGIN_VERSION, true);
     }
@@ -116,6 +117,7 @@ class ActivationHandler
 
         // WordPress rebuilds the rules on the next request, after `init` registers the post type.
         delete_option('rewrite_rules');
+        self::removeGeneratedFacades();
         update_option('fevent_version', FLUENT_EVENT_PLUGIN_VERSION, true);
 
         // Left unset when a table is missing, so maybeUpgrade() tries again.
@@ -126,6 +128,29 @@ class ActivationHandler
         // Deactivation unschedules every queued action, reminder sends included.
         if (function_exists('as_enqueue_async_action')) {
             as_enqueue_async_action('fluent_event/reschedule_event_reminders', [0], 'fluent-event');
+        }
+    }
+
+    // Older versions had the framework write a DB facade class into uploads and load it from there.
+    // Nothing loads it now, so the leftover PHP file and its folders go.
+    protected static function removeGeneratedFacades()
+    {
+        $dir = wp_upload_dir(null, false)['basedir'] . '/fluent-event';
+        $facades = $dir . '/facades';
+
+        if (!is_dir($facades)) {
+            return;
+        }
+
+        foreach (glob($facades . '/*.php') ?: [] as $file) {
+            wp_delete_file($file);
+        }
+
+        // Not WP_Filesystem: on FTP/SSH hosts it can't connect without credentials.
+        foreach ([$facades, $dir] as $folder) {
+            if (!glob($folder . '/*')) {
+                rmdir($folder); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir
+            }
         }
     }
 

@@ -15,7 +15,7 @@ use FluentEvent\App\Models\Meta;
 use FluentEvent\App\Services\CalendarService;
 use FluentEvent\App\Services\EventService;
 use FluentEvent\App\Services\VenueService;
-use FluentEvent\Facade\DB;
+use FluentEvent\App\Utils\DB;
 use FluentEvent\Framework\Support\Arr;
 use FluentEvent\Framework\Validator\ValidationException;
 use FluentEvent\Framework\Validator\Validator;

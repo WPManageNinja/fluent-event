@@ -3,7 +3,7 @@
 namespace FluentEvent\Tests\Integration;
 
 use FluentEvent\App\Models\Meta;
-use FluentEvent\Facade\DB;
+use FluentEvent\App\Utils\DB;
 use FluentEvent\Tests\IntegrationTestCase;
 
 /**

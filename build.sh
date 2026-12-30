@@ -220,6 +220,12 @@ for pattern in "${JUNK[@]}"; do
 done
 # Bundled libraries keep their license files; their own readmes and changelogs are not needed.
 find "$STAGE/vendor" -type f \( -iname "*.md" -o -iname "changelog*" \) -delete
+# The framework reads this template only to write a missing facade class into uploads.
+# Our facades are real classes (app/Utils/DB.php), so nothing may ask it for one.
+if grep -rq --include='*.php' 'FluentEvent\\Facade\\' "$STAGE"; then
+    die "Code still uses a runtime facade (FluentEvent\\Facade\\...). Use a real class such as FluentEvent\\App\\Utils\\DB."
+fi
+rm -f "$STAGE/vendor/wpfluent/framework/src/WPFluent/Foundation/Concerns/facade.stub"
 # macOS extended attributes become ._ files inside the archive on some unzip tools.
 if command -v xattr >/dev/null; then
     xattr -cr "$STAGE" 2>/dev/null || true
