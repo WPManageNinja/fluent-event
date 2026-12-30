@@ -148,7 +148,8 @@ class ActivationHandler
 
         // Not WP_Filesystem: on FTP/SSH hosts it can't connect without credentials.
         foreach ([$facades, $dir] as $folder) {
-            if (!glob($folder . '/*')) {
+            // Another request may have removed it already; a folder with any file left in it stays.
+            if (is_dir($folder) && !array_diff(scandir($folder) ?: ['unreadable'], ['.', '..'])) {
                 rmdir($folder); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir
             }
         }

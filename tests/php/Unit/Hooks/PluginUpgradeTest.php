@@ -271,4 +271,18 @@ class PluginUpgradeTest extends TestCase
 
         $this->removeFolder($dir);
     }
+
+    public function test_an_update_keeps_a_plugin_uploads_folder_that_holds_only_a_hidden_file()
+    {
+        update_option('fevent_version', '0.9.0');
+        update_option(ActivationHandler::DB_VERSION_OPTION, FLUENT_EVENT_DB_VERSION);
+        $dir = $this->leftoverFacade(['.htaccess']);
+
+        $this->upgrade();
+
+        $this->assertDirectoryDoesNotExist($dir . '/facades');
+        $this->assertFileExists($dir . '/.htaccess');
+
+        $this->removeFolder($dir);
+    }
 }
