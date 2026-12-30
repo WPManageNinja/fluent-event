@@ -22,8 +22,6 @@ class Settings
         self::UNIT_HOURS   => HOUR_IN_SECONDS,
         self::UNIT_DAYS    => DAY_IN_SECONDS,
     ];
-    // A reminder closer than this to the start can reach the guest after the event has begun.
-    const MIN_REMINDER_TIME = 5 * MINUTE_IN_SECONDS;
 
     const DEFAULTS = [
         self::GENERAL => [
@@ -91,10 +89,10 @@ class Settings
         return (int) Arr::get($reminder, 'value') * (self::REMINDER_UNITS[Arr::get($reminder, 'unit')] ?? 0);
     }
 
-    // The one check both the settings form and the scheduler use, so the two cannot disagree.
+    // A stored time that skipped the settings form can be zero (an unknown unit) or negative, which would send after the start.
     public static function isReminderTimeAllowed($seconds)
     {
-        return $seconds >= self::MIN_REMINDER_TIME;
+        return $seconds > 0;
     }
 
     // Event rules come before page rules, so a page at /<slug>/ and its child pages would stop opening.

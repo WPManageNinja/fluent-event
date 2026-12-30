@@ -9,6 +9,8 @@ use FluentEvent\App\Utils\DateTimeHelper;
 class ReportService
 {
     const DAILY_SPAN_LIMIT = 92;
+    // Past this a range is drawn by year, so any range the admin picks stays a short list of buckets.
+    const MONTHLY_SPAN_LIMIT = 3660;
 
     public static function getStats()
     {
@@ -123,11 +125,14 @@ class ReportService
 
     public static function getGuestTrends($start, $end)
     {
-        $granularity = self::spanDays($start, $end) > self::DAILY_SPAN_LIMIT ? 'month' : 'day';
+        $span = self::spanDays($start, $end);
+        $granularity = $span > self::MONTHLY_SPAN_LIMIT ? 'year' : ($span > self::DAILY_SPAN_LIMIT ? 'month' : 'day');
 
-        $expression = $granularity === 'month'
-            ? "DATE_FORMAT(created_at, '%Y-%m')"
-            : 'DATE(created_at)';
+        $expression = [
+            'year'  => "DATE_FORMAT(created_at, '%Y')",
+            'month' => "DATE_FORMAT(created_at, '%Y-%m')",
+            'day'   => 'DATE(created_at)',
+        ][$granularity];
 
         $rows = self::guestQuery()
             ->selectRaw($expression . ' AS bucket, status, COUNT(*) AS total')
@@ -281,6 +286,17 @@ class ReportService
         $buckets = [];
         $cursor  = strtotime($start);
         $endTs   = strtotime($end);
+
+        if ($granularity === 'year') {
+            $cursor = strtotime(gmdate('Y-01-01', $cursor));
+
+            while ($cursor <= $endTs) {
+                $buckets[] = gmdate('Y', $cursor);
+                $cursor = strtotime('+1 year', $cursor);
+            }
+
+            return $buckets;
+        }
 
         if ($granularity === 'month') {
             $cursor = strtotime(gmdate('Y-m-01', $cursor));

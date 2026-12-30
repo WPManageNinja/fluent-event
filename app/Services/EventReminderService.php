@@ -74,6 +74,12 @@ class EventReminderService
                 continue;
             }
 
+            // The start has not moved, so a queued send still wanted keeps its action, overdue or not.
+            if (!$resend && in_array($leadTime, $leadTimes, true)) {
+                $leadTimes = array_diff($leadTimes, [$leadTime]);
+                continue;
+            }
+
             as_unschedule_all_actions('fluent_event/send_event_reminders_to_guests', [$eventId, $leadTime], 'fluent-event');
             $reminderMeta->delete();
         }
@@ -141,10 +147,12 @@ class EventReminderService
 
         $event = Event::query()->find($eventId);
 
+        // At the paced send rate a big list can outlast a short lead time, so a send already begun
+        // finishes after the start, for the guests not reached yet, but never after the event ends.
         if (
             !$event
             || !in_array($event->status, Event::LIVE_STATUSES, true)
-            || $event->start_at <= gmdate(DateTimeHelper::FORMAT)
+            || (empty($reminderMeta->value['cursor']) ? $event->start_at : $event->end_at) <= gmdate(DateTimeHelper::FORMAT)
             || !in_array((int) $leadTime, self::leadTimes(self::reminderFor($eventId)), true)
         ) {
             self::finishReminderMeta($reminderMeta, 'skipped');
@@ -287,8 +295,7 @@ class EventReminderService
     }
 
     // Sorted, so scheduleReminders() can compare it to what is queued; empty when the reminder is turned off.
-    // Held to the settings form's check, so a stored value that skipped the form (an event override, a
-    // filter, an old row) cannot schedule a reminder the form refuses.
+    // A stored value that skipped the settings form (an event override, a filter, an old row) is checked here too.
     protected static function leadTimes($reminder)
     {
         if (empty($reminder['enabled'])) return [];

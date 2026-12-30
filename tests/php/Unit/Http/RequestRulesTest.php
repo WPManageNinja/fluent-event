@@ -329,7 +329,7 @@ class RequestRulesTest extends TestCase
     /**
      * @dataProvider reminderTimes
      */
-    public function test_a_reminder_must_be_at_least_five_minutes_before_the_event($value, $unit, $isValid)
+    public function test_a_reminder_time_is_a_whole_number_of_at_least_one($value, $unit, $isValid)
     {
         $rule = SettingsRequest::emailNotificationRules()['reminder_to_guest.times.*'][0];
 
@@ -341,8 +341,7 @@ class RequestRulesTest extends TestCase
     public function reminderTimes()
     {
         return [
-            'four minutes'      => [4, 'minutes', false],
-            'five minutes'      => [5, 'minutes', true],
+            'one minute'        => [1, 'minutes', true],
             'thirty days'       => [30, 'days', true],
             'a year'            => [365, 'days', true],
             'zero'              => [0, 'hours', false],
@@ -374,27 +373,11 @@ class RequestRulesTest extends TestCase
         $this->assertSame(['2026-10-04', '2026-10-10'], [$start, $end]);
     }
 
-    public function test_a_report_range_is_capped_at_five_years()
+    public function test_a_long_report_range_keeps_the_start_the_admin_picked()
     {
         $this->assertSame(
-            ['2021-10-10', '2026-10-10'],
-            ReportRequest::resolveRange($this->request(['start_date' => '0001-01-01', 'end_date' => '2026-10-10']))
-        );
-        $this->assertSame(
-            ['2021-10-10', '2026-10-10'],
-            ReportRequest::resolveRange($this->request(['start_date' => '2021-10-10', 'end_date' => '2026-10-10']))
-        );
-    }
-
-    public function test_a_leap_day_report_range_keeps_the_start_the_picker_allows()
-    {
-        $this->assertSame(
-            ['2023-02-28', '2028-02-29'],
-            ReportRequest::resolveRange($this->request(['start_date' => '2023-02-28', 'end_date' => '2028-02-29']))
-        );
-        $this->assertSame(
-            ['2023-02-28', '2028-02-29'],
-            ReportRequest::resolveRange($this->request(['start_date' => '2001-01-01', 'end_date' => '2028-02-29']))
+            ['2001-01-01', '2026-10-10'],
+            ReportRequest::resolveRange($this->request(['start_date' => '2001-01-01', 'end_date' => '2026-10-10']))
         );
     }
 

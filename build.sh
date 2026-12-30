@@ -5,7 +5,7 @@
 #   ./build.sh                 zip the assets/ already built
 #   ./build.sh --node-build    run `npm run build` first
 #   ./build.sh --pot           regenerate language/fluent-event.pot first (needs WP-CLI)
-#   ./build.sh --wporg         the WordPress.org zip: no self-hosted updater (-wporg.zip)
+#   ./build.sh --wporg         the WordPress.org zip: no self-hosted updater, a fresh .pot (-wporg.zip; needs WP-CLI)
 #
 # Not `./wpf app:build`: its built-in excludes drop composer.json, which the
 # framework reads on every boot (devtools v1.0.48).
@@ -46,6 +46,15 @@ JUNK=(".DS_Store" "__MACOSX" "._*" "Thumbs.db" "*~" "*.orig" "*.rej" ".gitignore
 
 die() { echo "Error: $*" >&2; exit 1; }
 
+# The Vue and block strings reach the .pot through their PHP maps (config/i18n.php,
+# PortalHandler::strings(), BlockEditorHandler::strings()); assets/ holds built copies only.
+makePotTo() {
+    command -v wp >/dev/null || die "wp (WP-CLI) not found."
+    wp i18n make-pot "$ROOT" "$1" --slug="$SLUG" --domain="$SLUG" \
+        --exclude=assets,builds,dev,dev-docs-repo,tests,test,plugin-check,node_modules,vendor,.claude,.agent,.playwright-mcp \
+        || die "wp i18n make-pot failed."
+}
+
 nodeBuild=false
 makePot=false
 wporg=false
@@ -77,12 +86,7 @@ fi
 
 if "$makePot"; then
     # Written to the working tree, so the .pot is committed with the release that ships it.
-    # The Vue and block strings reach it through their PHP maps (config/i18n.php,
-    # PortalHandler::strings(), BlockEditorHandler::strings()); assets/ holds built copies only.
-    command -v wp >/dev/null || die "wp (WP-CLI) not found."
-    wp i18n make-pot . "language/$SLUG.pot" --slug="$SLUG" --domain="$SLUG" \
-        --exclude=assets,builds,dev,dev-docs-repo,tests,test,plugin-check,node_modules,vendor,.claude,.agent,.playwright-mcp \
-        || die "wp i18n make-pot failed."
+    makePotTo "language/$SLUG.pot"
 fi
 
 # Production enqueues every script and stylesheet through assets/manifest.json, which
@@ -163,6 +167,27 @@ $readme = preg_replace("/^FluentEvent connects to two external services:.*$/m", 
 if ($dropped !== 1 || $reworded !== 1) { fwrite(STDERR, "readme.txt External services section did not match\n"); exit(1); }
 file_put_contents($file, $readme);
 ' "$STAGE/readme.txt" || die "Could not drop the update server from readme.txt."
+    # Generated from the code being shipped, so a committed .pot gone stale never reaches WordPress.org.
+    makePotTo "$STAGE/language/$SLUG.pot"
+    # A reviewer reads the shipped files, so the zip names no updater: not its boot call, not its strings.
+    php -r '
+$file = $argv[1];
+$boot = preg_replace("/^[ \t]*\/\/ Absent from the WordPress\.org build.*\R[ \t]*if \(class_exists\(\\\\FluentEvent\\\\App\\\\Services\\\\PluginManager\\\\PluginUpdater::class\)\) \{\R.*\R[ \t]*\}\R\R?/m", "", file_get_contents($file), -1, $dropped);
+if ($dropped !== 1) { fwrite(STDERR, "boot/app.php updater block did not match\n"); exit(1); }
+file_put_contents($file, $boot);
+' "$STAGE/boot/app.php" || die "Could not drop the updater from boot/app.php."
+    php -r '
+$file = $argv[1];
+$entries = preg_split("/\R\R/", rtrim(file_get_contents($file)));
+$kept = [];
+foreach ($entries as $entry) {
+    $refs = preg_match_all("/^#: .*$/m", $entry);
+    $entry = preg_replace("/^#: app\/Services\/PluginManager\/.*\R/m", "", $entry);
+    if ($refs && !preg_match("/^#: /m", $entry)) continue;
+    $kept[] = $entry;
+}
+file_put_contents($file, implode("\n\n", $kept) . "\n");
+' "$STAGE/language/$SLUG.pot" || die "Could not drop the updater strings from the .pot."
 fi
 
 # Dumped in the copy so the working tree keeps its dev autoloader.
@@ -216,6 +241,9 @@ if "$wporg"; then
     if grep -rqE "fluentapi\.wpmanageninja\.com|pre_set_site_transient_update_plugins|upgrader_pre_download" "$STAGE" \
         --include='*.php' --exclude-dir=woocommerce; then
         die "The WordPress.org build still contains self-hosted update code."
+    fi
+    if grep -rqE "PluginManager|PluginUpdater" "$STAGE" --exclude-dir=woocommerce; then
+        die "The WordPress.org build still names the self-hosted updater."
     fi
     if grep -qiE "fluentapi\.wpmanageninja\.com|update server" "$STAGE/readme.txt"; then
         die "The WordPress.org readme.txt still describes the self-hosted update server."

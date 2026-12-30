@@ -77,12 +77,6 @@ class SettingsRequest extends BaseRequest
                 if ($value < 1) {
                     return __('The reminder time must be at least 1.', 'fluent-event');
                 }
-
-                $seconds = Settings::reminderInSeconds($reminder);
-
-                if ($seconds && !Settings::isReminderTimeAllowed($seconds)) {
-                    return __('The reminder must be at least 5 minutes before the event.', 'fluent-event');
-                }
             }],
         ]);
     }
