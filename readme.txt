@@ -129,6 +129,19 @@ To build the files in `assets/` again:
 2. Clone the repository. In its folder, run `npm ci`.
 3. Run `npm run build`.
 
+The files in `assets/` also include these open-source libraries. Their source code is public:
+
+* Vue: https://github.com/vuejs/core
+* Vue Router: https://github.com/vuejs/router
+* Element Plus and its icons: https://github.com/element-plus/element-plus
+* Milkdown (the description editor): https://github.com/Milkdown/milkdown
+* ProseMirror (used by Milkdown): https://github.com/ProseMirror/prosemirror
+* CodeMirror (code blocks in the editor), with its language modes: https://github.com/codemirror/dev and https://github.com/codemirror/legacy-modes
+* Apache ECharts (dashboard charts): https://github.com/apache/echarts
+* Lodash: https://github.com/lodash/lodash
+
+The exact versions are in `package.json` and `package-lock.json` in the repository.
+
 == External services ==
 
 FluentEvent connects to two external services: the WPManageNinja update server, automatically, and Google Calendar, only when a person clicks a link.
