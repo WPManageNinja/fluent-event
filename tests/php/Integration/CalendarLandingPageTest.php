@@ -181,6 +181,83 @@ class CalendarLandingPageTest extends IntegrationTestCase
         $this->assertStringContainsString(esc_html(wp_date('F Y')), $body);
     }
 
+    // Next and Previous can't walk the calendar forever: dates stay within two years of today, or the first and last event.
+    public function test_the_calendar_steps_stop_at_its_date_window()
+    {
+        $calendar = $this->createCalendar(['title' => 'Zebra Window Club']);
+        $today = date_create_immutable('today', wp_timezone());
+        $last = $today->modify('+2 years')->format('Y-m-d');
+
+        $edge = $this->page($calendar->slug, ['view' => 'calendar', 'span' => 'day', 'date' => $last])['body'];
+        $this->assertSame($today->modify('+2 years -1 day')->format('Y-m-d'), $this->navArgs($edge, 'prev')['date']);
+        $this->assertStringNotContainsString('data-fe-nav="next"', $edge);
+        $this->assertStringContainsString('fe-calendar-head__step--disabled', $edge);
+
+        // Past the window, the calendar opens on today, and no link carries the date on.
+        $beyond = $this->page($calendar->slug, ['view' => 'calendar', 'span' => 'day', 'date' => $today->modify('+2 years +1 day')->format('Y-m-d')])['body'];
+        $this->assertSame($today->modify('-1 day')->format('Y-m-d'), $this->navArgs($beyond, 'prev')['date']);
+        $this->assertStringNotContainsString('name="date"', $beyond);
+
+        // A step never points past the window: a week ending beyond it steps to its last day.
+        $week = $this->page($calendar->slug, ['view' => 'calendar', 'span' => 'week', 'date' => $today->modify('+2 years -3 days')->format('Y-m-d')])['body'];
+        if (strpos($week, 'data-fe-nav="next"') !== false) {
+            $this->assertSame($last, $this->navArgs($week, 'next')['date']);
+        }
+
+        // An event further out stretches the window to it.
+        $far = $today->modify('+3 years');
+        $this->createEvent(['calendar_id' => $calendar->id, 'title' => 'Zebra far show', 'start_at' => $far->format('Y-m-d') . ' 12:00:00', 'end_at' => $far->format('Y-m-d') . ' 13:00:00']);
+        $body = $this->page($calendar->slug, ['view' => 'calendar', 'span' => 'day', 'date' => $far->format('Y-m-d')])['body'];
+        $this->assertStringContainsString('Zebra far show', $body);
+        $this->assertStringNotContainsString('data-fe-nav="next"', $body);
+    }
+
+    // Search engines follow none of the calendar's own links, and list none of the dates they lead to.
+    public function test_the_calendar_links_are_nofollow_and_its_dates_noindex()
+    {
+        $body = $this->page('', ['view' => 'calendar'])['body'];
+
+        foreach (['prev', 'today', 'next', 'span-week'] as $key) {
+            $this->assertMatchesRegularExpression('/<a\b[^>]*rel="nofollow"[^>]*data-fe-nav="' . $key . '"/', $body);
+        }
+
+        $pageId = EventPageService::pageId('events_page_id');
+        $GLOBALS['wp_the_query'] = $GLOBALS['wp_query'] = new \WP_Query(['page_id' => $pageId]);
+        $GLOBALS['post'] = get_post($pageId);
+        $handler = new FrontEndHandler();
+        // has_shortcode() wants the tag registered, which this process needn't have.
+        $added = !shortcode_exists('fluent_events');
+        $added && add_shortcode('fluent_events', '__return_empty_string');
+
+        try {
+            $_GET = ['view' => 'calendar'];
+            $this->assertArrayNotHasKey('noindex', $handler->robots([]), 'The list itself stays indexed');
+
+            $_GET = ['view' => 'calendar', 'date' => '2031-01-03'];
+            $this->assertTrue($handler->robots([])['noindex']);
+
+            $_GET = ['span' => 'day'];
+            $this->assertTrue($handler->robots([])['noindex']);
+
+            // A list placed through a synced pattern, nested in another one, is found too.
+            $inner = wp_insert_post(['post_type' => 'wp_block', 'post_status' => 'publish', 'post_title' => 'Zebra events', 'post_content' => '<!-- wp:fluent-event/events /-->']);
+            $outer = wp_insert_post(['post_type' => 'wp_block', 'post_status' => 'publish', 'post_title' => 'Zebra wrapper', 'post_content' => '<!-- wp:group --><div class="wp-block-group"><!-- wp:block {"ref":' . $inner . '} /--></div><!-- /wp:group -->']);
+            $patternPage = wp_insert_post(['post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Zebra pattern page', 'post_content' => '<!-- wp:block {"ref":' . $outer . '} /-->']);
+            $GLOBALS['wp_the_query'] = $GLOBALS['wp_query'] = new \WP_Query(['page_id' => $patternPage]);
+            $GLOBALS['post'] = get_post($patternPage);
+
+            $_GET = ['view' => 'calendar', 'date' => '2031-01-03'];
+            $this->assertTrue($handler->robots([])['noindex']);
+
+            // A pattern that holds no list leaves a page indexed, and one that includes itself ends.
+            wp_update_post(['ID' => $inner, 'post_content' => '<!-- wp:block {"ref":' . $outer . '} /-->']);
+            $this->assertArrayNotHasKey('noindex', $handler->robots([]));
+        } finally {
+            unset($GLOBALS['post']);
+            $added && remove_shortcode('fluent_events');
+        }
+    }
+
     public function test_the_month_shows_whole_weeks_and_a_multi_day_event_on_each_of_its_days_in_its_calendar_colour()
     {
         $calendar = $this->createCalendar(['meta' => ['theme_color' => '#0099ff']]);
