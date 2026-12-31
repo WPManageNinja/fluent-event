@@ -63,6 +63,38 @@ function lazyCssUrl(filename, { hostId, hostType }) {
     return { runtime: `(window.fluentEventFcomPortal&&window.fluentEventFcomPortal.is_rtl?${JSON.stringify(rtl)}:${JSON.stringify(relative)})` };
 }
 
+// fcom restyles Element Plus for its own pages, and a lazy chunk's CSS loads after fcom's, so an unscoped copy of
+// Element Plus's theme would restyle fcom for the rest of the visit. Ours applies only inside our pages and our
+// popper container (its id is fixed in fcom-portal.js); a dialog sent to <body> takes modal-class="fe-fcom-portal-modal".
+// :where() keeps each selector's specificity as it was.
+const FCOM_PORTAL_CSS_SCOPE = ':where(.fe-fcom-portal-page, #el-popper-container-fluent-event, .fe-fcom-portal-modal)';
+
+function scopeElementPlusCss() {
+    return {
+        postcssPlugin: 'fluent-event-scope-element-plus',
+        Once(root) {
+            if (!/[\\/]element-plus[\\/]theme-chalk[\\/]/.test(root.source?.input.file || '')) {
+                return;
+            }
+            root.walkRules((rule) => {
+                if (/keyframes$/.test(rule.parent.name || '')) {
+                    return;
+                }
+                // fcom's own sheet already declares every --el-* variable these read, dark mode included.
+                if (rule.selector === ':root') {
+                    rule.remove();
+                    return;
+                }
+                rule.selectors = rule.selectors.flatMap((selector) => [
+                    `${FCOM_PORTAL_CSS_SCOPE} ${selector}`,
+                    // The modal class sits on the overlay itself, which the dialog's fade classes also land on.
+                    ...(/^\.(el-overlay|el-modal-dialog|dialog-fade-)/.test(selector) ? [`:where(.fe-fcom-portal-modal)${selector}`] : []),
+                ]);
+            });
+        }
+    };
+}
+
 export default defineConfig(({ mode, command }) => {
     const isDev = mode === 'development';
     const appName = process.env.VITE_APP_NAME;
@@ -92,6 +124,8 @@ export default defineConfig(({ mode, command }) => {
             Components({ resolvers: [ElementPlusResolver()], directives: false })
         ],
         define: { __DEV__: isDev },
+        // Build only: the dev server serves every app at once, and the admin app needs Element Plus unscoped.
+        css: appName === 'fcom-portal' ? { postcss: { plugins: [scopeElementPlusCss()] } } : {},
         experimental: LAZY_CSS_APPS.includes(appName) ? { renderBuiltUrl: lazyCssUrl } : {},
         // The blocks' JSX builds on WordPress's own React, as the Fluent suite's blocks do.
         // warn and error stay in production so real failures remain visible.

@@ -252,7 +252,7 @@
                         </el-radio>
                     </el-radio-group>
 
-                    <el-dialog v-model="startDisplayHelp" class="fe-start-display-help" :title="$t('Start Time Display')" width="560px" append-to-body destroy-on-close>
+                    <el-dialog v-model="startDisplayHelp" class="fe-start-display-help" modal-class="fe-fcom-portal-modal" :title="$t('Start Time Display')" width="560px" append-to-body destroy-on-close>
                         <figure v-for="option in startDisplays" :key="option.value" class="fe-start-display-help__item">
                             <figcaption class="fe-start-display-help__caption">
                                 <span class="fe-start-display-help__title">{{ option.label }}</span>
