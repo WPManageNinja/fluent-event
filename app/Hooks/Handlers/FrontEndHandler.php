@@ -177,7 +177,7 @@ class FrontEndHandler
     // unlisted event's link: an event opens by its own link only, and a hidden one matches nothing at all.
     public function hideFromLookups($posts, $query)
     {
-        if (is_admin() || !$query->is_singular()) {
+        if ((is_admin() && !wp_doing_ajax()) || !$query->is_singular()) {
             return $posts;
         }
 

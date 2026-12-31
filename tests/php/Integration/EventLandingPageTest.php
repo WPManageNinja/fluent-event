@@ -336,6 +336,33 @@ class EventLandingPageTest extends IntegrationTestCase
         $this->assertFalse($handler->hideFromRedirects('https://example.test/event/' . $unlisted->post->post_name . '/'));
     }
 
+    // admin-ajax.php counts as admin, yet a public (nopriv) AJAX action answers anyone: its lookups follow the front end.
+    public function test_an_unlisted_or_hidden_event_does_not_answer_by_its_id_over_ajax()
+    {
+        $calendar = $this->createCalendar();
+        $public = $this->createEvent(['calendar_id' => $calendar->id]);
+        $unlisted = $this->createEvent(['calendar_id' => $calendar->id, 'status' => 'unlisted']);
+        $hidden = $this->createEvent(['calendar_id' => $this->createCalendar(['status' => 'private'])->id]);
+
+        $byId = function ($event) {
+            return (new \WP_Query(['p' => $event->post_id, 'post_type' => EventPost::POST_TYPE]))->posts;
+        };
+
+        require_once ABSPATH . 'wp-admin/includes/class-wp-screen.php';
+        require_once ABSPATH . 'wp-admin/includes/screen.php';
+        $GLOBALS['current_screen'] = \WP_Screen::get('post');
+        $this->addTestFilter('wp_doing_ajax', '__return_true');
+
+        try {
+            $this->assertTrue(is_admin());
+            $this->assertCount(1, $byId($public));
+            $this->assertCount(0, $byId($unlisted));
+            $this->assertCount(0, $byId($hidden));
+        } finally {
+            unset($GLOBALS['current_screen']);
+        }
+    }
+
     public function test_the_events_archive_gives_way_to_the_all_events_page()
     {
         $this->addTestFilter('wp_redirect', function ($location) {
