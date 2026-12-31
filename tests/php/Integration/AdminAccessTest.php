@@ -62,4 +62,17 @@ class AdminAccessTest extends IntegrationTestCase
         $this->assertSame(403, $this->rest('DELETE', "events/{$event->id}")['status']);
         $this->assertNotNull(get_post($event->post_id));
     }
+
+    public function test_only_a_site_administrator_can_manage_venue_terms()
+    {
+        $venueId = wp_insert_term('Caps Test Hall ' . wp_generate_password(6, false, false), 'fevent_venue')['term_id'];
+        $editor  = $this->createUser('editor');
+        $admin   = $this->createAdmin();
+
+        foreach (['edit_term', 'delete_term', 'assign_term'] as $cap) {
+            $this->assertFalse(user_can($editor, $cap, $venueId), $cap);
+            $this->assertTrue(user_can($admin, $cap, $venueId), $cap);
+        }
+        $this->assertFalse(user_can($editor, get_taxonomy('fevent_venue')->cap->manage_terms));
+    }
 }
