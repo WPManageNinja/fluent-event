@@ -2,10 +2,12 @@
 
 namespace FluentEvent\App\Http\Controllers;
 
+use FluentEvent\App\Models\Activity;
 use FluentEvent\App\Models\Event;
 use FluentEvent\App\Models\Guest;
 use FluentEvent\App\Services\EventReminderService;
 use FluentEvent\App\Http\Requests\GuestRequest;
+use FluentEvent\Facade\DB;
 use FluentEvent\Framework\Support\Arr;
 use FluentEvent\Framework\Http\Request\Request;
 
@@ -32,6 +34,22 @@ class GuestController extends Controller
         return [
             'guests' => $guests,
             'counts' => $this->guestCounts($event->id, $search)
+        ];
+    }
+
+    // One guest's history, newest first.
+    public function getActivities(Request $request, $eventId, $guestId)
+    {
+        $guest = $this->findGuest($eventId, $guestId);
+
+        return [
+            'activities' => Activity::query()
+                ->select(['id', 'action', 'title', 'description', 'channel', 'created_at'])
+                ->where('object_type', 'guest')
+                ->where('object_id', $guest->id)
+                ->orderBy('id', 'DESC')
+                ->limit(100)
+                ->get()
         ];
     }
 
@@ -80,8 +98,6 @@ class GuestController extends Controller
             GuestRequest::messages()
         );
 
-        $previousStatus = $guest->status;
-
         // Partial: a field left out of the request keeps its value; an explicit null still clears user_id.
         $fields = Arr::only($data, ['name', 'email', 'user_id', 'status']);
 
@@ -89,14 +105,23 @@ class GuestController extends Controller
             $fields['user_id'] = $fields['user_id'] ?: null;
         }
 
-        if (array_key_exists('status', $fields)) {
-            $fields['status'] = $fields['status'] ?: Guest::DEFAULT_STATUS;
-            $fields['checked_in_at'] = $fields['status'] === 'checked_in'
-                ? ($guest->checked_in_at ?: current_time('mysql'))
-                : null;
-        }
+        // Read again under a row lock, so the previous status is the one this save replaces.
+        [$guest, $previousStatus] = DB::transaction(function () use ($guest, $fields) {
+            $guest = Guest::query()->lockForUpdate()->findOrFail($guest->id);
+            $previousStatus = $guest->status;
 
-        $guest->fill($fields)->save();
+            if (array_key_exists('status', $fields)) {
+                $fields['status'] = $fields['status'] ?: Guest::DEFAULT_STATUS;
+                $fields['checked_in_at'] = $fields['status'] === 'checked_in'
+                    ? ($guest->checked_in_at ?: current_time('mysql'))
+                    : null;
+            }
+
+            $guest->fill($fields)->save();
+
+            return [$guest, $previousStatus];
+        });
+
         $status = $guest->status;
 
         do_action('fluent_event/guest/updated', $guest, $previousStatus);
@@ -143,13 +168,14 @@ class GuestController extends Controller
         $data = GuestRequest::sanitize($request->all());
         $this->validate($data, GuestRequest::bulkRules($data), GuestRequest::messages());
 
-        $guests = Guest::query()
+        $selected = Guest::query()
             ->where('event_id', $event->id)
-            ->whereIn('id', $data['guest_ids'])
-            ->get();
+            ->whereIn('id', $data['guest_ids']);
 
         // No email on delete: a queued job can't load a deleted row, and sending inline would loop wp_mail on the request.
         if ($data['action'] === 'delete') {
+            $guests = $selected->get();
+
             if ($guests->isNotEmpty()) {
                 do_action('fluent_event/guest/before_bulk_deleted', $event, $guests);
 
@@ -164,25 +190,32 @@ class GuestController extends Controller
             ];
         }
 
-        $changed = $guests->filter(function ($guest) use ($data) {
-            return $guest->status !== $data['status'];
-        })->values();
+        // Row locks: another admin's change waits, so the statuses read here are the ones this update replaces.
+        [$changed, $previousStatuses] = DB::transaction(function () use ($selected, $data) {
+            $changed = $selected->lockForUpdate()->get()->filter(function ($guest) use ($data) {
+                return $guest->status !== $data['status'];
+            })->values();
 
-        if ($changed->isNotEmpty()) {
             $previousStatuses = $changed->pluck('status', 'id')->all();
 
-            // Guests already checked in were filtered out above, so every one here gets a fresh time.
-            $values = [
-                'status'        => $data['status'],
-                'checked_in_at' => $data['status'] === 'checked_in' ? current_time('mysql') : null,
-            ];
+            if ($changed->isNotEmpty()) {
+                // Guests already checked in were filtered out above, so every one here gets a fresh time.
+                $values = [
+                    'status'        => $data['status'],
+                    'checked_in_at' => $data['status'] === 'checked_in' ? current_time('mysql') : null,
+                ];
 
-            Guest::query()->whereIn('id', $changed->modelKeys())->update($values);
+                Guest::query()->whereIn('id', $changed->modelKeys())->update($values);
 
-            foreach ($changed as $guest) {
-                $guest->fill($values);
+                foreach ($changed as $guest) {
+                    $guest->fill($values);
+                }
             }
 
+            return [$changed, $previousStatuses];
+        });
+
+        if ($changed->isNotEmpty()) {
             do_action('fluent_event/guest/bulk_updated', $event, $changed, $previousStatuses);
 
             if ($request->getSafe('send_email', 'rest_sanitize_boolean')) {

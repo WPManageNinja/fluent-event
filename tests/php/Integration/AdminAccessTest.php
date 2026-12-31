@@ -45,19 +45,21 @@ class AdminAccessTest extends IntegrationTestCase
     public function test_a_site_administrator_reaches_the_admin_routes()
     {
         $event = $this->createEvent();
+        $guest = $this->createGuest($event);
         $this->actAs($this->createAdmin());
 
-        foreach (['dashboard', 'reports', 'settings/general', 'calendars', 'events', "events/{$event->id}/guests"] as $route) {
+        foreach (['dashboard', 'reports', 'settings/general', 'calendars', 'events', "events/{$event->id}/guests", "events/{$event->id}/guests/{$guest->id}/activities"] as $route) {
             $this->assertSame(200, $this->rest('GET', $route)['status'], $route);
         }
     }
 
-    public function test_a_non_admin_cannot_delete_an_event_or_its_guests()
+    public function test_a_non_admin_cannot_delete_an_event_or_its_guests_or_read_their_history()
     {
         $event = $this->createEvent();
         $guest = $this->createGuest($event);
         $this->actAs($this->createUser('editor'));
 
+        $this->assertSame(403, $this->rest('GET', "events/{$event->id}/guests/{$guest->id}/activities")['status']);
         $this->assertSame(403, $this->rest('DELETE', "events/{$event->id}/guests/{$guest->id}")['status']);
         $this->assertSame(403, $this->rest('DELETE', "events/{$event->id}")['status']);
         $this->assertNotNull(get_post($event->post_id));
