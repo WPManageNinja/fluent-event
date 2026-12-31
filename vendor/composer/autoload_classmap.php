@@ -71,6 +71,7 @@ return array(
     'FluentEvent\\App\\Utils\\FluentEventParsedown' => $baseDir . '/app/Utils/FluentEventParsedown.php',
     'FluentEvent\\App\\Utils\\Utility' => $baseDir . '/app/Utils/Utility.php',
     'FluentEvent\\Database\\DBMigrator' => $baseDir . '/database/DBMigrator.php',
+    'FluentEvent\\Database\\Migrations\\ActivitiesMigrator' => $baseDir . '/database/Migrations/ActivitiesMigrator.php',
     'FluentEvent\\Database\\Migrations\\CalendarsMigrator' => $baseDir . '/database/Migrations/CalendarsMigrator.php',
     'FluentEvent\\Database\\Migrations\\EventDetailsMigrator' => $baseDir . '/database/Migrations/EventDetailsMigrator.php',
     'FluentEvent\\Database\\Migrations\\GuestsMigrator' => $baseDir . '/database/Migrations/GuestsMigrator.php',
