@@ -163,7 +163,18 @@ export function timezoneOffset(zone, date = new Date()) {
     }
 }
 
-// The event page passes its description and place; the registration dialog has neither to hand.
+// Plain text for calendar apps; block tags become line breaks so words don't run together.
+export function calendarSummary(description) {
+    const html = (description || '')
+        .replace(/<li[^>]*>/gi, '• ')
+        .replace(/<\/(p|h[1-6]|li|div)>|<br\s*\/?>/gi, '\n');
+    const text = new DOMParser().parseFromString(html, 'text/html').body.textContent
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+
+    return `${text.slice(0, 600)}\n\n${window.location.href}`;
+}
+
 export function googleCalendarLink(event, details, location) {
     const params = new URLSearchParams({
         action: 'TEMPLATE',

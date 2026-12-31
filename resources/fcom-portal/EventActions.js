@@ -1,4 +1,4 @@
-import { t, portalVars, eventsApi, errorMessage, eventDay, eventMonth, eventStart, googleCalendarLink, isSeated, saveIcs } from './utils';
+import { t, portalVars, eventsApi, errorMessage, eventDay, eventMonth, eventStart, calendarSummary, googleCalendarLink, isSeated, saveIcs } from './utils';
 import { APPLE, CHECK, CHEVRON, CLOCK, CROSS, GOOGLE, TICKET, WARNING } from './icons';
 
 /*
@@ -160,6 +160,7 @@ export default {
                 event: {
                     ...this.event,
                     my_status: response.status,
+                    description: response.description ?? this.event.description,
                     online_meeting_url: response.online_meeting_url,
                     guest_count: response.guest_count,
                     spots_left: response.spots_left,
@@ -277,7 +278,7 @@ export default {
                 h('span', { class: 'fe-registered__label' }, t('Add to calendar')),
                 h('div', { class: 'fe-registered__calendar' }, [
                     h('a', { class: 'fe-registered__calendar-link', href: googleCalendarLink(event, '', location), target: '_blank', rel: 'noopener noreferrer' }, [svg(GOOGLE), t('Google Calendar')]),
-                    h('button', { type: 'button', class: 'fe-registered__calendar-link', onClick: () => saveIcs(event, '', location) }, [svg(APPLE), t('Apple / Outlook')]),
+                    h('button', { type: 'button', class: 'fe-registered__calendar-link', onClick: () => saveIcs(event, calendarSummary(event.description), location) }, [svg(APPLE), t('Apple / Outlook')]),
                 ]),
             ]), '', {
                 customClass: 'fe-registered-box',

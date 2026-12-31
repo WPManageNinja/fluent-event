@@ -175,7 +175,7 @@
 
 <script>
 import { ArrowLeft, Calendar, Clock, MapLocation, Ticket, VideoCamera } from '../element';
-import { communityApi, dayjs, eventsApi, dateFormat, hasPortalHistory, eventPhase, googleCalendarLink, guestCountLabel, hasEventActions, hasSpotsLeft, isSeated, saveIcs, setPageTitle, spotsLeftLabel, timeFormat } from '../utils';
+import { calendarSummary, communityApi, dayjs, eventsApi, dateFormat, hasPortalHistory, eventPhase, googleCalendarLink, guestCountLabel, hasEventActions, hasSpotsLeft, isSeated, saveIcs, setPageTitle, spotsLeftLabel, timeFormat } from '../utils';
 import { browserClock, browserZone, lastDay } from '@/utils/date';
 import { padPart, startCountdown } from '@/utils/countdown';
 import { APPLE, GOOGLE } from '../icons';
@@ -331,16 +331,8 @@ export default {
 
             return [this.event.venue, this.location, this.meetingLink].filter(Boolean).join(', ');
         },
-        // Plain text for calendar apps; block tags become line breaks so words don't run together.
         summary() {
-            const html = (this.event.description || '')
-                .replace(/<li[^>]*>/gi, '• ')
-                .replace(/<\/(p|h[1-6]|li|div)>|<br\s*\/?>/gi, '\n');
-            const text = new DOMParser().parseFromString(html, 'text/html').body.textContent
-                .replace(/\n{3,}/g, '\n\n')
-                .trim();
-
-            return `${text.slice(0, 600)}\n\n${window.location.href}`;
+            return calendarSummary(this.event.description);
         },
     },
     mounted() {

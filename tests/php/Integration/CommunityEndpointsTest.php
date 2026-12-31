@@ -463,6 +463,7 @@ class CommunityEndpointsTest extends IntegrationTestCase
         $this->assertSame('fluent_community', $guests[0]->source);
         $this->assertTrue($this->hasQueuedAction('fluent_event/send_registration_confirmation', [(int) $guests[0]->id]));
         $this->assertSame('https://meet.example.test/open', $response['data']['online_meeting_url'], 'The visitor just registered, so the link is theirs');
+        $this->assertSame($event->description, $response['data']['description']);
     }
 
     public function test_a_visitor_needs_the_events_own_nonce()
@@ -759,6 +760,7 @@ class CommunityEndpointsTest extends IntegrationTestCase
         $this->assertSame(200, $response['status'], wp_json_encode($response['data']));
         $this->assertSame('waitlisted', $response['data']['status']);
         $this->assertSame(['going', 'waitlisted'], $this->guestsOf($event)->pluck('status')->all());
+        $this->assertArrayNotHasKey('description', $response['data']);
     }
 
     public function test_a_status_other_than_going_or_not_going_is_refused()
@@ -910,8 +912,7 @@ class CommunityEndpointsTest extends IntegrationTestCase
         $this->assertSame(get_post($event->post_id)->post_name, $listed[$event->id]['slug']);
     }
 
-    // Only the event page shows the description; everything else skips the wp_kses_post it costs per event.
-    public function test_only_the_event_page_gets_the_description()
+    public function test_the_event_page_gets_the_description_but_lists_and_rsvps_do_not()
     {
         [$event, $feed] = $this->communityEvent();
         $description = '<p>Written by the integration suite; rolled back.</p>';
